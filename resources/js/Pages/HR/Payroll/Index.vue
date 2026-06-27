@@ -1,0 +1,256 @@
+<template>
+    <div class="space-y-6">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900">Payroll</h1>
+                <p class="text-gray-600 mt-1">Manage employee payroll — {{ currentPeriod }}</p>
+            </div>
+            <div class="flex items-center gap-3 flex-wrap">
+                <input v-model="generatePeriod" type="month" class="form-input w-44" placeholder="YYYY-MM">
+                <button @click="generatePayroll" class="px-5 py-3 bg-maroon-800 text-white font-medium rounded-lg hover:bg-maroon-700 transition-all text-sm flex items-center gap-2" :disabled="generating">
+                    <i class="fas fa-cogs"></i> {{ generating ? 'Generating...' : 'Generate' }}
+                </button>
+            </div>
+        </div>
+
+        <div v-if="payrolls.data.length" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <StatCard label="Gross Pay" :value="stats.totalGross" color="text-gray-900" bg="bg-gray-100" icon="coins" />
+            <StatCard label="Net Pay" :value="stats.totalNet" color="text-green-600" bg="bg-green-100" icon="check-circle" />
+            <StatCard label="PAYE Tax" :value="stats.totalPaye" color="text-red-600" bg="bg-red-100" icon="receipt" />
+            <StatCard label="Employees" :value="stats.employeeCount" color="text-blue-600" bg="bg-blue-100" icon="users" suffix="staff" />
+        </div>
+
+        <div class="re-table-wrap">
+            <table class="re-table">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th class="text-right">Basic</th>
+                        <th class="text-right">Allowances</th>
+                        <th class="text-right">Gross</th>
+                        <th class="text-right">NSSF</th>
+                        <th class="text-right">NHIF</th>
+                        <th class="text-right">PAYE</th>
+                        <th class="text-right">Deductions</th>
+                        <th class="text-right">Net Pay</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="p in payrolls.data" :key="p.id">
+                        <td class="re-td-bold">
+                            <button @click="viewPayslip(p)" class="hover:text-maroon-800 text-left font-semibold">
+                                {{ p.employee?.first_name }} {{ p.employee?.last_name }}
+                            </button>
+                        </td>
+                        <td class="re-td-price">{{ formatMoney(p.basic_salary) }}</td>
+                        <td class="re-td-price">{{ formatMoney(Number(p.housing_allowance) + Number(p.transport_allowance) + Number(p.medical_allowance) + Number(p.meal_allowance) + Number(p.other_allowances)) }}</td>
+                        <td class="re-td-price font-semibold">{{ formatMoney(p.gross_pay) }}</td>
+                        <td class="re-td-price text-red-600">{{ formatMoney(p.nssf_employee) }}</td>
+                        <td class="re-td-price text-red-600">{{ formatMoney(p.nhif) }}</td>
+                        <td class="re-td-price text-red-600">{{ formatMoney(p.paye_tax) }}</td>
+                        <td class="re-td-price text-red-600">{{ formatMoney(p.total_deductions) }}</td>
+                        <td class="re-td-price font-bold text-green-700">{{ formatMoney(p.net_pay) }}</td>
+                        <td>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" :class="statusClass(p.status)">{{ p.status }}</span>
+                            <span v-if="p.paid_at" class="block text-xs text-gray-400 mt-0.5">{{ formatDate(p.paid_at) }}</span>
+                        </td>
+                        <td>
+                            <div class="flex gap-2">
+                                <button @click="viewPayslip(p)" class="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-xs font-medium">
+                                    <i class="fas fa-file-invoice mr-1"></i> Slip
+                                </button>
+                                <button v-if="p.status === 'pending'" @click="editPayroll(p)" class="px-3 py-1.5 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 text-xs font-medium">
+                                    <i class="fas fa-pen mr-1"></i>
+                                </button>
+                                <button v-if="p.status === 'pending'" @click="markPaid(p)" class="px-3 py-1.5 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 text-xs font-medium" :disabled="p.processing">
+                                    <i class="fas fa-check mr-1"></i> {{ p.processing ? '...' : 'Pay' }}
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr v-if="!payrolls.data.length">
+                        <td colspan="11" class="re-table-empty">
+                            <i class="fas fa-coins"></i>
+                            <h3>No Payroll Records</h3>
+                            <p>Select a period and click "Generate Payroll".</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <AppPagination :meta="payrolls.meta" />
+
+        <AppModal :show="editModal" title="Edit Payroll" subtitle="Adjust allowances and deductions" icon="coins" iconBg="bg-maroon-100" iconColor="text-maroon-800" @close="editModal = false">
+            <div class="space-y-4" v-if="editing">
+                <div class="grid grid-cols-2 gap-4">
+                    <div><label class="form-label">Basic Salary</label><p class="text-sm font-medium">{{ formatMoney(editing.basic_salary) }}</p></div>
+                    <div><label class="form-label">Gross Pay</label><p class="text-sm font-medium">{{ formatMoney(editing.gross_pay) }}</p></div>
+                    <div><label class="form-label">Housing Allowance</label><input type="number" v-model.number="editForm.housing" class="form-input" min="0" step="0.01"></div>
+                    <div><label class="form-label">Transport Allowance</label><input type="number" v-model.number="editForm.transport" class="form-input" min="0" step="0.01"></div>
+                    <div><label class="form-label">Medical Allowance</label><input type="number" v-model.number="editForm.medical" class="form-input" min="0" step="0.01"></div>
+                    <div><label class="form-label">Meal Allowance</label><input type="number" v-model.number="editForm.meal" class="form-input" min="0" step="0.01"></div>
+                    <div><label class="form-label">Other Allowances</label><input type="number" v-model.number="editForm.otherAllow" class="form-input" min="0" step="0.01"></div>
+                    <div><label class="form-label">Other Deductions</label><input type="number" v-model.number="editForm.otherDed" class="form-input" min="0" step="0.01"></div>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4 text-sm space-y-1">
+                    <p class="flex justify-between"><span>NSSF (Employee):</span><span class="font-medium text-red-600">{{ formatMoney(editing.nssf_employee) }}</span></p>
+                    <p class="flex justify-between"><span>NHIF:</span><span class="font-medium text-red-600">{{ formatMoney(editing.nhif) }}</span></p>
+                    <p class="flex justify-between"><span>PAYE Tax:</span><span class="font-medium text-red-600">{{ formatMoney(editing.paye_tax) }}</span></p>
+                    <hr class="my-2">
+                    <p class="flex justify-between text-base"><span class="font-semibold">Net Pay:</span><span class="font-bold text-green-700">{{ formatMoney(editing.net_pay) }}</span></p>
+                </div>
+            </div>
+            <template #footer>
+                <button @click="editModal = false" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 text-sm font-medium">Cancel</button>
+                <button @click="savePayroll" class="px-4 py-2 bg-maroon-800 text-white rounded-lg hover:bg-maroon-700 text-sm font-medium flex items-center gap-2" :disabled="saving">
+                    <i class="fas fa-spinner fa-spin" v-if="saving"></i><i class="fas fa-save" v-else></i> {{ saving ? 'Saving...' : 'Save' }}
+                </button>
+            </template>
+        </AppModal>
+
+        <AppModal :show="payslipModal" title="Payslip" :subtitle="`Period: ${payrollView?.period || ''}`" icon="file-invoice" iconBg="bg-maroon-100" iconColor="text-maroon-800" size="2xl" @close="payslipModal = false">
+            <div v-if="payslipViewError" class="flex items-center justify-center py-8">
+                <div class="text-center"><i class="fas fa-exclamation-triangle text-3xl text-red-400 mb-2"></i><p class="text-red-500 text-sm">{{ payslipViewError }}</p></div>
+            </div>
+            <div v-else-if="payrollView" class="space-y-5">
+                <div class="bg-gradient-to-r from-maroon-800 to-maroon-700 -mx-6 -mt-6 px-6 py-4 mb-4">
+                    <div class="flex justify-between items-center text-white">
+                        <div>
+                            <h2 class="text-lg font-bold">{{ payrollView.employee?.first_name }} {{ payrollView.employee?.last_name }}</h2>
+                            <p class="text-white/70 text-xs">{{ payrollView.employee?.position }} · {{ payrollView.employee?.department }}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs text-white/70">#{{ payrollView.employee?.employee_number }}</p>
+                            <p class="text-xs text-white/70">{{ payrollView.employee?.branch?.name }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Earnings</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between"><span class="text-gray-600">Basic Salary</span><span class="font-medium">{{ formatMoney(payrollView.basic_salary) }}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-600">Housing Allowance</span><span class="font-medium">{{ formatMoney(payrollView.housing_allowance) }}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-600">Transport Allowance</span><span class="font-medium">{{ formatMoney(payrollView.transport_allowance) }}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-600">Medical Allowance</span><span class="font-medium">{{ formatMoney(payrollView.medical_allowance) }}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-600">Meal Allowance</span><span class="font-medium">{{ formatMoney(payrollView.meal_allowance) }}</span></div>
+                            <div v-if="payrollView.other_allowances > 0" class="flex justify-between"><span class="text-gray-600">Other Allowances</span><span class="font-medium">{{ formatMoney(payrollView.other_allowances) }}</span></div>
+                            <hr>
+                            <div class="flex justify-between font-bold"><span>Gross Pay</span><span class="text-green-700">{{ formatMoney(payrollView.gross_pay) }}</span></div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Deductions</h3>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between"><span class="text-gray-600">NSSF (10%)</span><span class="font-medium text-red-600">{{ formatMoney(payrollView.nssf_employee) }}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-600">NHIF</span><span class="font-medium text-red-600">{{ formatMoney(payrollView.nhif) }}</span></div>
+                            <div class="flex justify-between"><span class="text-gray-600">PAYE Tax</span><span class="font-medium text-red-600">{{ formatMoney(payrollView.paye_tax) }}</span></div>
+                            <div v-if="payrollView.other_deductions > 0" class="flex justify-between"><span class="text-gray-600">Other Deductions</span><span class="font-medium text-red-600">{{ formatMoney(payrollView.other_deductions) }}</span></div>
+                            <hr>
+                            <div class="flex justify-between font-bold"><span>Total Deductions</span><span class="text-red-700">{{ formatMoney(payrollView.total_deductions) }}</span></div>
+                            <hr class="mt-3">
+                            <div class="flex justify-between text-base font-bold"><span>Net Pay</span><span class="text-green-700">{{ formatMoney(payrollView.net_pay) }}</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="payrollView.employee?.bank_name" class="bg-gray-50 rounded-lg p-3 text-xs space-y-1">
+                    <p class="font-semibold text-gray-700">Payment Details</p>
+                    <p class="text-gray-600">{{ payrollView.employee.bank_name }} · {{ payrollView.employee.bank_account_number }} · {{ payrollView.employee.bank_account_name }} · {{ payrollView.employee.bank_branch }}</p>
+                </div>
+                <div v-if="payrollView.employee?.tin || payrollView.employee?.nssf_number || payrollView.employee?.nhif_number" class="text-xs text-gray-500 flex gap-4">
+                    <span v-if="payrollView.employee.tin">TIN: {{ payrollView.employee.tin }}</span>
+                    <span v-if="payrollView.employee.nssf_number">NSSF: {{ payrollView.employee.nssf_number }}</span>
+                    <span v-if="payrollView.employee.nhif_number">NHIF: {{ payrollView.employee.nhif_number }}</span>
+                </div>
+            </div>
+            <template #footer>
+                <button @click="payslipModal = false" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 text-sm font-medium">Close</button>
+                <a v-if="payrollView" :href="`/hr/payroll/${payrollView.id}/pdf`" target="_blank" class="px-4 py-2 bg-maroon-800 text-white rounded-lg hover:bg-maroon-700 text-sm font-medium flex items-center gap-2">
+                    <i class="fas fa-download"></i> Download PDF
+                </a>
+            </template>
+        </AppModal>
+    </div>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+import { router } from '@inertiajs/vue3';
+import { formatDate, formatMoney, statusClass } from '../../../helpers.js';
+import AppPagination from '../../../Components/AppPagination.vue';
+import AppModal from '../../../Components/AppModal.vue';
+import StatCard from '../../../Components/StatCard.vue';
+
+const props = defineProps({ payrolls: Object, stats: Object, currentPeriod: String });
+
+const generatePeriod = ref(props.currentPeriod || '');
+const generating = ref(false);
+const editModal = ref(false);
+const editing = ref(null);
+const editForm = ref({ housing: 0, transport: 0, medical: 0, meal: 0, otherAllow: 0, otherDed: 0 });
+const saving = ref(false);
+const payslipModal = ref(false);
+const payrollView = ref(null);
+const loadingPayslip = ref(false);
+const payslipViewError = ref('');
+
+function generatePayroll() {
+    if (!generatePeriod.value) return;
+    generating.value = true;
+    router.post('/hr/payroll/generate', { period: generatePeriod.value }, {
+        onFinish: () => { generating.value = false; },
+    });
+}
+
+async function viewPayslip(p) {
+    payslipViewError.value = '';
+    loadingPayslip.value = true;
+    payslipModal.value = true;
+    try {
+        const res = await fetch(`/hr/payroll/${p.id}`, { headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error('Failed to load payslip');
+        payrollView.value = await res.json();
+    } catch {
+        payslipViewError.value = 'Failed to load payslip';
+    }
+    loadingPayslip.value = false;
+}
+
+function editPayroll(p) {
+    editing.value = p;
+    editForm.value = {
+        housing: Number(p.housing_allowance),
+        transport: Number(p.transport_allowance),
+        medical: Number(p.medical_allowance),
+        meal: Number(p.meal_allowance),
+        otherAllow: Number(p.other_allowances),
+        otherDed: Number(p.other_deductions),
+    };
+    editModal.value = true;
+}
+
+function savePayroll() {
+    if (!editing.value) return;
+    saving.value = true;
+    router.put(`/hr/payroll/${editing.value.id}`, editForm.value, {
+        onFinish: () => {
+            saving.value = false;
+            editModal.value = false;
+            editing.value = null;
+        },
+    });
+}
+
+function markPaid(p) {
+    if (!confirm('Mark this payroll as paid?')) return;
+    p.processing = true;
+    router.post(`/hr/payroll/${p.id}/mark-paid`, {}, {
+        onFinish: () => { p.processing = false; },
+    });
+}
+</script>

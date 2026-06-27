@@ -1,0 +1,131 @@
+<template>
+    <div class="space-y-6 max-w-4xl mx-auto">
+        <div class="flex items-center gap-3 mb-6">
+            <Link href="/quotations" class="inline-flex items-center px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition-all text-sm font-medium">
+                <i class="fas fa-arrow-left mr-2"></i> Back
+            </Link>
+            <h1 class="text-3xl font-bold text-gray-900">New Quotation</h1>
+        </div>
+
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            <form @submit.prevent="submit" class="divide-y divide-gray-200">
+                <div class="p-6">
+                    <div class="flex items-center mb-6">
+                        <div class="h-10 w-10 bg-maroon-100 rounded-lg flex items-center justify-center mr-3"><i class="fas fa-file-invoice text-maroon-800"></i></div>
+                        <div><h3 class="text-lg font-bold text-gray-900">Quotation Details</h3><p class="text-sm text-gray-600">Client, property and pricing</p></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="form-label">Client <span class="text-red-500">*</span></label>
+                            <select v-model="form.client_id" required class="form-input">
+                                <option value="">Select client...</option>
+                                <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.first_name }} {{ c.last_name }} ({{ c.phone }})</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Property <span class="text-red-500">*</span></label>
+                            <select v-model="form.property_id" required class="form-input" @change="setPropertyPrice">
+                                <option value="">Select property...</option>
+                                <option v-for="p in properties" :key="p.id" :value="p.id">{{ p.name }} - TZS {{ Number(p.price).toLocaleString() }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Valid Until <span class="text-red-500">*</span></label>
+                            <input v-model="form.valid_until" type="date" required class="form-input">
+                        </div>
+                        <div>
+                            <label class="form-label">Discount (%)</label>
+                            <input v-model.number="form.discount" type="number" min="0" step="0.01" class="form-input" @input="recalculate">
+                        </div>
+                        <div>
+                            <label class="form-label">Tax (%)</label>
+                            <input v-model.number="form.tax" type="number" min="0" step="0.01" class="form-input" @input="recalculate">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="form-label">Terms & Conditions</label>
+                            <textarea v-model="form.terms" rows="3" class="form-input" placeholder="Payment terms, delivery terms, etc."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div><h3 class="text-lg font-bold text-gray-900">Line Items</h3><p class="text-sm text-gray-600">Add property fees and other charges</p></div>
+                        <button type="button" @click="addItem" class="px-4 py-2 bg-maroon-100 text-maroon-800 font-semibold rounded-lg hover:bg-maroon-200 transition-all text-sm"><i class="fas fa-plus mr-1"></i> Add Item</button>
+                    </div>
+                    <div v-for="(item, i) in form.items" :key="i" class="grid grid-cols-12 gap-3 mb-3 p-4 bg-gray-50 rounded-lg">
+                        <div class="col-span-6">
+                            <label class="text-xs font-semibold text-gray-600 mb-1 block">Description</label>
+                            <input v-model="item.description" class="form-input text-sm" placeholder="Item description">
+                        </div>
+                        <div class="col-span-2">
+                            <label class="text-xs font-semibold text-gray-600 mb-1 block">Qty</label>
+                            <input v-model.number="item.qty" type="number" min="1" class="form-input text-sm" @input="recalculate">
+                        </div>
+                        <div class="col-span-3">
+                            <label class="text-xs font-semibold text-gray-600 mb-1 block">Unit Price</label>
+                            <input v-model.number="item.unit_price" type="number" min="0" step="0.01" class="form-input text-sm" @input="recalculate">
+                        </div>
+                        <div class="col-span-1 flex items-end justify-center pb-1">
+                            <button type="button" @click="removeItem(i)" class="text-red-500 hover:text-red-700 p-1"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 bg-gray-50">
+                    <div class="max-w-xs ml-auto space-y-2">
+                        <div class="flex justify-between text-sm"><span class="text-gray-600">Subtotal</span><span class="font-medium">TZS {{ form.total_amount.toLocaleString() }}</span></div>
+                        <div v-if="form.discount > 0" class="flex justify-between text-sm"><span class="text-gray-600">Discount ({{ form.discount }}%)</span><span class="font-medium text-green-600">-TZS {{ discountAmount.toLocaleString() }}</span></div>
+                        <div v-if="form.tax > 0" class="flex justify-between text-sm"><span class="text-gray-600">Tax ({{ form.tax }}%)</span><span class="font-medium">TZS {{ taxAmount.toLocaleString() }}</span></div>
+                        <div class="flex justify-between text-base font-bold border-t border-gray-200 pt-2"><span>Grand Total</span><span class="text-maroon-800">TZS {{ form.grand_total.toLocaleString() }}</span></div>
+                    </div>
+                </div>
+
+                <div class="p-6 flex justify-end gap-3">
+                    <Link href="/quotations" class="px-6 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold rounded-lg transition-all text-sm">Cancel</Link>
+                    <button type="submit" class="px-6 py-2.5 bg-maroon-800 hover:bg-maroon-700 text-white font-semibold rounded-lg transition-all text-sm" :disabled="form.processing">
+                        <i class="fas fa-save mr-1"></i> Save Quotation
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</template>
+
+<script setup>
+import { computed } from 'vue';
+import { Link, router, useForm } from '@inertiajs/vue3';
+
+const props = defineProps({ clients: Array, properties: Array });
+
+const form = useForm({
+    client_id: '', property_id: '', valid_until: '', discount: 0, tax: 0,
+    terms: '', items: [{ description: 'Property Price', qty: 1, unit_price: 0 }],
+    total_amount: 0, grand_total: 0,
+});
+
+const discountAmount = computed(() => form.total_amount * (form.discount / 100));
+const taxAmount = computed(() => (form.total_amount - discountAmount.value) * (form.tax / 100));
+
+function setPropertyPrice() {
+    const p = props.properties.find(x => x.id == form.property_id);
+    if (p && form.items.length === 1 && form.items[0].description === 'Property Price') {
+        form.items[0].unit_price = Number(p.price);
+        recalculate();
+    }
+}
+
+function recalculate() {
+    form.total_amount = form.items.reduce((sum, item) => sum + (Number(item.qty) || 0) * (Number(item.unit_price) || 0), 0);
+    const afterDiscount = form.total_amount - discountAmount.value;
+    form.grand_total = afterDiscount + taxAmount.value;
+}
+
+function addItem() { form.items.push({ description: '', qty: 1, unit_price: 0 }); }
+function removeItem(i) { if (form.items.length > 1) form.items.splice(i, 1); recalculate(); }
+
+function submit() {
+    recalculate();
+    form.post('/quotations', { preserveScroll: true });
+}
+</script>

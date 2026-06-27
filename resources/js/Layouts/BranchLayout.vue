@@ -1,0 +1,291 @@
+<template>
+    <div class="min-h-screen" style="background: #F8F6F3;">
+        <div class="sidebar-overlay" :class="{ active: mobileOpen }" @click="mobileOpen = false"></div>
+
+        <aside class="sidebar" :class="{ collapsed: sidebarCollapsed, 'mobile-expanded': mobileOpen }">
+            <div class="sidebar-logo">
+                <div class="logo-icon">
+                    <svg class="w-5 h-5 text-maroon-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                </div>
+                <span class="logo-text">RealEstate Co</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="yt-label">CRM</div>
+                <Link href="/branch/dashboard" class="yt-link" :class="{ active: isActive('/dashboard') }">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </Link>
+                <Link v-if="canManageClients" href="/branch/clients" class="yt-link" :class="{ active: isActive('/clients') }">
+                    <i class="fas fa-users"></i>
+                    <span>Clients</span>
+                </Link>
+                <Link href="/branch/projects" class="yt-link" :class="{ active: isActive('/projects') }">
+                    <i class="fas fa-layer-group"></i>
+                    <span>Projects</span>
+                </Link>
+                <Link href="/branch/properties" class="yt-link" :class="{ active: isActive('/properties') }">
+                    <i class="fas fa-building"></i>
+                    <span>Properties</span>
+                </Link>
+                <Link v-if="canManageContracts" href="/contracts" class="yt-link" :class="{ active: isActive('/contracts') }">
+                    <i class="fas fa-file-signature"></i>
+                    <span>Contracts</span>
+                </Link>
+                <Link v-if="canManageContracts" href="/quotations" class="yt-link" :class="{ active: isActive('/quotations') }">
+                    <i class="fas fa-file-invoice"></i>
+                    <span>Quotations</span>
+                </Link>
+                <Link v-if="canViewFinance" href="/payments" class="yt-link" :class="{ active: isActive('/payments') }">
+                    <i class="fas fa-coins"></i>
+                    <span>Payments</span>
+                </Link>
+                <Link v-if="canManageLeads" href="/leads" class="yt-link" :class="{ active: isActive('/leads') }">
+                    <i class="fas fa-phone"></i>
+                    <span>Leads</span>
+                </Link>
+                <Link href="/site-visits" class="yt-link" :class="{ active: isActive('/site-visits') }">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Site Visits</span>
+                </Link>
+                <Link href="/branch/visit-routes" class="yt-link" :class="{ active: isActive('/visit-routes') }">
+                    <i class="fas fa-route"></i>
+                    <span>Visit Routes</span>
+                </Link>
+                <Link v-if="canManageContracts" href="/reservations" class="yt-link" :class="{ active: isActive('/reservations') }">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Reservations</span>
+                </Link>
+
+                <div v-if="isAdminOrManager" class="yt-divider"></div>
+                <div v-if="isAdminOrManager" class="yt-label">HR</div>
+                <Link href="/hr/employees" v-if="isAdminOrManager" class="yt-link" :class="{ active: isActive('/hr/employees') }">
+                    <i class="fas fa-users"></i>
+                    <span>Employees</span>
+                </Link>
+                <Link href="/hr/attendance" v-if="isAdminOrManager" class="yt-link" :class="{ active: isActive('/hr/attendance') }">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Attendance</span>
+                </Link>
+                <Link href="/hr/leaves" v-if="isAdminOrManager" class="yt-link" :class="{ active: isActive('/hr/leaves') }">
+                    <i class="fas fa-clock"></i>
+                    <span>Leave</span>
+                </Link>
+                <Link href="/hr/payroll" v-if="isAdminOrManager" class="yt-link" :class="{ active: isActive('/hr/payroll') }">
+                    <i class="fas fa-coins"></i>
+                    <span>Payroll</span>
+                </Link>
+
+                <div v-if="canViewFinance" class="yt-divider"></div>
+                <div v-if="canViewFinance" class="yt-label">Finance</div>
+                <Link v-if="canViewFinance" href="/expenses" class="yt-link" :class="{ active: isActive('/expenses') }">
+                    <i class="fas fa-receipt"></i>
+                    <span>Expenses</span>
+                </Link>
+                <Link v-if="canViewFinance" href="/commissions" class="yt-link" :class="{ active: isActive('/commissions') }">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    <span>Commissions</span>
+                </Link>
+                <Link v-if="canViewFinance" href="/accounting" class="yt-link" :class="{ active: isActive('/accounting') }">
+                    <i class="fas fa-book"></i>
+                    <span>Accounting</span>
+                </Link>
+
+                <div v-if="isAdmin" class="yt-divider"></div>
+                <div v-if="isAdmin" class="yt-label">System</div>
+                <Link v-if="isAdmin" href="/reports" class="yt-link" :class="{ active: isActive('/reports') }">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Reports</span>
+                </Link>
+                <Link href="/activity-log" class="yt-link" :class="{ active: isActive('/activity-log') }">
+                    <i class="fas fa-history"></i>
+                    <span>Activity Log</span>
+                </Link>
+                <Link v-if="isAdmin" href="/settings/profile" class="yt-link" :class="{ active: isActive('/settings') }">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </Link>
+            </nav>
+        </aside>
+
+        <main class="main-content" :class="{ 'sidebar-collapsed': sidebarCollapsed }">
+            <header class="yt-header">
+                <div class="yt-header-left">
+                    <button class="yt-btn" @click="toggleSidebar" id="sidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <button class="yt-btn mobile-menu-btn" @click="mobileOpen = true">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <a href="/dashboard" class="yt-logo-mobile">
+                        <div class="logo-icon-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                        </div>
+                    </a>
+                </div>
+                <div class="yt-header-center">
+                    <span class="text-sm text-gray-500">{{ branchLocation }}</span>
+                </div>
+                <div class="yt-header-right">
+                    <div class="yt-user-icon" :title="userName">
+                        <span>{{ userInitial }}</span>
+                    </div>
+                    <form @submit.prevent="logout" class="m-0">
+                        <button type="submit" class="yt-btn" title="Logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </form>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <slot />
+            </div>
+        </main>
+    </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+
+const sidebarCollapsed = ref(false);
+const mobileOpen = ref(false);
+const page = usePage();
+
+const user = computed(() => page.props.auth?.user || {});
+const branchLocation = computed(() => user.value.branch?.region || user.value.branch?.district || 'Branch');
+const userName = computed(() => user.value.name || 'User');
+const userRole = computed(() => user.value.role || '');
+
+const userInitial = computed(() => userName.value.charAt(0).toUpperCase());
+
+const isAdmin = computed(() => ['super_admin', 'ceo', 'director'].includes(userRole.value));
+const isAdminOrManager = computed(() => ['super_admin', 'ceo', 'director', 'branch_manager'].includes(userRole.value));
+const canManageClients = computed(() => !['agent', 'sales_officer', 'site_officer', 'receptionist', 'customer_support'].includes(userRole.value));
+const canManageContracts = computed(() => isAdminOrManager.value);
+const canManageLeads = computed(() => !['accountant'].includes(userRole.value));
+const canViewFinance = computed(() => ['super_admin', 'ceo', 'director', 'branch_manager', 'accountant'].includes(userRole.value));
+
+onMounted(() => {
+    const saved = localStorage.getItem('branchSidebarCollapsed');
+    if (saved === 'true') sidebarCollapsed.value = true;
+});
+
+function toggleSidebar() {
+    sidebarCollapsed.value = !sidebarCollapsed.value;
+    localStorage.setItem('branchSidebarCollapsed', sidebarCollapsed.value);
+}
+
+function logout() {
+    router.post('/logout');
+}
+
+function isActive(path) {
+    let url = page.url;
+    if (url.startsWith('/branch/')) url = url.replace('/branch', '');
+    if (url === path) return true;
+    if (path === '/dashboard') return false;
+    return url.startsWith(path + '/') || url.startsWith(path + '?');
+}
+</script>
+
+<style scoped>
+* { box-sizing: border-box; }
+
+.yt-header {
+    position: fixed; top: 0; left: 280px; right: 0; height: 56px;
+    background: #fff; border-bottom: 1px solid #e5e7eb;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; z-index: 100; transition: left 0.3s;
+}
+.main-content.sidebar-collapsed .yt-header { left: 72px; }
+.yt-header-left { display: flex; align-items: center; gap: 8px; min-width: 180px; }
+.yt-header-center { display: flex; align-items: center; justify-content: center; flex: 1; }
+.yt-header-right { display: flex; align-items: center; gap: 8px; min-width: 180px; justify-content: flex-end; }
+.yt-btn {
+    width: 40px; height: 40px; border: none; background: transparent; color: #541A1A;
+    border-radius: 50%; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; transition: background 0.2s; font-size: 1.125rem;
+}
+.yt-btn:hover { background: #FEF2F2; }
+.yt-user-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #D4A853, #b8912e);
+    color: #541A1A; display: flex; align-items: center;
+    justify-content: center; font-size: 0.8125rem; font-weight: 700; cursor: pointer;
+}
+.yt-logo-mobile { display: none; }
+.mobile-menu-btn { display: none; }
+
+.sidebar {
+    position: fixed; left: 0; top: 0; height: 100vh; width: 280px;
+    background: linear-gradient(180deg, #541A1A 0%, #3d1313 50%, #200a0a 100%);
+    transition: width 0.3s, transform 0.3s; z-index: 1000;
+    display: flex; flex-direction: column; overflow-y: auto; overflow-x: hidden;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+.sidebar-nav { flex: 1; padding: 8px 12px; overflow-y: auto; }
+.sidebar-logo {
+    display: flex; align-items: center; padding: 18px 24px 14px 16px; height: 56px; flex-shrink: 0;
+}
+.logo-icon {
+    width: 28px; height: 28px; background: linear-gradient(135deg, #D4A853, #b8912e);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.logo-text { margin-left: 20px; font-size: 1.25rem; font-weight: 700; color: #fff; white-space: nowrap; letter-spacing: -0.02em; }
+.yt-label {
+    font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.4);
+    text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 12px 4px; white-space: nowrap;
+}
+.yt-link {
+    display: flex; align-items: center; gap: 20px; padding: 8px 12px; margin-bottom: 2px;
+    color: rgba(255,255,255,0.85); text-decoration: none; border-radius: 10px;
+    transition: background 0.15s; font-size: 0.9375rem; font-weight: 450; white-space: nowrap; cursor: pointer;
+}
+.yt-link:hover { background: rgba(212,168,83,0.15); color: #D4A853; }
+.yt-link.active { background: rgba(212,168,83,0.2); color: #D4A853; font-weight: 600; }
+.yt-link i { width: 24px; text-align: center; flex-shrink: 0; font-size: 1.125rem; }
+.yt-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 8px 12px; }
+
+.main-content { margin-left: 280px; padding-top: 56px; transition: margin-left 0.3s; }
+.main-content.sidebar-collapsed { margin-left: 72px; }
+.content-area { padding: 24px 36px; min-height: calc(100vh - 56px); }
+
+.sidebar.collapsed { width: 72px; }
+.sidebar.collapsed .yt-link span,
+.sidebar.collapsed .yt-label,
+.sidebar.collapsed .logo-text { display: none; }
+.sidebar.collapsed .sidebar-logo { padding: 18px 12px 14px; justify-content: center; }
+.sidebar.collapsed .yt-link { justify-content: center; padding: 10px; width: 48px; margin: 2px auto; border-radius: 12px; }
+.sidebar.collapsed .yt-link i { font-size: 1.25rem; margin: 0; }
+.sidebar.collapsed .yt-divider { margin: 8px 16px; }
+.sidebar.collapsed .yt-label { display: none; }
+
+@media (max-width: 1024px) {
+    .sidebar { transform: translateX(-100%); width: 280px; }
+    .sidebar.mobile-expanded { transform: translateX(0); }
+    .main-content { margin-left: 0 !important; }
+    .yt-header { left: 0 !important; }
+    .sidebar.collapsed { width: 280px; }
+    .sidebar.collapsed .yt-link span,
+    .sidebar.collapsed .logo-text,
+    .sidebar.collapsed .yt-label { display: inline; }
+    .sidebar.collapsed .sidebar-logo { justify-content: flex-start; padding: 18px 24px 14px 16px; }
+    .sidebar.collapsed .yt-link { justify-content: flex-start; padding: 8px 12px; width: auto; margin: 2px 0; border-radius: 10px; }
+    .sidebar.collapsed .yt-link i { font-size: 1.125rem; margin: 0; }
+    .sidebar.collapsed .yt-divider { margin: 8px 12px; }
+    .sidebar-overlay { display: block; opacity: 0; visibility: hidden; transition: all 0.3s; }
+    .sidebar-overlay.active { opacity: 1; visibility: visible; }
+    .yt-logo-mobile { display: flex !important; }
+    .yt-header-left { min-width: auto; }
+    .yt-header-right { min-width: auto; }
+    #sidebarToggle { display: none; }
+    .mobile-menu-btn { display: flex !important; }
+    .content-area { padding: 16px; }
+}
+
+.sidebar-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 999; display: none; }
+@media (max-width: 1024px) { .sidebar-overlay { display: block; } }
+</style>

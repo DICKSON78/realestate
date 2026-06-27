@@ -1,0 +1,15 @@
+<?php
+
+namespace App\Events;
+
+use App\Models\Quotation;
+use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Queue\SerializesModels;
+
+class QuotationSent
+{
+    use Dispatchable, InteractsWithSockets, SerializesModels;
+
+    public function __construct(public Quotation $quotation) {}
+}

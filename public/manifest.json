@@ -1,0 +1,22 @@
+{
+    "name": "REMS - Real Estate Management System",
+    "short_name": "REMS",
+    "description": "The greatest real estate system in Africa",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#F8F6F3",
+    "theme_color": "#541A1A",
+    "orientation": "portrait-primary",
+    "icons": [
+        {
+            "src": "/icons/icon-192x192.svg",
+            "sizes": "192x192",
+            "type": "image/svg+xml"
+        },
+        {
+            "src": "/icons/icon-512x512.svg",
+            "sizes": "512x512",
+            "type": "image/svg+xml"
+        }
+    ]
+}

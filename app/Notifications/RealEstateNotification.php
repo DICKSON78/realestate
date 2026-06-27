@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Notifications;
+
+use App\Channels\AfricasTalkingChannel;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
+
+class RealEstateNotification extends Notification implements ShouldQueue
+{
+    use Queueable;
+
+    public function __construct(
+        public string $subject,
+        public string $message,
+        public string $type = 'info',
+        public ?string $actionUrl = null,
+        public ?string $actionText = null,
+        public ?string $phone = null,
+        public ?string $email = null,
+    ) {}
+
+    public function via(object $notifiable): array
+    {
+        $channels = [];
+        $prefs = $notifiable->notificationPreference;
+
+        if ($prefs?->email_enabled && $this->email) {
+            $channels[] = 'mail';
+        }
+        if ($prefs?->sms_enabled && $this->phone) {
+            $channels[] = AfricasTalkingChannel::class;
+        }
+
+        return $channels;
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        $mail = (new MailMessage)
+            ->subject($this->subject)
+            ->greeting('Hello!')
+            ->line($this->message);
+
+        if ($this->actionUrl && $this->actionText) {
+            $mail->action($this->actionText, $this->actionUrl);
+        }
+
+        return $mail->line('Thank you for using REMS.');
+    }
+
+    public function toSms(object $notifiable): ?array
+    {
+        return [
+            'phone' => $this->phone,
+            'content' => strip_tags($this->subject . ': ' . $this->message),
+        ];
+    }
+}
