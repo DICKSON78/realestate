@@ -18,6 +18,7 @@
 <body class="font-sans antialiased bg-[#F8F6F3]">
     @inertia
     <script>
+    @if(app()->environment('production'))
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('/sw.js').catch(() => {
@@ -25,6 +26,14 @@
             });
         });
     }
+    @else
+    // Development: unregister any stale service worker from a previous run
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then((registrations) => {
+            registrations.forEach((registration) => registration.unregister());
+        });
+    }
+    @endif
     </script>
 </body>
 </html>

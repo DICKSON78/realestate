@@ -18,22 +18,22 @@
             <form @submit.prevent="submit" class="divide-y divide-gray-200">
                 <div class="p-6">
                     <div class="flex items-center mb-6">
-                        <div class="h-10 w-10 bg-maroon-100 rounded-lg flex items-center justify-center mr-3">
+                        <div class="section-icon bg-maroon-100 mr-3">
                             <i class="fas fa-book text-maroon-800"></i>
                         </div>
                         <div>
-                            <h3 class="text-lg font-bold text-gray-900">Account Details</h3>
-                            <p class="text-sm text-gray-600">Code, name, and classification</p>
+                            <h3 class="section-title-text">Account Details</h3>
+                            <p class="section-subtitle-text">Code, name, and classification</p>
                         </div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
-                            <label class="block text-sm font-semibold text-gray-900 mb-2">Code <span class="text-red-500">*</span></label>
-                            <input v-model="form.code" type="text" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-gray-900 text-sm" placeholder="e.g. 6000">
+                            <label class="form-label">Code <span class="req">*</span></label>
+                            <input v-model="form.code" type="text" required class="form-input" placeholder="e.g. 6000">
                         </div>
                         <div>
-                            <label class="block text-sm font-semibold text-gray-900 mb-2">Type <span class="text-red-500">*</span></label>
-                            <select v-model="form.type" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-gray-900 text-sm">
+                            <label class="form-label">Type <span class="req">*</span></label>
+                            <select v-model="form.type" required class="form-input">
                                 <option value="asset">Asset</option>
                                 <option value="liability">Liability</option>
                                 <option value="equity">Equity</option>
@@ -42,16 +42,16 @@
                             </select>
                         </div>
                         <div class="md:col-span-2">
-                            <label class="block text-sm font-semibold text-gray-900 mb-2">Name <span class="text-red-500">*</span></label>
-                            <input v-model="form.name" type="text" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-gray-900 text-sm" placeholder="Account name">
+                            <label class="form-label">Name <span class="req">*</span></label>
+                            <input v-model="form.name" type="text" required class="form-input" placeholder="Account name">
                         </div>
                         <div class="md:col-span-2">
-                            <label class="block text-sm font-semibold text-gray-900 mb-2">Category</label>
-                            <input v-model="form.category" type="text" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-gray-900 text-sm" placeholder="e.g. Current Assets, Operating Expenses">
+                            <label class="form-label">Category</label>
+                            <input v-model="form.category" type="text" class="form-input" placeholder="e.g. Current Assets, Operating Expenses">
                         </div>
                         <div class="md:col-span-2">
-                            <label class="block text-sm font-semibold text-gray-900 mb-2">Description</label>
-                            <textarea v-model="form.description" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-gray-900 text-sm" rows="2" placeholder="Optional description"></textarea>
+                            <label class="form-label">Description</label>
+                            <textarea v-model="form.description" class="form-input" rows="2" placeholder="Optional description"></textarea>
                         </div>
                         <div class="md:col-span-2 flex items-center gap-2">
                             <input v-model="form.is_active" type="checkbox" id="coa_active" class="rounded border-gray-300 focus:ring-maroon-500 h-4 w-4">
@@ -61,10 +61,10 @@
                 </div>
 
                 <div class="sticky bottom-0 bg-white px-6 py-5 border-t border-gray-200 flex justify-end gap-3">
-                    <Link href="/accounting/accounts" class="px-6 py-3 bg-gray-200 text-gray-800 font-medium rounded-lg hover:bg-gray-300 transition-all duration-200 flex items-center gap-2 text-sm">
+                    <Link href="/accounting/accounts" class="btn-secondary">
                         <i class="fas fa-times"></i> Cancel
                     </Link>
-                    <button type="submit" class="px-8 py-3 bg-maroon-800 text-white font-bold rounded-lg hover:bg-maroon-700 transition-all duration-200 flex items-center gap-2 shadow-md hover:shadow-lg text-sm" :disabled="saving">
+                    <button type="submit" class="btn-primary" :disabled="saving">
                         <i :class="saving ? 'fas fa-spinner fa-spin' : 'fas fa-save'"></i> {{ saving ? 'Saving...' : 'Save Account' }}
                     </button>
                 </div>

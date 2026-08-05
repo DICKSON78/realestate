@@ -2,15 +2,19 @@
 
 use App\Http\Controllers\AccountingController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\BlogController;
+use App\Http\Controllers\BulkImportController;
 use App\Http\Controllers\ChartOfAccountController;
 use App\Http\Controllers\JournalEntryController;
 use App\Http\Controllers\ClientPortalController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
+use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\LeaveController;
 use App\Http\Controllers\NotificationPreferenceController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController as SettingsUserController;
@@ -27,25 +31,27 @@ use App\Models\SiteVisit;
 use App\Models\SupportTicket;
 use App\Models\User;
 use App\Services\NumberGeneratorService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-// Home redirect — login first, then role-based dashboard
-Route::get('/', function () {
-    if (auth()->check()) {
-        $user = auth()->user();
-        if ($user->role === 'client') return redirect('/client/dashboard');
-        if ($user->branch_id && !in_array($user->role, ['super_admin', 'ceo', 'director'])) {
-            return redirect('/branch/dashboard');
-        }
-        return redirect('/dashboard');
-    }
-    return redirect('/login');
-})->name('home');
+// Home — marketing site for guests, role-based dashboard for users
+Route::get('/', [PublicController::class, 'home'])->name('home');
+
+// Public marketing site
+Route::get('/about', [PublicController::class, 'about'])->name('public.about');
+Route::get('/activities', [PublicController::class, 'activities'])->name('public.activities');
+Route::get('/blog', [PublicController::class, 'blog'])->name('public.blog');
+Route::get('/contact', [PublicController::class, 'contact'])->name('public.contact');
+Route::post('/contact/inquiry', [PublicController::class, 'contactStore'])->name('contact.inquiry');
+Route::get('/our-projects', [PublicController::class, 'projects'])->name('public.projects');
+Route::get('/our-projects/{id}', [PublicController::class, 'projectShow'])->name('public.projects.show');
+Route::get('/our-properties', [PublicController::class, 'properties'])->name('public.properties');
+Route::get('/our-properties/{id}', [PublicController::class, 'propertyShow'])->name('public.properties.show');
 
 // Auth-protected routes
-Route::middleware(['auth', 'verified', 'scope.branch'])->group(function () {
+Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Clients
@@ -56,6 +62,8 @@ Route::middleware(['auth', 'verified', 'scope.branch'])->group(function () {
         }))->orderBy('created_at', 'desc')->get();
         return Inertia::render('Clients/Index', ['clients' => $clients, 'filters' => $r->only('search')]);
     })->name('clients.index');
+
+    Route::post('/clients/import', [BulkImportController::class, 'importClients'])->name('clients.import');
 
     Route::get('/clients/create', fn() => Inertia::render('Clients/Create'))->name('clients.create');
 
@@ -92,13 +100,16 @@ Route::middleware(['auth', 'verified', 'scope.branch'])->group(function () {
         return Inertia::render('Properties/Index', ['properties' => Property::with('project', 'propertyType')->orderBy('created_at', 'desc')->get()]);
     })->name('properties.index');
 
+    Route::post('/properties/import', [BulkImportController::class, 'importProperties'])->name('properties.import');
+
     Route::get('/properties/create', function () {
         return Inertia::render('Properties/Create', ['propertyTypes' => PropertyType::all(), 'projects' => Project::where('status', 'active')->get()]);
     })->name('properties.create');
 
     Route::post('/properties', function (Request $r) {
-        $data = $r->validate(['name' => 'required', 'category' => 'required', 'property_type_id' => 'nullable|exists:property_types,id', 'price' => 'required|numeric', 'project_id' => 'nullable|exists:projects,id', 'region' => 'required', 'district' => 'required', 'ward' => 'nullable', 'plot_number' => 'nullable', 'size' => 'nullable|numeric', 'size_unit' => 'nullable', 'bedrooms' => 'nullable|integer', 'bathrooms' => 'nullable|integer', 'description' => 'nullable']);
+        $data = $r->validate(['name' => 'required', 'category' => 'required', 'property_type_id' => 'nullable|exists:property_types,id', 'price' => 'required|numeric', 'price_per_sqm' => 'nullable|numeric', 'is_gift' => 'nullable|boolean', 'project_id' => 'nullable|exists:projects,id', 'region' => 'required', 'district' => 'required', 'ward' => 'nullable', 'plot_number' => 'nullable', 'size' => 'nullable|numeric', 'size_unit' => 'nullable', 'bedrooms' => 'nullable|integer', 'bathrooms' => 'nullable|integer', 'description' => 'nullable']);
         $data['listed_by'] = auth()->id();
+        if (($data['is_gift'] ?? false)) $data['price'] = 0;
         $data['property_id'] = app(NumberGeneratorService::class)->propertyId();
         Property::create($data);
         return redirect('/properties')->with('flash.success', 'Property created successfully.');
@@ -118,7 +129,8 @@ Route::middleware(['auth', 'verified', 'scope.branch'])->group(function () {
 
     Route::put('/properties/{id}', function (Request $r, $id) {
         $property = Property::findOrFail($id);
-        $data = $r->validate(['name' => 'required', 'category' => 'required', 'property_type_id' => 'nullable|exists:property_types,id', 'price' => 'required|numeric', 'project_id' => 'nullable|exists:projects,id', 'region' => 'required', 'district' => 'required', 'ward' => 'nullable', 'plot_number' => 'nullable', 'size' => 'nullable|numeric', 'size_unit' => 'nullable', 'bedrooms' => 'nullable|integer', 'bathrooms' => 'nullable|integer', 'description' => 'nullable']);
+        $data = $r->validate(['name' => 'required', 'category' => 'required', 'property_type_id' => 'nullable|exists:property_types,id', 'price' => 'required|numeric', 'price_per_sqm' => 'nullable|numeric', 'is_gift' => 'nullable|boolean', 'project_id' => 'nullable|exists:projects,id', 'region' => 'required', 'district' => 'required', 'ward' => 'nullable', 'plot_number' => 'nullable', 'size' => 'nullable|numeric', 'size_unit' => 'nullable', 'bedrooms' => 'nullable|integer', 'bathrooms' => 'nullable|integer', 'description' => 'nullable']);
+        if (($data['is_gift'] ?? false)) $data['price'] = 0;
         $property->update($data);
         return redirect("/properties/{$id}")->with('flash.success', 'Property updated successfully.');
     })->name('properties.update');
@@ -134,33 +146,94 @@ Route::middleware(['auth', 'verified', 'scope.branch'])->group(function () {
     })->name('contracts.index');
 
     Route::get('/contracts/create', function () {
-        return Inertia::render('Contracts/Create', ['clients' => Client::where('status', 'active')->get(), 'properties' => Property::where('status', 'available')->get()]);
+        return Inertia::render('Contracts/Create', [
+            'clients' => Client::where('status', 'active')->get(),
+            'properties' => Property::where('status', 'available')->with('project')->get(),
+            'propertyTypes' => PropertyType::all(),
+        ]);
     })->name('contracts.create');
 
     Route::post('/contracts', function (Request $r) {
-        $data = $r->validate(['client_id' => 'required|exists:clients,id', 'property_id' => 'required|exists:properties,id', 'type' => 'nullable', 'total_amount' => 'required|numeric', 'deposit_amount' => 'required|numeric', 'start_date' => 'required|date']);
+        $data = $r->validate([
+            'client_id' => 'required|exists:clients,id',
+            'property_id' => 'required|exists:properties,id',
+            'property_ids' => 'nullable|array',
+            'property_ids.*' => 'exists:properties,id',
+            'type' => 'nullable',
+            'total_amount' => 'required|numeric',
+            'deposit_amount' => 'required|numeric',
+            'start_date' => 'required|date',
+        ]);
         $data['contract_number'] = app(NumberGeneratorService::class)->contractNumber();
         $data['created_by'] = auth()->id();
         $contract = Contract::create($data);
+        $contract->syncPlots($r->input('property_ids') ?? [$data['property_id']]);
         return redirect("/contracts/{$contract->id}")->with('flash.success', 'Contract created successfully.');
     })->name('contracts.store');
 
     Route::get('/contracts/{id}', function ($id) {
-        return Inertia::render('Contracts/Show', ['contract' => Contract::with(['client', 'property', 'payments', 'installmentPlan.installments'])->findOrFail($id)]);
+        $contract = Contract::with(['client', 'property', 'payments', 'installmentPlan.installments', 'plots'])->findOrFail($id);
+        $contract->append('plot_list', 'balance');
+        return Inertia::render('Contracts/Show', ['contract' => $contract]);
     })->name('contracts.show');
+
+    Route::get('/contracts/{id}/pdf', function ($id) {
+        $contract = Contract::with('property', 'client', 'plots')->findOrFail($id);
+        $pdf = Pdf::loadView('pdf.contract', compact('contract'));
+        return $pdf->download('contract-' . $contract->contract_number . '.pdf');
+    })->name('contracts.download');
+
+    // Contract status workflow
+    Route::post('/contracts/{id}/status', function (Request $r, $id) {
+        $contract = Contract::findOrFail($id);
+        $valid = ['draft', 'pending_approval', 'active', 'completed', 'cancelled', 'expired'];
+        $data = $r->validate(['status' => 'required|in:' . implode(',', $valid)]);
+        $now = now();
+
+        $update = ['status' => $data['status']];
+        if ($data['status'] === 'active') {
+            $update['signed_date'] = $contract->signed_date ?? $now;
+            $update['signed_by_owner'] = true;
+            $update['signed_by_client'] = true;
+            $update['approved_by'] = auth()->id();
+            $update['approved_at'] = $now;
+        }
+        $contract->update($update);
+
+        \App\Models\Activity::create([
+            'user_id' => auth()->id(),
+            'description' => "Contract {$contract->contract_number} moved to {$data['status']}",
+            'type' => 'contract_status_change',
+            'logable_type' => Contract::class,
+            'logable_id' => $contract->id,
+        ]);
+
+        return redirect("/contracts/{$id}")->with('flash.success', 'Contract status updated to ' . $data['status'] . '.');
+    })->name('contracts.status');
 
     Route::get('/contracts/{id}/edit', function ($id) {
         return Inertia::render('Contracts/Edit', [
-            'contract' => Contract::findOrFail($id),
+            'contract' => Contract::with('plots')->findOrFail($id),
             'clients' => Client::where('status', 'active')->get(),
-            'properties' => Property::whereIn('status', ['available', 'sold', 'under_contract'])->get(),
+            'properties' => Property::whereIn('status', ['available', 'sold', 'under_contract'])->with('project')->get(),
+            'propertyTypes' => PropertyType::all(),
         ]);
     })->name('contracts.edit');
 
     Route::put('/contracts/{id}', function (Request $r, $id) {
         $contract = Contract::findOrFail($id);
-        $data = $r->validate(['client_id' => 'required|exists:clients,id', 'property_id' => 'required|exists:properties,id', 'type' => 'nullable', 'total_amount' => 'required|numeric', 'deposit_amount' => 'required|numeric', 'start_date' => 'required|date']);
+        $data = $r->validate([
+            'client_id' => 'required|exists:clients,id',
+            'property_id' => 'required|exists:properties,id',
+            'property_ids' => 'nullable|array',
+            'property_ids.*' => 'exists:properties,id',
+            'type' => 'nullable',
+            'total_amount' => 'required|numeric',
+            'deposit_amount' => 'required|numeric',
+            'start_date' => 'required|date',
+        ]);
         $contract->update($data);
+        $contract->syncPlots($r->input('property_ids') ?? [$data['property_id']]);
         return redirect("/contracts/{$id}")->with('flash.success', 'Contract updated successfully.');
     })->name('contracts.update');
 
@@ -280,10 +353,34 @@ Route::middleware(['auth', 'verified', 'scope.branch'])->group(function () {
         return Inertia::render('Payments/Index', ['payments' => $payments, 'stats' => ['total_collected' => $total, 'pending' => $pending, 'overdue' => 0]]);
     })->name('payments.index');
 
+    // Manual payment recording
+    Route::post('/payments', function (Request $r) {
+        $data = $r->validate([
+            'contract_id' => 'required|exists:contracts,id',
+            'amount' => 'required|numeric|min:0.01',
+            'payment_method' => 'required|in:cash,mpesa,bank_transfer,cheque,other',
+            'payment_date' => 'required|date',
+            'reference_number' => 'nullable|string|max:255',
+            'notes' => 'nullable|string|max:1000',
+        ]);
+        $payment = app(\App\Services\PaymentService::class)->record([
+            'contract_id' => $data['contract_id'],
+            'amount' => $data['amount'],
+            'payment_method' => $data['payment_method'],
+            'payment_date' => $data['payment_date'],
+            'reference_number' => $data['reference_number'] ?? null,
+            'notes' => $data['notes'] ?? null,
+        ]);
+        \App\Events\PaymentReceived::dispatch($payment, $data['payment_method']);
+        return redirect("/payments/{$payment->id}")->with('flash.success', 'Payment recorded successfully.');
+    })->name('payments.store');
+
     // Leads
     Route::get('/leads', function () {
         return Inertia::render('Leads/Index', ['leads' => Lead::with('assignedTo')->orderBy('created_at', 'desc')->get()]);
     })->name('leads.index');
+
+    Route::post('/leads/import', [BulkImportController::class, 'importLeads'])->name('leads.import');
 
     Route::get('/leads/create', function () {
         return Inertia::render('Leads/Create');
@@ -294,26 +391,6 @@ Route::middleware(['auth', 'verified', 'scope.branch'])->group(function () {
         Lead::create($data);
         return redirect('/leads')->with('flash.success', 'Lead created successfully.');
     })->name('leads.store');
-
-    Route::get('/leads/{id}', function ($id) {
-        return Inertia::render('Leads/Show', ['lead' => Lead::with('assignedTo')->findOrFail($id)]);
-    })->name('leads.show');
-
-    Route::get('/leads/{id}/edit', function ($id) {
-        return Inertia::render('Leads/Edit', ['lead' => Lead::with('assignedTo')->findOrFail($id)]);
-    })->name('leads.edit');
-
-    Route::put('/leads/{id}', function (Request $r, $id) {
-        $lead = Lead::findOrFail($id);
-        $data = $r->validate(['first_name' => 'required', 'last_name' => 'required', 'phone' => 'required', 'email' => 'nullable|email', 'source' => 'nullable', 'stage' => 'nullable', 'budget_min' => 'nullable|numeric', 'budget_max' => 'nullable|numeric', 'notes' => 'nullable']);
-        $lead->update($data);
-        return redirect("/leads/{$id}")->with('flash.success', 'Lead updated successfully.');
-    })->name('leads.update');
-
-    Route::delete('/leads/{id}', function ($id) {
-        Lead::findOrFail($id)->delete();
-        return redirect('/leads')->with('flash.success', 'Lead deleted successfully.');
-    })->name('leads.destroy');
 
     Route::get('/leads/kanban', function () {
         $stages = ['new', 'contacted', 'interested', 'site_visit_scheduled', 'negotiating', 'reserved', 'sold', 'lost'];
@@ -347,6 +424,26 @@ Route::middleware(['auth', 'verified', 'scope.branch'])->group(function () {
         ]);
     })->name('leads.kanban');
 
+    Route::get('/leads/{id}', function ($id) {
+        return Inertia::render('Leads/Show', ['lead' => Lead::with('assignedTo')->findOrFail($id)]);
+    })->name('leads.show');
+
+    Route::get('/leads/{id}/edit', function ($id) {
+        return Inertia::render('Leads/Edit', ['lead' => Lead::with('assignedTo')->findOrFail($id)]);
+    })->name('leads.edit');
+
+    Route::put('/leads/{id}', function (Request $r, $id) {
+        $lead = Lead::findOrFail($id);
+        $data = $r->validate(['first_name' => 'required', 'last_name' => 'required', 'phone' => 'required', 'email' => 'nullable|email', 'source' => 'nullable', 'stage' => 'nullable', 'budget_min' => 'nullable|numeric', 'budget_max' => 'nullable|numeric', 'notes' => 'nullable']);
+        $lead->update($data);
+        return redirect("/leads/{$id}")->with('flash.success', 'Lead updated successfully.');
+    })->name('leads.update');
+
+    Route::delete('/leads/{id}', function ($id) {
+        Lead::findOrFail($id)->delete();
+        return redirect('/leads')->with('flash.success', 'Lead deleted successfully.');
+    })->name('leads.destroy');
+
     Route::put('/leads/{id}/stage', function (\Illuminate\Http\Request $r, $id) {
         $lead = \App\Models\Lead::findOrFail($id);
         $r->validate(['stage' => 'required|in:new,contacted,interested,site_visit_scheduled,negotiating,reserved,sold,lost']);
@@ -361,6 +458,13 @@ Route::middleware(['auth', 'verified', 'scope.branch'])->group(function () {
         ]);
         return redirect()->back()->with('flash.success', 'Lead stage updated.');
     })->name('leads.stage');
+
+    // Website Inquiries (from public + client portal forms)
+    Route::get('/inquiries', [InquiryController::class, 'index'])->name('inquiries.index');
+    Route::get('/inquiries/{id}', [InquiryController::class, 'show'])->name('inquiries.show');
+    Route::put('/inquiries/{id}', [InquiryController::class, 'update'])->name('inquiries.update');
+    Route::delete('/inquiries/{id}', [InquiryController::class, 'destroy'])->name('inquiries.destroy');
+
 
     // Site Visits
     Route::get('/site-visits', function () {
@@ -380,7 +484,8 @@ Route::middleware(['auth', 'verified', 'scope.branch'])->group(function () {
         $data['scheduled_by'] = auth()->id();
         $data['visit_number'] = app(NumberGeneratorService::class)->visitNumber();
         $data['status'] = 'scheduled';
-        SiteVisit::create($data);
+        $visit = SiteVisit::create($data);
+        \App\Events\SiteVisitScheduled::dispatch($visit);
         return redirect('/site-visits')->with('flash.success', 'Site visit scheduled successfully.');
     })->name('site-visits.store');
 
@@ -552,7 +657,12 @@ Route::middleware(['auth', 'verified', 'scope.branch'])->group(function () {
     })->name('branches.store');
 
     Route::get('/branches/{id}', function ($id) {
-        return Inertia::render('Branches/Show', ['branch' => Branch::findOrFail($id)]);
+        $branch = Branch::with('projects.properties', 'projects.assignments.employee', 'users')
+            ->findOrFail($id);
+        return Inertia::render('Branches/Show', [
+            'branch' => $branch,
+            'projects' => $branch->projects,
+        ]);
     })->name('branches.show');
 
     Route::get('/branches/{id}/edit', function ($id) {
@@ -617,9 +727,10 @@ Route::middleware(['auth', 'verified', 'scope.branch'])->group(function () {
         SupportTicket::findOrFail($id)->delete();
         return redirect('/tickets')->with('flash.success', 'Ticket deleted successfully.');
     })->name('tickets.destroy');
+});
 
     // Client Portal
-    Route::prefix('client')->name('client.')->middleware('role:client')->group(function () {
+    Route::prefix('client')->name('client.')->middleware(['auth', 'verified', 'role:client'])->group(function () {
         Route::get('/dashboard', [ClientPortalController::class, 'dashboard'])->name('dashboard');
         Route::get('/profile', [ClientPortalController::class, 'profile'])->name('profile');
         Route::post('/profile', [ClientPortalController::class, 'profileUpdate'])->name('profile.update');
@@ -658,9 +769,6 @@ Route::middleware(['auth', 'verified', 'scope.branch'])->group(function () {
         Route::redirect('/quotations/{id}/respond', '/client/contracts')->name('quotations.respond');
     });
 
-    // Inquiry (public or authenticated)
-    Route::post('/contact/inquiry', [ClientPortalController::class, 'inquiry'])->name('contact.inquiry');
-
     // Public ticket verification (scan QR code)
     Route::get('/ticket/verify/{ticket}', function ($ticket) {
         $booking = \App\Models\RouteBooking::where('ticket_number', $ticket)
@@ -692,6 +800,9 @@ Route::middleware(['auth', 'verified', 'scope.branch'])->group(function () {
         ]);
     })->name('ticket.verify');
 
+    // Admin backend (staff roles only)
+    Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(function () {
+
     // Settings
     Route::get('/settings/profile', [ProfileController::class, 'edit'])->name('settings.profile');
     Route::put('/settings/profile', [ProfileController::class, 'update'])->name('settings.profile.update');
@@ -708,6 +819,11 @@ Route::middleware(['auth', 'verified', 'scope.branch'])->group(function () {
     Route::get('/reports/payments', [ReportController::class, 'payments'])->name('reports.payments');
     Route::get('/reports/leads', [ReportController::class, 'leads'])->name('reports.leads');
     Route::get('/reports/advanced', [\App\Http\Controllers\AdvancedReportController::class, 'index'])->name('reports.advanced');
+
+    // Customer Chart (plots / mikataba per client)
+    Route::get('/reports/customer-chart', [\App\Http\Controllers\ReportController::class, 'customerChart'])->name('reports.customer-chart');
+    Route::get('/reports/customer-chart/pdf', [\App\Http\Controllers\ReportController::class, 'customerChartPdf'])->name('reports.customer-chart.pdf');
+    Route::get('/reports/customer-chart/csv', [\App\Http\Controllers\ReportController::class, 'customerChartCsv'])->name('reports.customer-chart.csv');
 
     // Advanced Analytics data endpoints (session auth, not API tokens)
     Route::get('/reports-api/branch-pnl', [\App\Http\Controllers\AdvancedReportController::class, 'branchPnl']);
@@ -742,6 +858,14 @@ Route::middleware(['auth', 'verified', 'scope.branch'])->group(function () {
     Route::get('/settings/roles', [RoleController::class, 'index'])->name('settings.roles.index');
     Route::get('/settings/roles/{id}/edit', [RoleController::class, 'edit'])->name('settings.roles.edit');
     Route::put('/settings/roles/{id}', [RoleController::class, 'update'])->name('settings.roles.update');
+
+    // Settings - Blog Posts
+    Route::get('/settings/blog', [BlogController::class, 'index'])->name('settings.blog.index');
+    Route::get('/settings/blog/create', [BlogController::class, 'create'])->name('settings.blog.create');
+    Route::post('/settings/blog', [BlogController::class, 'store'])->name('settings.blog.store');
+    Route::get('/settings/blog/{id}/edit', [BlogController::class, 'edit'])->name('settings.blog.edit');
+    Route::put('/settings/blog/{id}', [BlogController::class, 'update'])->name('settings.blog.update');
+    Route::delete('/settings/blog/{id}', [BlogController::class, 'destroy'])->name('settings.blog.destroy');
 
     // HR: Employees
     Route::get('/hr/employees', [EmployeeController::class, 'index'])->name('hr.employees.index');

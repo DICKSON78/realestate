@@ -14,6 +14,9 @@ use Illuminate\Support\Str;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Contracts\LoginViewResponse;
 use Laravel\Fortify\Contracts\RegisterViewResponse;
+use Laravel\Fortify\Contracts\RequestPasswordResetLinkViewResponse;
+use Laravel\Fortify\Contracts\ResetPasswordViewResponse;
+use Laravel\Fortify\Contracts\VerifyEmailViewResponse;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -25,6 +28,9 @@ class FortifyServiceProvider extends ServiceProvider
     {
         $this->app->singleton(LoginViewResponse::class, \App\Http\Responses\LoginViewResponse::class);
         $this->app->singleton(RegisterViewResponse::class, \App\Http\Responses\RegisterViewResponse::class);
+        $this->app->singleton(RequestPasswordResetLinkViewResponse::class, \App\Http\Responses\RequestPasswordResetLinkViewResponse::class);
+        $this->app->singleton(ResetPasswordViewResponse::class, \App\Http\Responses\ResetPasswordViewResponse::class);
+        $this->app->singleton(VerifyEmailViewResponse::class, \App\Http\Responses\VerifyEmailViewResponse::class);
     }
 
     /**

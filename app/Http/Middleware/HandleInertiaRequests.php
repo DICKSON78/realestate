@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Activity;
+use App\Models\Branch;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -16,9 +17,10 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user() ? $request->user()->load('branch') : null,
             ],
+            'publicBranches' => Branch::orderBy('name')->get(),
             'flash' => [
-                'success' => $request->session()->get('success'),
-                'error' => $request->session()->get('error'),
+                'success' => $request->session()->get('flash.success'),
+                'error' => $request->session()->get('flash.error'),
             ],
             'notifications' => $request->user()
                 ? Activity::latest()->take(5)->get()

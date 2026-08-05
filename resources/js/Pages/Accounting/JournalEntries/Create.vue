@@ -1,16 +1,6 @@
 <template>
     <div class="space-y-6">
-        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
-            <div>
-                <div class="flex items-center gap-3 mb-2">
-                    <Link href="/accounting/journal-entries" class="inline-flex items-center px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition-all duration-200 text-sm font-medium">
-                        <i class="fas fa-arrow-left mr-2"></i> Back
-                    </Link>
-                    <h1 class="text-3xl font-bold text-gray-900">New Journal Entry</h1>
-                </div>
-                <p class="text-gray-600">Record a double-entry transaction</p>
-            </div>
-        </div>
+        <PageHeader title="New Journal Entry" subtitle="Record a double-entry transaction" icon="pen" back="/accounting/journal-entries" />
 
         <div v-if="error" class="px-4 py-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">{{ error }}</div>
 
@@ -18,36 +8,36 @@
             <div class="divide-y divide-gray-200">
                 <div class="p-6">
                     <div class="flex items-center mb-6">
-                        <div class="h-10 w-10 bg-maroon-100 rounded-lg flex items-center justify-center mr-3">
+                        <div class="section-icon bg-maroon-100 mr-3">
                             <i class="fas fa-book text-maroon-800"></i>
                         </div>
                         <div>
-                            <h3 class="text-lg font-bold text-gray-900">Transaction Details</h3>
-                            <p class="text-sm text-gray-600">Date and description of the entry</p>
+                            <h3 class="section-title-text">Transaction Details</h3>
+                            <p class="section-subtitle-text">Date and description of the entry</p>
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         <div>
-                            <label class="block text-sm font-semibold text-gray-900 mb-2">Date <span class="text-red-500">*</span></label>
-                            <input v-model="form.date" type="date" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-gray-900 text-sm">
+                            <label class="form-label">Date <span class="req">*</span></label>
+                            <input v-model="form.date" type="date" class="form-input">
                         </div>
                     </div>
                     <div class="mt-6">
-                        <label class="block text-sm font-semibold text-gray-900 mb-2">Description <span class="text-red-500">*</span></label>
-                        <input v-model="form.description" type="text" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-gray-900 text-sm" placeholder="Brief description of the transaction">
+                        <label class="form-label">Description <span class="req">*</span></label>
+                        <input v-model="form.description" type="text" class="form-input" placeholder="Brief description of the transaction">
                     </div>
                 </div>
 
                 <div class="p-6 bg-gray-50">
                     <div class="flex items-center mb-6">
-                        <div class="h-10 w-10 bg-maroon-100 rounded-lg flex items-center justify-center mr-3">
+                        <div class="section-icon bg-maroon-100 mr-3">
                             <i class="fas fa-list text-maroon-800"></i>
                         </div>
                         <div>
-                            <h3 class="text-lg font-bold text-gray-900">Line Items</h3>
-                            <p class="text-sm text-gray-600">Debits and credits for each account</p>
+                            <h3 class="section-title-text">Line Items</h3>
+                            <p class="section-subtitle-text">Debits and credits for each account</p>
                         </div>
-                        <button @click="addLine" class="ml-auto px-3 py-1.5 bg-maroon-100 text-maroon-800 rounded-lg text-sm font-medium hover:bg-maroon-200 transition-colors">
+                        <button @click="addLine" class="ml-auto btn-primary btn-sm">
                             <i class="fas fa-plus mr-1"></i> Add Line
                         </button>
                     </div>
@@ -92,10 +82,10 @@
             </div>
 
             <div class="sticky bottom-0 bg-white px-6 py-5 border-t border-gray-200 flex justify-end gap-3">
-                <Link href="/accounting/journal-entries" class="px-6 py-3 bg-gray-200 text-gray-800 font-medium rounded-lg hover:bg-gray-300 transition-all duration-200 flex items-center gap-2 text-sm">
+                <Link href="/accounting/journal-entries" class="btn-secondary">
                     <i class="fas fa-times"></i> Cancel
                 </Link>
-                <button @click="submit" :disabled="saving || !balanced" class="px-8 py-3 bg-maroon-800 text-white font-bold rounded-lg hover:bg-maroon-700 transition-all duration-200 flex items-center gap-2 shadow-md hover:shadow-lg text-sm disabled:opacity-50">
+                <button @click="submit" :disabled="saving || !balanced" class="btn-primary disabled:opacity-50">
                     <i :class="saving ? 'fas fa-spinner fa-spin' : 'fas fa-check'"></i> {{ saving ? 'Posting...' : 'Post Entry' }}
                 </button>
             </div>
@@ -107,6 +97,7 @@
 import { ref, reactive, computed } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
 import { formatMoney } from '../../../helpers.js'
+import PageHeader from '../../../Components/PageHeader.vue'
 
 const props = defineProps({ accounts: Array })
 

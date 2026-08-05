@@ -1,9 +1,8 @@
 <template>
     <div class="space-y-6">
-        <h1 class="text-2xl font-bold text-gray-900">Activity Log</h1>
-        <p class="text-gray-500 mt-1">Recent activities across this branch</p>
+        <PageHeader title="Activity Log" subtitle="Recent activities across this branch" icon="history" />
 
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
+        <div class="section-card">
             <div v-if="items.length" class="divide-y divide-gray-100">
                 <div v-for="a in items" :key="a.id" class="flex items-start gap-4 p-5 hover:bg-gray-50 transition-colors">
                     <div class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-sm"
@@ -22,10 +21,12 @@
                     <span class="text-xs text-gray-400 whitespace-nowrap">{{ timeAgo(a.created_at) }}</span>
                 </div>
             </div>
-            <div v-else class="text-center py-16 text-gray-400">
-                <i class="fas fa-history text-4xl mb-3 block"></i>
-                <h3 class="text-sm font-medium text-gray-500">No Activity</h3>
-                <p class="text-xs">No recent activity for this branch.</p>
+            <div v-else class="p-6">
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="fas fa-history"></i></div>
+                    <h3>No Activity</h3>
+                    <p>No recent activity for this branch.</p>
+                </div>
             </div>
         </div>
     </div>
@@ -34,6 +35,7 @@
 <script setup>
 import { computed } from 'vue';
 import { formatDate } from '../../helpers.js';
+import PageHeader from '../../Components/PageHeader.vue';
 
 const props = defineProps({ activities: Array });
 

@@ -1,24 +1,20 @@
 <template>
-    <div class="max-w-4xl mx-auto">
-        <div class="flex items-center gap-3 mb-6">
-            <Link href="/client/contracts" class="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:text-maroon-800 hover:bg-gray-100 transition-all"><i class="fas fa-arrow-left"></i></Link>
-            <div>
-                <h1 class="text-xl font-bold text-gray-900">Contract {{ contract?.contract_number }}</h1>
-                <p class="text-sm text-gray-500">View contract details and installment schedule</p>
-            </div>
-        </div>
+    <div class="max-w-4xl mx-auto space-y-6">
+        <PageHeader :title="'Contract ' + (contract?.contract_number || '')" subtitle="View contract details and installment schedule" icon="file-signature" back="/client/contracts" />
 
-        <div v-if="contract" class="space-y-4">
-            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-                <div class="p-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <div>
-                            <h2 class="text-base font-bold text-gray-900">{{ contract.contract_number }}</h2>
-                            <p class="text-sm text-gray-500 mt-0.5">{{ contract.property?.name }}</p>
-                        </div>
-                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium" :class="statusClass(contract.status)">{{ contract.status }}</span>
+        <div v-if="contract" class="space-y-6">
+            <div class="section-card">
+                <div class="section-card-header">
+                    <div class="section-icon bg-maroon-100">
+                        <i class="fas fa-file-signature text-maroon-800"></i>
                     </div>
-
+                    <div>
+                        <h3 class="section-title-text">{{ contract.contract_number }}</h3>
+                        <p class="section-subtitle-text">{{ contract.property?.name }}</p>
+                    </div>
+                    <span class="badge ml-auto" :class="statusClass(contract.status)">{{ contract.status }}</span>
+                </div>
+                <div class="p-6">
                     <div class="border-t border-gray-100 pt-4">
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-sm text-gray-500">Payment Progress</span>
@@ -49,82 +45,95 @@
                     </div>
 
                     <div class="flex gap-2 mt-5 pt-4 border-t border-gray-100">
-                        <a :href="'/client/contracts/' + contract.id + '/pdf'" target="_blank"
-                            class="px-4 py-2 text-sm font-medium text-maroon-800 border border-maroon-200 rounded-lg hover:bg-maroon-50"><i class="fas fa-download mr-1"></i> Download PDF</a>
+                        <a :href="'/client/contracts/' + contract.id + '/pdf'" target="_blank" class="btn-secondary"><i class="fas fa-download mr-1"></i> Download PDF</a>
                     </div>
                 </div>
             </div>
 
-            <div v-if="contract.installment_plan" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-                <div class="p-6">
-                    <h3 class="text-base font-bold text-gray-900 mb-1">Installment Schedule</h3>
-                    <p class="text-sm text-gray-500 mb-4">
-                        {{ contract.installment_plan.number_of_installments }} installments of {{ formatMoney(contract.installment_plan.installment_amount) }} {{ contract.installment_plan.frequency }}
-                    </p>
+            <div v-if="contract.installment_plan" class="section-card">
+                <div class="section-card-header">
+                    <div class="section-icon bg-blue-100">
+                        <i class="fas fa-calendar-week text-blue-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="section-title-text">Installment Schedule</h3>
+                        <p class="section-subtitle-text">
+                            {{ contract.installment_plan.number_of_installments }} installments of {{ formatMoney(contract.installment_plan.installment_amount) }} {{ contract.installment_plan.frequency }}
+                        </p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="re-table re-table-light">
+                        <thead>
+                            <tr>
+                                <th><span class="flex items-center gap-1.5"><i class="fas fa-hashtag w-3.5 text-maroon-500"></i>#</span></th>
+                                <th><span class="flex items-center gap-1.5"><i class="fas fa-calendar w-3.5 text-maroon-500"></i>Due Date</span></th>
+                                <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-money-bill w-3.5 text-maroon-500"></i>Amount</span></th>
+                                <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-check-circle w-3.5 text-maroon-500"></i>Paid</span></th>
+                                <th><span class="flex items-center gap-1.5"><i class="fas fa-circle w-3.5 text-maroon-500"></i>Status</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="inst in contract.installment_plan.installments" :key="inst.id">
+                                <td class="re-td-bold">{{ inst.installment_number }}</td>
+                                <td class="re-td-muted">{{ formatDate(inst.due_date) }}</td>
+                                <td class="re-td-price text-right">{{ formatMoney(inst.amount) }}</td>
+                                <td class="re-td-muted text-right">{{ formatMoney(inst.paid_amount) }}</td>
+                                <td><span class="badge" :class="statusClass(inst.status)">{{ inst.status }}</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm">
-                            <thead>
-                                <tr class="border-b border-gray-200">
-                                    <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase">#</th>
-                                    <th class="py-3 px-4 text-left text-xs font-medium text-gray-500 uppercase">Due Date</th>
-                                    <th class="py-3 px-4 text-right text-xs font-medium text-gray-500 uppercase">Amount</th>
-                                    <th class="py-3 px-4 text-right text-xs font-medium text-gray-500 uppercase">Paid</th>
-                                    <th class="py-3 px-4 text-center text-xs font-medium text-gray-500 uppercase">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-100">
-                                <tr v-for="inst in contract.installment_plan.installments" :key="inst.id" class="hover:bg-gray-50 transition-colors">
-                                    <td class="py-3 px-4 font-medium text-gray-900">{{ inst.installment_number }}</td>
-                                    <td class="py-3 px-4 text-gray-500">{{ formatDate(inst.due_date) }}</td>
-                                    <td class="py-3 px-4 text-right font-medium text-gray-900">{{ formatMoney(inst.amount) }}</td>
-                                    <td class="py-3 px-4 text-right text-gray-500">{{ formatMoney(inst.paid_amount) }}</td>
-                                    <td class="py-3 px-4 text-center">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" :class="statusClass(inst.status)">{{ inst.status }}</span>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+            <div v-if="contract.payments?.length" class="section-card">
+                <div class="section-card-header">
+                    <div class="section-icon bg-green-100">
+                        <i class="fas fa-coins text-green-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="section-title-text">Payment History</h3>
+                        <p class="section-subtitle-text">Recorded payments on this contract</p>
+                    </div>
+                </div>
+                <div class="p-6 space-y-2">
+                    <div v-for="pmt in contract.payments" :key="pmt.id"
+                        class="flex items-center justify-between py-3 px-4 bg-gray-50 rounded-lg">
+                        <div>
+                            <p class="text-sm font-medium text-gray-900">{{ formatMoney(pmt.amount) }}</p>
+                            <p class="text-xs text-gray-400">{{ formatDate(pmt.payment_date) }} &middot; {{ pmt.payment_method }}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="badge" :class="statusClass(pmt.status)">{{ pmt.status }}</span>
+                            <a :href="'/client/payments/' + pmt.id + '/receipt'" target="_blank"
+                                class="text-xs text-maroon-800 hover:underline"><i class="fas fa-receipt"></i></a>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div v-if="contract.payments?.length" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-                <div class="p-6">
-                    <h3 class="text-base font-bold text-gray-900 mb-4">Payment History</h3>
-                    <div class="space-y-2">
-                        <div v-for="pmt in contract.payments" :key="pmt.id"
-                            class="flex items-center justify-between py-3 px-4 bg-gray-50 rounded-lg">
+            <div v-if="contract.documents?.length" class="section-card">
+                <div class="section-card-header">
+                    <div class="section-icon bg-purple-100">
+                        <i class="fas fa-file-alt text-purple-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="section-title-text">Contract Documents</h3>
+                        <p class="section-subtitle-text">Supporting documents for this contract</p>
+                    </div>
+                </div>
+                <div class="p-6 space-y-2">
+                    <div v-for="doc in contract.documents" :key="doc.id"
+                        class="flex items-center justify-between py-3 px-4 bg-gray-50 rounded-lg">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-file-alt text-gray-400"></i>
                             <div>
-                                <p class="text-sm font-medium text-gray-900">{{ formatMoney(pmt.amount) }}</p>
-                                <p class="text-xs text-gray-400">{{ formatDate(pmt.payment_date) }} &middot; {{ pmt.payment_method }}</p>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" :class="statusClass(pmt.status)">{{ pmt.status }}</span>
-                                <a :href="'/client/payments/' + pmt.id + '/receipt'" target="_blank"
-                                    class="text-xs text-maroon-800 hover:underline"><i class="fas fa-receipt"></i></a>
+                                <p class="text-sm font-medium text-gray-900">{{ doc.name }}</p>
+                                <p class="text-xs text-gray-400">{{ doc.type?.replace('_', ' ') }}</p>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </div>
-
-            <div v-if="contract.documents?.length" class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-                <div class="p-6">
-                    <h3 class="text-base font-bold text-gray-900 mb-4">Contract Documents</h3>
-                    <div class="space-y-2">
-                        <div v-for="doc in contract.documents" :key="doc.id"
-                            class="flex items-center justify-between py-3 px-4 bg-gray-50 rounded-lg">
-                            <div class="flex items-center gap-3">
-                                <i class="fas fa-file-alt text-gray-400"></i>
-                                <div>
-                                    <p class="text-sm font-medium text-gray-900">{{ doc.name }}</p>
-                                    <p class="text-xs text-gray-400">{{ doc.type?.replace('_', ' ') }}</p>
-                                </div>
-                            </div>
-                            <a v-if="doc.path" :href="'/storage/' + doc.path" target="_blank"
-                                class="text-xs text-maroon-800 hover:underline"><i class="fas fa-download"></i></a>
-                        </div>
+                        <a v-if="doc.path" :href="'/storage/' + doc.path" target="_blank"
+                            class="text-xs text-maroon-800 hover:underline"><i class="fas fa-download"></i></a>
                     </div>
                 </div>
             </div>
@@ -136,6 +145,7 @@
 import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { formatMoney, formatDate, statusClass } from '../../helpers.js';
+import PageHeader from '../../Components/PageHeader.vue';
 
 const props = defineProps({ contract: Object });
 

@@ -1,15 +1,18 @@
 <template>
     <div class="space-y-6">
-        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
-            <div>
-                <h1 class="text-3xl font-bold text-gray-900">WhatsApp Settings</h1>
-                <p class="text-gray-600 mt-1">Configure WhatsApp Cloud API integration</p>
-            </div>
-        </div>
+        <PageHeader title="WhatsApp Settings" subtitle="Configure WhatsApp Cloud API integration" icon="whatsapp" />
 
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden max-w-2xl">
+        <div class="section-card max-w-2xl">
+            <div class="section-card-header">
+                <div class="section-icon bg-green-100 mr-3">
+                    <i class="fab fa-whatsapp text-green-600"></i>
+                </div>
+                <div>
+                    <h3 class="section-title-text">Configuration Status</h3>
+                    <p class="section-subtitle-text">WhatsApp Cloud API connection</p>
+                </div>
+            </div>
             <div class="p-6">
-                <h3 class="text-lg font-semibold text-gray-900 mb-4">Configuration Status</h3>
                 <div class="flex items-center gap-3 p-4 rounded-lg" :class="configured ? 'bg-green-50 border border-green-200' : 'bg-yellow-50 border border-yellow-200'">
                     <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg" :class="configured ? 'bg-green-100 text-green-600' : 'bg-yellow-100 text-yellow-600'">
                         <i :class="configured ? 'fas fa-check-circle' : 'fas fa-exclamation-triangle'"></i>
@@ -26,9 +29,17 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden max-w-2xl">
+        <div class="section-card max-w-2xl">
+            <div class="section-card-header">
+                <div class="section-icon bg-blue-100 mr-3">
+                    <i class="fas fa-paper-plane text-blue-600"></i>
+                </div>
+                <div>
+                    <h3 class="section-title-text">Send Test Message</h3>
+                    <p class="section-subtitle-text">Send a test message to verify the integration</p>
+                </div>
+            </div>
             <div class="p-6">
-                <h3 class="text-lg font-semibold text-gray-900 mb-4">Send Test Message</h3>
                 <form @submit.prevent="sendTest" class="space-y-4">
                     <div>
                         <label class="form-label">Phone Number</label>
@@ -39,7 +50,7 @@
                         <textarea v-model="form.message" rows="3" class="form-input" placeholder="Type your test message..."></textarea>
                     </div>
                     <div class="flex justify-end gap-3 pt-2">
-                        <button type="submit" class="px-8 py-3 bg-maroon-800 text-white font-bold rounded-lg hover:bg-maroon-700 transition-all duration-200 flex items-center gap-2 shadow-md text-sm" :disabled="sending">
+                        <button type="submit" class="btn-primary" :disabled="sending">
                             <i class="fab fa-whatsapp"></i> {{ sending ? 'Sending...' : 'Send Test' }}
                         </button>
                     </div>
@@ -56,6 +67,7 @@
 <script setup>
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
+import PageHeader from '../../Components/PageHeader.vue';
 
 const props = defineProps({
     configured: Boolean,

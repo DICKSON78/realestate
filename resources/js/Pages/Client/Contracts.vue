@@ -1,13 +1,14 @@
 <template>
-    <div>
+    <div class="space-y-6">
+        <PageHeader title="My Contracts" subtitle="Your contracts and payment progress" icon="file-signature" />
+
         <div v-if="contracts?.length" class="space-y-3">
-            <div v-for="c in contracts" :key="c.id" class="bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-sm transition-all">
-                <div class="p-5">
+            <div v-for="c in contracts" :key="c.id" class="card">
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
                         <div>
                             <div class="flex items-center gap-3">
                                 <h3 class="text-base font-bold text-gray-900">{{ c.contract_number }}</h3>
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" :class="statusClass(c.status)">{{ c.status }}</span>
+                                <span class="badge" :class="statusClass(c.status)">{{ c.status }}</span>
                             </div>
                             <p class="text-sm text-gray-500 mt-1">{{ c.property?.name }} &middot; {{ formatDate(c.start_date) }}</p>
                         </div>
@@ -29,12 +30,10 @@
                     </div>
 
                     <div class="border-t border-gray-100 pt-4 mt-4 flex gap-2">
-                        <Link :href="'/client/contracts/' + c.id"
-                            class="px-4 py-2 text-sm font-medium text-maroon-800 bg-maroon-50 rounded-lg hover:bg-maroon-100 transition-all flex items-center gap-2">
+                        <Link :href="'/client/contracts/' + c.id" class="btn-secondary">
                             <i class="fas fa-eye"></i> View Details
                         </Link>
-                        <button v-if="c.total_amount - (c.total_paid || 0) > 0" @click="openPayment(c)"
-                            class="px-4 py-2 text-sm font-medium text-white bg-maroon-800 rounded-lg hover:bg-maroon-700 transition-all flex items-center gap-2">
+                        <button v-if="c.total_amount - (c.total_paid || 0) > 0" @click="openPayment(c)" class="btn-primary">
                             <i class="fas fa-mobile-alt"></i> Make Payment
                         </button>
                     </div>
@@ -51,19 +50,20 @@
                                         <p class="text-sm font-medium text-gray-900">{{ formatMoney(pmt.amount) }}</p>
                                         <p class="text-xs text-gray-500">{{ formatDate(pmt.payment_date) }} &middot; {{ pmt.payment_method }}</p>
                                     </div>
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium" :class="statusClass(pmt.status)">{{ pmt.status }}</span>
+                                    <span class="badge" :class="statusClass(pmt.status)">{{ pmt.status }}</span>
                                 </div>
                             </div>
                         </details>
                     </div>
-                </div>
             </div>
         </div>
 
-        <div v-else class="text-center py-20">
-            <i class="fas fa-file-signature text-5xl text-gray-300 mb-3"></i>
-            <h3 class="text-lg font-semibold text-gray-500">No Contracts</h3>
-            <p class="text-sm text-gray-400 mt-1">You have no contracts yet. Browse properties to get started.</p>
+        <div v-else class="card">
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-file-signature"></i></div>
+                <h3>No Contracts</h3>
+                <p>You have no contracts yet. Browse properties to get started.</p>
+            </div>
         </div>
 
         <Teleport to="body">
@@ -92,8 +92,8 @@
                             </div>
                         </div>
                         <div class="flex justify-end gap-3 mt-5">
-                            <button type="button" @click="showPaymentModal = false" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Cancel</button>
-                            <button type="submit" :disabled="paying" class="px-4 py-2 text-sm font-medium text-white bg-maroon-800 rounded-lg hover:bg-maroon-700 disabled:opacity-50">
+                            <button type="button" @click="showPaymentModal = false" class="btn-secondary">Cancel</button>
+                            <button type="submit" :disabled="paying" class="btn-primary">
                                 {{ paying ? 'Processing...' : 'Pay via M-Pesa' }}
                             </button>
                         </div>
@@ -108,6 +108,7 @@
 import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { formatMoney, formatDate, statusClass } from '../../helpers.js';
+import PageHeader from '../../Components/PageHeader.vue';
 
 defineProps({ contracts: Array });
 

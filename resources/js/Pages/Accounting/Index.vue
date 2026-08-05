@@ -1,9 +1,6 @@
 <template>
     <div class="space-y-6">
-        <div>
-            <h1 class="text-3xl font-bold text-gray-900">Accounting</h1>
-            <p class="text-gray-600 mt-1">Financial overview and management</p>
-        </div>
+        <PageHeader title="Accounting" subtitle="Financial overview and management" icon="book" />
 
         <!-- Stats -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -48,7 +45,7 @@
         <div v-show="activeTab === 1" class="space-y-6">
             <div class="flex justify-between items-center">
                 <p class="text-sm text-gray-500">Record and manage double-entry transactions</p>
-                <Link href="/accounting/journal-entries/create" class="px-4 py-2 bg-maroon-800 text-white rounded-lg text-sm font-medium hover:bg-maroon-700 flex items-center gap-2">
+                <Link href="/accounting/journal-entries/create" class="btn-primary btn-sm">
                     <i class="fas fa-plus"></i> New Entry
                 </Link>
             </div>
@@ -57,25 +54,48 @@
 
             <div v-else-if="jeData.length" class="re-table-wrap">
                 <table class="re-table">
-                    <thead><tr><th>Entry #</th><th>Date</th><th>Description</th><th class="text-right">Debit</th><th class="text-right">Credit</th><th>Status</th><th></th></tr></thead>
+                    <thead><tr><th><span class="flex items-center gap-1.5"><i class="fas fa-hashtag w-3.5 text-maroon-500"></i>Entry #</span></th><th><span class="flex items-center gap-1.5"><i class="fas fa-calendar w-3.5 text-maroon-500"></i>Date</span></th><th><span class="flex items-center gap-1.5"><i class="fas fa-align-left w-3.5 text-maroon-500"></i>Description</span></th><th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-arrow-up w-3.5 text-maroon-500"></i>Debit</span></th><th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-arrow-down w-3.5 text-maroon-500"></i>Credit</span></th><th><span class="flex items-center gap-1.5"><i class="fas fa-circle w-3.5 text-maroon-500"></i>Status</span></th><th class="re-th-right">Actions</th></tr></thead>
                     <tbody>
-                        <tr v-for="e in jeData" :key="e.id">
+                        <tr v-for="e in jePagedItems" :key="e.id">
                             <td class="re-td-bold text-xs font-mono">{{ e.entry_number }}</td>
-                            <td class="px-5 py-3.5 text-sm">{{ e.date }}</td>
-                            <td class="px-5 py-3.5 text-gray-600 text-sm max-w-xs truncate">{{ e.description }}</td>
+                            <td class="py-4 px-5 text-sm">{{ e.date }}</td>
+                            <td class="py-4 px-5 text-gray-600 text-sm max-w-xs truncate">{{ e.description }}</td>
                             <td class="re-td-price">{{ formatMoney(sumItems(e.items, 'debit')) }}</td>
                             <td class="re-td-price">{{ formatMoney(sumItems(e.items, 'credit')) }}</td>
-                            <td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-bold" :class="e.status === 'posted' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'">{{ e.status }}</span></td>
-                            <td class="px-5 py-3.5"><Link :href="`/accounting/journal-entries/${e.id}`" class="text-maroon-700 hover:text-maroon-900 text-sm font-medium">View</Link></td>
+                            <td class="py-4 px-5"><span class="badge" :class="e.status === 'posted' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'">{{ e.status }}</span></td>
+                            <td class="py-4 px-5">
+                                <div class="flex items-center justify-end gap-1">
+                                    <Link :href="`/accounting/journal-entries/${e.id}`" class="btn-icon-primary"><i class="fas fa-eye text-sm"></i></Link>
+                                </div>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
+
+                <div v-if="jeFiltered.length" class="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-4 border-t border-gray-200">
+                    <p class="text-sm text-gray-500">
+                        Showing <span class="font-semibold text-gray-900">{{ jePageStart }}</span> to <span class="font-semibold text-gray-900">{{ jePageEnd }}</span> of <span class="font-semibold text-gray-900">{{ jeFiltered.length }}</span> entries
+                    </p>
+                    <div class="flex items-center gap-1.5">
+                        <button @click="jeGoPage(jeCurrentPage - 1)" :disabled="jeCurrentPage === 1" class="btn-ghost text-xs">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button v-for="pg in jePageNumbers" :key="pg" @click="jeGoPage(pg)"
+                                class="h-8 w-8 rounded-lg text-xs font-medium transition-colors"
+                                :class="pg === jeCurrentPage ? 'bg-maroon-800 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'">
+                            {{ pg }}
+                        </button>
+                        <button @click="jeGoPage(jeCurrentPage + 1)" :disabled="jeCurrentPage === jeTotalPages" class="btn-ghost text-xs">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
             </div>
 
-            <div v-else class="flex flex-col items-center py-12 text-gray-400">
-                <i class="fas fa-book text-4xl mb-3"></i>
-                <p class="text-gray-500 font-medium">No journal entries</p>
-                <p class="text-sm">Click "New Entry" to record a transaction</p>
+            <div v-else class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-book"></i></div>
+                <h3>No Journal Entries</h3>
+                <p>Click "New Entry" to record a transaction</p>
             </div>
 
         </div>
@@ -84,7 +104,7 @@
         <div v-show="activeTab === 2" class="space-y-6">
             <div class="flex justify-between items-center">
                 <p class="text-sm text-gray-500">Manage your chart of accounts</p>
-                <Link href="/accounting/accounts/create" class="px-4 py-2 bg-maroon-800 text-white rounded-lg text-sm font-medium hover:bg-maroon-700 flex items-center gap-2">
+                <Link href="/accounting/accounts/create" class="btn-primary btn-sm">
                     <i class="fas fa-plus"></i> New Account
                 </Link>
             </div>
@@ -93,23 +113,46 @@
 
             <div v-else-if="coaData.length" class="re-table-wrap">
                 <table class="re-table">
-                    <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Status</th><th></th></tr></thead>
+                    <thead><tr><th><span class="flex items-center gap-1.5"><i class="fas fa-hashtag w-3.5 text-maroon-500"></i>Code</span></th><th><span class="flex items-center gap-1.5"><i class="fas fa-tag w-3.5 text-maroon-500"></i>Name</span></th><th><span class="flex items-center gap-1.5"><i class="fas fa-layer-group w-3.5 text-maroon-500"></i>Type</span></th><th><span class="flex items-center gap-1.5"><i class="fas fa-circle w-3.5 text-maroon-500"></i>Status</span></th><th class="re-th-right">Actions</th></tr></thead>
                     <tbody>
-                        <tr v-for="a in coaData" :key="a.id">
-                            <td class="px-5 py-3.5 font-mono text-xs font-bold text-gray-900">{{ a.code }}</td>
+                        <tr v-for="a in coaPagedItems" :key="a.id">
+                            <td class="py-4 px-5 font-mono text-xs font-bold text-gray-900">{{ a.code }}</td>
                             <td class="re-td-bold">{{ a.name }}</td>
-                            <td class="px-5 py-3.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium" :class="typeBadge(a.type)">{{ a.type }}</span></td>
-                            <td class="px-5 py-3.5"><span class="text-xs font-medium" :class="a.is_active ? 'text-green-600' : 'text-red-600'">{{ a.is_active ? 'Active' : 'Inactive' }}</span></td>
-                            <td class="px-5 py-3.5"><Link :href="`/accounting/accounts/${a.id}/edit`" class="text-maroon-700 hover:text-maroon-900 text-sm font-medium">Edit</Link></td>
+                            <td class="py-4 px-5"><span class="badge" :class="typeBadge(a.type)">{{ a.type }}</span></td>
+                            <td class="py-4 px-5"><span class="text-xs font-medium" :class="a.is_active ? 'text-green-600' : 'text-red-600'">{{ a.is_active ? 'Active' : 'Inactive' }}</span></td>
+                            <td class="py-4 px-5">
+                                <div class="flex items-center justify-end gap-1">
+                                    <Link :href="`/accounting/accounts/${a.id}/edit`" class="btn-icon-blue"><i class="fas fa-pen text-sm"></i></Link>
+                                </div>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
+
+                <div v-if="coaFiltered.length" class="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-4 border-t border-gray-200">
+                    <p class="text-sm text-gray-500">
+                        Showing <span class="font-semibold text-gray-900">{{ coaPageStart }}</span> to <span class="font-semibold text-gray-900">{{ coaPageEnd }}</span> of <span class="font-semibold text-gray-900">{{ coaFiltered.length }}</span> entries
+                    </p>
+                    <div class="flex items-center gap-1.5">
+                        <button @click="coaGoPage(coaCurrentPage - 1)" :disabled="coaCurrentPage === 1" class="btn-ghost text-xs">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button v-for="pg in coaPageNumbers" :key="pg" @click="coaGoPage(pg)"
+                                class="h-8 w-8 rounded-lg text-xs font-medium transition-colors"
+                                :class="pg === coaCurrentPage ? 'bg-maroon-800 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'">
+                            {{ pg }}
+                        </button>
+                        <button @click="coaGoPage(coaCurrentPage + 1)" :disabled="coaCurrentPage === coaTotalPages" class="btn-ghost text-xs">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
             </div>
 
-            <div v-else class="flex flex-col items-center py-12 text-gray-400">
-                <i class="fas fa-list text-4xl mb-3"></i>
-                <p class="text-gray-500 font-medium">No accounts yet</p>
-                <p class="text-sm">Click "New Account" to create one</p>
+            <div v-else class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-list"></i></div>
+                <h3>No Accounts</h3>
+                <p>Click "New Account" to create one</p>
             </div>
 
         </div>
@@ -117,9 +160,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { Link } from '@inertiajs/vue3'
 import { formatMoney } from '../../helpers.js'
+import PageHeader from '../../Components/PageHeader.vue'
 
 const props = defineProps({ stats: Object, revenueTrend: Array, expenseBreakdown: Array })
 
@@ -148,6 +192,46 @@ const jeData = ref([])
 const jeLoading = ref(false)
 const coaData = ref([])
 const coaLoading = ref(false)
+
+const pageSize = 10;
+
+const jeCurrentPage = ref(1);
+const jeFiltered = computed(() => jeData.value);
+const jeTotalPages = computed(() => Math.max(1, Math.ceil(jeFiltered.value.length / pageSize)));
+const jePagedItems = computed(() => {
+    const start = (jeCurrentPage.value - 1) * pageSize;
+    return jeFiltered.value.slice(start, start + pageSize);
+});
+const jePageStart = computed(() => jeFiltered.value.length ? (jeCurrentPage.value - 1) * pageSize + 1 : 0);
+const jePageEnd = computed(() => Math.min(jeCurrentPage.value * pageSize, jeFiltered.value.length));
+const jePageNumbers = computed(() => {
+    const pages = [];
+    for (let i = 1; i <= jeTotalPages.value; i++) pages.push(i);
+    return pages;
+});
+function jeGoPage(pg) {
+    if (pg < 1 || pg > jeTotalPages.value) return;
+    jeCurrentPage.value = pg;
+}
+
+const coaCurrentPage = ref(1);
+const coaFiltered = computed(() => coaData.value);
+const coaTotalPages = computed(() => Math.max(1, Math.ceil(coaFiltered.value.length / pageSize)));
+const coaPagedItems = computed(() => {
+    const start = (coaCurrentPage.value - 1) * pageSize;
+    return coaFiltered.value.slice(start, start + pageSize);
+});
+const coaPageStart = computed(() => coaFiltered.value.length ? (coaCurrentPage.value - 1) * pageSize + 1 : 0);
+const coaPageEnd = computed(() => Math.min(coaCurrentPage.value * pageSize, coaFiltered.value.length));
+const coaPageNumbers = computed(() => {
+    const pages = [];
+    for (let i = 1; i <= coaTotalPages.value; i++) pages.push(i);
+    return pages;
+});
+function coaGoPage(pg) {
+    if (pg < 1 || pg > coaTotalPages.value) return;
+    coaCurrentPage.value = pg;
+}
 
 onMounted(async () => {
     try {

@@ -8,6 +8,10 @@ export function formatMoney(amount) {
     return 'TSh ' + Number(num).toLocaleString();
 }
 
+export function formatNumber(amount) {
+    return Number(amount || 0).toLocaleString('en-US');
+}
+
 export function formatMoneyFull(amount) {
     return new Intl.NumberFormat('en-TZ', { style: 'currency', currency: 'TZS', minimumFractionDigits: 0 }).format(amount || 0);
 }

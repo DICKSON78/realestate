@@ -1,16 +1,17 @@
 <template>
-    <div>
-        <div v-if="featured_projects?.length" class="mb-8">
-            <div class="flex items-center gap-2 mb-4">
-                <div class="w-1 h-6 bg-gold-500 rounded-full"></div>
-                <h2 class="text-lg font-semibold text-maroon-900">Featured Projects</h2>
-            </div>
+    <div class="space-y-6">
+        <PageHeader title="Dashboard" subtitle="Your property portfolio at a glance" icon="home" />
+
+        <div v-if="featured_projects?.length" class="card">
+            <h3 class="text-lg font-semibold text-gray-700 flex items-center gap-2 mb-4">
+                <i class="fas fa-layer-group text-maroon-500"></i> Featured Projects
+            </h3>
             <div class="flex gap-3 overflow-x-auto pb-2 scroll-thin">
-                 <div v-for="project in featured_projects" :key="project.id"
+                <div v-for="project in featured_projects" :key="project.id"
                      @click="goToProject(project.id)"
                      class="flex-shrink-0 w-64 bg-white rounded-xl p-4 cursor-pointer hover:shadow-md transition-all border border-gray-200">
                     <div class="flex items-center gap-3 mb-3">
-                        <div class="w-10 h-10 rounded-full bg-maroon-100 flex items-center justify-center">
+                        <div class="stat-icon bg-maroon-100">
                             <i class="fas fa-layer-group text-maroon-600"></i>
                         </div>
                         <div>
@@ -24,13 +25,15 @@
             </div>
         </div>
 
-        <div class="flex items-center gap-2 mb-4">
-            <div class="w-1 h-6 bg-gold-500 rounded-full"></div>
-            <h2 class="text-lg font-semibold text-maroon-900">Available Properties</h2>
-            <span class="text-xs text-gray-500 ml-auto">{{ stats?.total_properties || 0 }} properties</span>
-        </div>
+        <div class="card">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-700 flex items-center gap-2">
+                    <i class="fas fa-building text-maroon-500"></i> Available Properties
+                </h3>
+                <span class="text-xs text-gray-500">{{ stats?.total_properties || 0 }} properties</span>
+            </div>
 
-        <div v-if="featured_properties?.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div v-if="featured_properties?.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             <div v-for="p in featured_properties" :key="p.id"
                  @click="openProperty(p.id)"
                  class="group cursor-pointer bg-white rounded-xl overflow-hidden hover:shadow-lg transition-all border border-gray-200">
@@ -41,8 +44,8 @@
                         <i class="fas fa-image text-3xl"></i>
                     </div>
                     <div class="absolute top-2 left-2 flex gap-1.5">
-                        <span class="px-2.5 py-0.5 bg-white/90 rounded text-xs font-medium text-maroon-800 shadow-sm">{{ p.category }}</span>
-                        <span v-if="p.project" class="px-2.5 py-0.5 bg-maroon-800/90 rounded text-xs font-medium text-white">{{ p.project.name }}</span>
+                        <span class="badge bg-white/90 text-maroon-800 shadow-sm">{{ p.category }}</span>
+                        <span v-if="p.project" class="badge bg-maroon-800/90 text-white">{{ p.project.name }}</span>
                     </div>
                 </div>
                 <div class="p-3">
@@ -64,54 +67,69 @@
                 </div>
             </div>
         </div>
-        <div v-else class="text-center py-16">
-            <i class="fas fa-map-marked-alt text-5xl text-gray-300 mb-3"></i>
-            <p class="text-gray-500 text-sm">No properties available yet</p>
+            <div v-else class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-map-marked-alt"></i></div>
+                <h3>No Properties</h3>
+                <p>No properties available yet</p>
+            </div>
         </div>
 
-        <div v-if="stats?.total_contracts > 0" class="mt-10">
-            <div class="flex items-center gap-2 mb-4">
-                <div class="w-1 h-6 bg-gold-500 rounded-full"></div>
-                <h2 class="text-lg font-semibold text-maroon-900">Your Portfolio</h2>
-            </div>
+        <div v-if="stats?.total_contracts > 0" class="card">
+            <h3 class="text-lg font-semibold text-gray-700 flex items-center gap-2 mb-4">
+                <i class="fas fa-chart-pie text-maroon-500"></i> Your Portfolio
+            </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-3">
-                        <div class="w-10 h-10 rounded-full bg-maroon-100 flex items-center justify-center">
-                            <i class="fas fa-file-signature text-maroon-600"></i>
+                <div class="stat-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Total Contracts</p>
+                            <p class="mt-1 text-2xl md:text-3xl font-bold text-gray-900">{{ stats.total_contracts }}</p>
+                            <p class="mt-1 text-xs text-gray-500 flex items-center gap-1">
+                                <span class="text-green-600"><i class="fas fa-check-circle"></i></span>
+                                <span>{{ stats.active_contracts }} active</span>
+                            </p>
                         </div>
-                        <span class="text-2xl font-bold text-maroon-800">{{ stats.total_contracts }}</span>
+                        <div class="stat-icon bg-maroon-100">
+                            <i class="fas fa-file-signature text-maroon-600 text-xl"></i>
+                        </div>
                     </div>
-                    <p class="text-xs text-gray-500">Total Contracts</p>
-                    <p class="text-xs text-gray-400 mt-1">{{ stats.active_contracts }} active</p>
                 </div>
-                <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-3">
-                        <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
-                            <i class="fas fa-coins text-green-600"></i>
+                <div class="stat-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Total Paid</p>
+                            <p class="mt-1 text-2xl md:text-3xl font-bold text-gray-900">{{ formatCompact(stats.total_paid) }}</p>
+                            <p class="mt-1 text-xs text-gray-500 flex items-center gap-1">
+                                <span class="text-yellow-600"><i class="fas fa-coins"></i></span>
+                                <span>{{ formatCompact(stats.pending_payments) }} pending</span>
+                            </p>
                         </div>
-                        <span class="text-2xl font-bold text-maroon-800">{{ formatCompact(stats.total_paid) }}</span>
+                        <div class="stat-icon bg-green-100">
+                            <i class="fas fa-coins text-green-600 text-xl"></i>
+                        </div>
                     </div>
-                    <p class="text-xs text-gray-500">Total Paid</p>
-                    <p class="text-xs text-yellow-600 mt-1">{{ formatCompact(stats.pending_payments) }} pending</p>
                 </div>
-                <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-3">
-                        <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
-                            <i class="fas fa-folder-open text-blue-600"></i>
+                <div class="stat-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Documents</p>
+                            <p class="mt-1 text-2xl md:text-3xl font-bold text-gray-900">{{ stats.documents_count }}</p>
                         </div>
-                        <span class="text-2xl font-bold text-maroon-800">{{ stats.documents_count }}</span>
+                        <div class="stat-icon bg-blue-100">
+                            <i class="fas fa-folder-open text-blue-600 text-xl"></i>
+                        </div>
                     </div>
-                    <p class="text-xs text-gray-500">Documents</p>
                 </div>
-                <div class="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
-                    <div class="flex items-center justify-between mb-3">
-                        <div class="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
-                            <i class="fas fa-calendar-check text-purple-600"></i>
+                <div class="stat-card">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-600">Upcoming Visits</p>
+                            <p class="mt-1 text-2xl md:text-3xl font-bold text-gray-900">{{ stats.upcoming_visits }}</p>
                         </div>
-                        <span class="text-2xl font-bold text-maroon-800">{{ stats.upcoming_visits }}</span>
+                        <div class="stat-icon bg-purple-100">
+                            <i class="fas fa-calendar-check text-purple-600 text-xl"></i>
+                        </div>
                     </div>
-                    <p class="text-xs text-gray-500">Upcoming Visits</p>
                 </div>
             </div>
         </div>
@@ -130,8 +148,8 @@
                             class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-sm"
                             placeholder="I'm interested in this property..."></textarea>
                         <div class="flex justify-end gap-3 mt-5">
-                            <button type="button" @click="showInquiryModal = false" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Cancel</button>
-                            <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-maroon-800 rounded-lg hover:bg-maroon-700">Send</button>
+                            <button type="button" @click="showInquiryModal = false" class="btn-secondary">Cancel</button>
+                            <button type="submit" class="btn-primary">Send</button>
                         </div>
                     </form>
                 </div>
@@ -143,6 +161,7 @@
 <script setup>
 import { ref } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
+import PageHeader from '../../Components/PageHeader.vue';
 
 const page = usePage();
 

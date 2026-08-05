@@ -89,10 +89,10 @@
                 </div>
 
                 <div class="sticky bottom-0 bg-white px-6 py-5 border-t border-gray-200 flex justify-end gap-3">
-                    <Link href="/projects" class="px-6 py-3 bg-gray-200 text-gray-800 font-medium rounded-lg hover:bg-gray-300 transition-all duration-200 flex items-center gap-2 text-sm">
+                    <Link href="/projects" class="btn-secondary">
                         <i class="fas fa-times"></i> Cancel
                     </Link>
-                    <button type="submit" class="px-8 py-3 bg-maroon-800 text-white font-bold rounded-lg hover:bg-maroon-700 transition-all duration-200 flex items-center gap-2 shadow-md hover:shadow-lg text-sm" :disabled="processing">
+                    <button type="submit" class="btn-primary" :disabled="processing">
                         <i class="fas fa-save"></i> {{ processing ? 'Saving...' : 'Save Project' }}
                     </button>
                 </div>

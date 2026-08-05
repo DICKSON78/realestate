@@ -1,18 +1,16 @@
 <template>
     <div class="space-y-6 max-w-4xl mx-auto">
-        <div class="flex items-center gap-3 mb-6">
-            <Link href="/reservations" class="inline-flex items-center px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition-all text-sm font-medium">
-                <i class="fas fa-arrow-left mr-2"></i> Back
-            </Link>
-            <h1 class="text-3xl font-bold text-gray-900">New Reservation</h1>
-        </div>
+        <PageHeader title="New Reservation" subtitle="Hold a property for a client with a reservation fee" icon="calendar-check" back="/reservations" />
 
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
             <form @submit.prevent="submit" class="divide-y divide-gray-200">
                 <div class="p-6">
                     <div class="flex items-center mb-6">
                         <div class="h-10 w-10 bg-maroon-100 rounded-lg flex items-center justify-center mr-3"><i class="fas fa-calendar-check text-maroon-800"></i></div>
-                        <div><h3 class="text-lg font-bold text-gray-900">Reservation Details</h3><p class="text-sm text-gray-600">Property, client and fee information</p></div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900">Reservation Details</h3>
+                            <p class="text-sm text-gray-600">Property, client and fee information</p>
+                        </div>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
@@ -37,17 +35,26 @@
                             <label class="form-label">Expires At <span class="text-red-500">*</span></label>
                             <input v-model="form.expires_at" type="date" required class="form-input">
                         </div>
-                        <div class="md:col-span-2">
-                            <label class="form-label">Notes</label>
-                            <textarea v-model="form.notes" rows="3" class="form-input" placeholder="Additional notes about this reservation"></textarea>
-                        </div>
                     </div>
                 </div>
 
-                <div class="p-6 flex justify-end gap-3">
-                    <Link href="/reservations" class="px-6 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold rounded-lg transition-all text-sm">Cancel</Link>
-                    <button type="submit" class="px-6 py-2.5 bg-maroon-800 hover:bg-maroon-700 text-white font-semibold rounded-lg transition-all text-sm" :disabled="form.processing">
-                        <i class="fas fa-save mr-1"></i> Create Reservation
+                <div class="p-6 bg-gray-50">
+                    <div class="flex items-center mb-6">
+                        <div class="h-10 w-10 bg-maroon-100 rounded-lg flex items-center justify-center mr-3"><i class="fas fa-sticky-note text-maroon-800"></i></div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900">Notes</h3>
+                            <p class="text-sm text-gray-600">Additional remarks (optional)</p>
+                        </div>
+                    </div>
+                    <textarea v-model="form.notes" rows="3" class="form-input" placeholder="Additional notes about this reservation"></textarea>
+                </div>
+
+                <div class="sticky bottom-0 bg-white px-6 py-5 border-t border-gray-200 flex justify-end gap-3">
+                    <Link href="/reservations" class="btn-secondary">
+                        <i class="fas fa-times"></i> Cancel
+                    </Link>
+                    <button type="submit" class="btn-primary" :disabled="form.processing">
+                        <i class="fas fa-save"></i> {{ form.processing ? 'Creating...' : 'Create Reservation' }}
                     </button>
                 </div>
             </form>
@@ -57,6 +64,7 @@
 
 <script setup>
 import { Link, useForm } from '@inertiajs/vue3';
+import PageHeader from '../../Components/PageHeader.vue';
 
 const props = defineProps({ clients: Array, properties: Array });
 

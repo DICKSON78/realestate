@@ -1,56 +1,60 @@
 <template>
-    <div>
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-bold text-gray-900">Payment History</h2>
-            <button v-if="contracts?.length" @click="showPaymentModal = true"
-                class="px-4 py-2 text-sm font-medium text-white bg-maroon-800 rounded-lg hover:bg-maroon-700 transition-all flex items-center gap-2">
-                <i class="fas fa-mobile-alt"></i> Make Payment
-            </button>
-        </div>
+    <div class="space-y-6">
+        <PageHeader title="Payment History" subtitle="Your payments and receipts" icon="coins">
+            <template #actions>
+                <button v-if="contracts?.length" @click="showPaymentModal = true" class="btn-primary">
+                    <i class="fas fa-mobile-alt"></i> Make Payment
+                </button>
+            </template>
+        </PageHeader>
 
         <div class="re-table-wrap">
             <div class="overflow-x-auto">
                 <table class="re-table re-table-light">
                     <thead>
                         <tr>
-                            <th>Reference</th>
-                            <th>Contract</th>
-                            <th>Amount</th>
-                            <th>Date</th>
-                            <th>Method</th>
-                            <th>Status</th>
-                            <th></th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-hashtag w-3.5 text-maroon-500"></i>Reference</span></th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-file-signature w-3.5 text-maroon-500"></i>Contract</span></th>
+                            <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-money-bill w-3.5 text-maroon-500"></i>Amount</span></th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-calendar w-3.5 text-maroon-500"></i>Date</span></th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-credit-card w-3.5 text-maroon-500"></i>Method</span></th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-circle w-3.5 text-maroon-500"></i>Status</span></th>
+                            <th class="re-th-right"></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        <tr v-for="pmt in payments" :key="pmt.id" class="hover:bg-gray-50 transition-colors">
-                            <td class="py-4 px-5 text-sm font-semibold text-gray-900">{{ pmt.reference_number || '#' + pmt.id }}</td>
-                            <td class="py-4 px-5 text-sm text-gray-500">
+                    <tbody>
+                        <tr v-for="pmt in payments" :key="pmt.id">
+                            <td class="re-td-bold">{{ pmt.reference_number || '#' + pmt.id }}</td>
+                            <td class="re-td-muted">
                                 {{ pmt.contract?.contract_number || '-' }}<br>
                                 <span class="text-xs text-gray-400">{{ pmt.contract?.property?.name }}</span>
                             </td>
-                            <td class="py-4 px-5 text-sm font-bold text-maroon-800">{{ formatMoney(pmt.amount) }}</td>
-                            <td class="py-4 px-5 text-sm text-gray-500">{{ formatDate(pmt.payment_date) }}</td>
-                            <td class="py-4 px-5">
-                                <span class="inline-flex items-center px-2.5 py-1 bg-gray-100 text-gray-700 rounded-lg text-xs font-medium capitalize">
+                            <td class="re-td-price">{{ formatMoney(pmt.amount) }}</td>
+                            <td class="re-td-muted">{{ formatDate(pmt.payment_date) }}</td>
+                            <td>
+                                <span class="badge badge-gray">
                                     {{ (pmt.payment_method || 'cash').replace('_', ' ') }}
                                 </span>
                             </td>
-                            <td class="py-4 px-5">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium" :class="statusClass(pmt.status)">{{ pmt.status }}</span>
+                            <td>
+                                <span class="badge" :class="statusClass(pmt.status)">{{ pmt.status }}</span>
                             </td>
-                            <td class="py-4 px-5">
-                                <a :href="'/client/payments/' + pmt.id + '/receipt'" target="_blank"
-                                    class="text-maroon-600 hover:text-maroon-800 text-sm" title="Download Receipt">
-                                    <i class="fas fa-receipt"></i>
-                                </a>
+                            <td>
+                                <div class="flex items-center justify-end">
+                                    <a :href="'/client/payments/' + pmt.id + '/receipt'" target="_blank"
+                                        class="btn-icon-primary" title="Download Receipt">
+                                        <i class="fas fa-receipt"></i>
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                         <tr v-if="!payments?.length">
-                            <td colspan="7" class="py-16 px-5 text-center">
-                                <i class="fas fa-coins text-4xl text-gray-300 mb-3"></i>
-                                <h3 class="text-base font-semibold text-gray-500">No Payments</h3>
-                                <p class="text-sm text-gray-400 mt-1">No payments recorded yet.</p>
+                            <td colspan="7" class="re-table-empty">
+                                <div class="empty-state">
+                                    <div class="empty-state-icon"><i class="fas fa-coins"></i></div>
+                                    <h3>No Payments</h3>
+                                    <p>No payments recorded yet.</p>
+                                </div>
                             </td>
                         </tr>
                     </tbody>
@@ -69,9 +73,9 @@
                     <form @submit.prevent="submitPayment">
                         <div class="space-y-4">
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Contract</label>
+                                <label class="form-label">Contract</label>
                                 <select v-model="paymentForm.contract_id" required
-                                    class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-sm">
+                                    class="form-input">
                                     <option value="">Select contract...</option>
                                     <option v-for="c in contracts" :key="c.id" :value="c.id">
                                         {{ c.contract_number }} - {{ c.property_name }} (Balance: {{ formatMoney(c.balance) }})
@@ -79,21 +83,21 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">Amount (TSh)</label>
+                                <label class="form-label">Amount (TSh)</label>
                                 <input v-model="paymentForm.amount" type="number" required min="1"
-                                    class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-sm"
+                                    class="form-input"
                                     placeholder="Enter amount">
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">M-Pesa Phone Number</label>
+                                <label class="form-label">M-Pesa Phone Number</label>
                                 <input v-model="paymentForm.phone" type="tel" required
-                                    class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-sm"
+                                    class="form-input"
                                     placeholder="e.g. 0712345678">
                             </div>
                         </div>
                         <div class="flex justify-end gap-3 mt-5">
-                            <button type="button" @click="showPaymentModal = false" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Cancel</button>
-                            <button type="submit" :disabled="paying" class="px-4 py-2 text-sm font-medium text-white bg-maroon-800 rounded-lg hover:bg-maroon-700 disabled:opacity-50">
+                            <button type="button" @click="showPaymentModal = false" class="btn-secondary">Cancel</button>
+                            <button type="submit" :disabled="paying" class="btn-primary">
                                 {{ paying ? 'Processing...' : 'Pay via M-Pesa' }}
                             </button>
                         </div>
@@ -108,6 +112,7 @@
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { formatMoney, formatDate, statusClass } from '../../helpers.js';
+import PageHeader from '../../Components/PageHeader.vue';
 
 defineProps({ payments: Array, contracts: Array });
 

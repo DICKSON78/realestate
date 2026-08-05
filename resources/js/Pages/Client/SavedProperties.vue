@@ -1,6 +1,6 @@
 <template>
-    <div>
-        <h2 class="text-lg font-bold text-gray-900 mb-4">Saved Properties</h2>
+    <div class="space-y-6">
+        <PageHeader title="Saved Properties" subtitle="Properties you've bookmarked" icon="bookmark" />
 
         <div v-if="properties?.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div v-for="p in properties" :key="p.id"
@@ -20,21 +20,23 @@
                         </div>
                     </div>
                     <div class="p-4">
-                        <h3 class="text-sm font-bold text-gray-900 truncate">{{ p.name }}</h3>
-                        <p class="text-xs text-gray-400 mt-0.5">{{ p.region }}{{ p.district ? ', ' + p.district : '' }}</p>
+                        <h3 class="text-sm font-semibold text-gray-900 truncate">{{ p.name }}</h3>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ p.region }}{{ p.district ? ', ' + p.district : '' }}</p>
                         <p class="text-sm font-bold text-maroon-800 mt-2">{{ formatMoney(p.price) }}</p>
                     </div>
                 </Link>
             </div>
         </div>
 
-        <div v-else class="text-center py-20">
-            <i class="fas fa-heart text-5xl text-gray-300 mb-3"></i>
-            <h3 class="text-lg font-semibold text-gray-500">No Saved Properties</h3>
-            <p class="text-sm text-gray-400 mt-1">Save properties you're interested in to find them quickly.</p>
-            <Link href="/client/properties" class="inline-flex items-center gap-2 mt-4 px-4 py-2 text-sm font-medium text-white bg-maroon-800 rounded-lg hover:bg-maroon-700">
-                <i class="fas fa-compass"></i> Browse Properties
-            </Link>
+        <div v-else class="card">
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-heart"></i></div>
+                <h3>No Saved Properties</h3>
+                <p>Save properties you're interested in to find them quickly.</p>
+                <Link href="/client/properties" class="btn-primary mt-4">
+                    <i class="fas fa-compass"></i> Browse Properties
+                </Link>
+            </div>
         </div>
     </div>
 </template>
@@ -42,6 +44,7 @@
 <script setup>
 import { Link, router } from '@inertiajs/vue3';
 import { formatMoney } from '../../helpers.js';
+import PageHeader from '../../Components/PageHeader.vue';
 
 defineProps({ properties: Array });
 

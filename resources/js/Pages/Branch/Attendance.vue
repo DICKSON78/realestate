@@ -1,6 +1,6 @@
 <template>
     <div class="space-y-6">
-        <h1 class="text-2xl font-bold text-gray-900">Attendance</h1>
+        <PageHeader title="Attendance" subtitle="Track employee attendance records" icon="clipboard-list" />
 
         <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div class="stat-card">
@@ -23,10 +23,12 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-            <div class="relative flex-1 max-w-md">
-                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                <input v-model="search" type="text" class="w-full px-4 py-3 pl-11 border border-gray-300 rounded-lg focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-sm" placeholder="Search attendance...">
+        <div class="filter-bar">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div class="relative max-w-md">
+                    <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input v-model="search" type="text" class="w-full pl-11 bg-gray-50 border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-maroon-500/20 focus:border-maroon-500" placeholder="Search attendance...">
+                </div>
             </div>
         </div>
 
@@ -35,17 +37,17 @@
                 <table class="re-table">
                     <thead>
                         <tr>
-                            <th>Employee</th>
-                            <th>Date</th>
-                            <th>Check In</th>
-                            <th>Check Out</th>
-                            <th>Status</th>
-                            <th>Notes</th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-user w-3.5 text-maroon-500"></i>Employee</span></th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-calendar w-3.5 text-maroon-500"></i>Date</span></th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-sign-in-alt w-3.5 text-maroon-500"></i>Check In</span></th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-sign-out-alt w-3.5 text-maroon-500"></i>Check Out</span></th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-circle w-3.5 text-maroon-500"></i>Status</span></th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-sticky-note w-3.5 text-maroon-500"></i>Notes</span></th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="r in filtered" :key="r.id">
-                            <td class="py-4 px-6">
+                        <tr v-for="r in pagedItems" :key="r.id">
+                            <td class="re-td-bold">
                                 <div class="flex items-center gap-2.5">
                                     <div class="w-8 h-8 rounded-full bg-maroon-100 flex items-center justify-center text-xs font-bold text-maroon-800 flex-shrink-0">
                                         {{ r.employee?.first_name?.[0] || '?' }}{{ r.employee?.last_name?.[0] || '' }}
@@ -56,30 +58,54 @@
                             <td class="re-td-muted">{{ formatDate(r.date) }}</td>
                             <td class="re-td-muted">{{ r.check_in ? formatTime(r.check_in) : '-' }}</td>
                             <td class="re-td-muted">{{ r.check_out ? formatTime(r.check_out) : '-' }}</td>
-                            <td><span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium" :class="statusClass(r.status)">{{ r.status }}</span></td>
-                            <td class="text-right text-gray-400 text-xs">{{ r.notes || '' }}</td>
+                            <td><span class="badge" :class="statusClass(r.status)">{{ r.status }}</span></td>
+                            <td class="re-td-muted">{{ r.notes || '' }}</td>
                         </tr>
                         <tr v-if="!filtered.length">
                             <td colspan="6" class="re-table-empty">
-                                <i class="fas fa-clipboard-list"></i>
-                                <h3>No Records</h3>
-                                <p>No attendance records found for this branch.</p>
+                                <div class="empty-state">
+                                    <div class="empty-state-icon"><i class="fas fa-clipboard-list"></i></div>
+                                    <h3>No Records</h3>
+                                    <p>No attendance records found for this branch.</p>
+                                </div>
                             </td>
                         </tr>
                     </tbody>
                 </table>
+            </div>
+
+            <div v-if="filtered.length" class="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-4 border-t border-gray-200">
+                <p class="text-sm text-gray-500">
+                    Showing <span class="font-semibold text-gray-900">{{ pageStart }}</span> to <span class="font-semibold text-gray-900">{{ pageEnd }}</span> of <span class="font-semibold text-gray-900">{{ filtered.length }}</span> entries
+                </p>
+                <div class="flex items-center gap-1.5">
+                    <button @click="goPage(currentPage - 1)" :disabled="currentPage === 1" class="btn-ghost text-xs">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button v-for="pg in pageNumbers" :key="pg" @click="goPage(pg)"
+                            class="h-8 w-8 rounded-lg text-xs font-medium transition-colors"
+                            :class="pg === currentPage ? 'bg-maroon-800 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'">
+                        {{ pg }}
+                    </button>
+                    <button @click="goPage(currentPage + 1)" :disabled="currentPage === totalPages" class="btn-ghost text-xs">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { formatDate, statusClass } from '../../helpers.js';
+import PageHeader from '../../Components/PageHeader.vue';
 
 const props = defineProps({ records: Object });
 
 const search = ref('');
+const pageSize = 10;
+const currentPage = ref(1);
 
 const items = computed(() => props.records?.data || props.records || []);
 const stats = computed(() => {
@@ -98,6 +124,31 @@ const filtered = computed(() => {
         r.employee?.last_name?.toLowerCase().includes(q) ||
         r.status?.toLowerCase().includes(q)
     );
+});
+
+const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / pageSize)));
+
+const pagedItems = computed(() => {
+    const start = (currentPage.value - 1) * pageSize;
+    return filtered.value.slice(start, start + pageSize);
+});
+
+const pageStart = computed(() => filtered.value.length ? (currentPage.value - 1) * pageSize + 1 : 0);
+const pageEnd = computed(() => Math.min(currentPage.value * pageSize, filtered.value.length));
+
+const pageNumbers = computed(() => {
+    const pages = [];
+    for (let i = 1; i <= totalPages.value; i++) pages.push(i);
+    return pages;
+});
+
+function goPage(pg) {
+    if (pg < 1 || pg > totalPages.value) return;
+    currentPage.value = pg;
+}
+
+watch(search, () => {
+    currentPage.value = 1;
 });
 
 function formatTime(date) {

@@ -1,9 +1,6 @@
 <template>
     <div>
-        <div class="mb-6">
-            <h1 class="text-2xl font-bold text-gray-900">{{ branchLocation }} Dashboard</h1>
-            <p class="text-gray-500 mt-1">{{ currentDate }}</p>
-        </div>
+        <PageHeader :title="`${branchLocation} Dashboard`" :subtitle="currentDate" icon="tachometer-alt" />
 
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
             <div class="stat-card">
@@ -63,11 +60,17 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
-                <h3 class="text-sm font-bold text-gray-900 mb-4 flex items-center gap-2">
-                    <i class="fas fa-phone text-maroon-600"></i> Recent Leads
-                </h3>
-                <div v-if="recentLeads?.length" class="space-y-3">
+            <div class="section-card">
+                <div class="section-card-header">
+                    <div class="section-icon bg-maroon-100">
+                        <i class="fas fa-phone text-maroon-800"></i>
+                    </div>
+                    <div>
+                        <h3 class="section-title-text">Recent Leads</h3>
+                        <p class="section-subtitle-text">Latest leads captured</p>
+                    </div>
+                </div>
+                <div v-if="recentLeads?.length" class="p-6 space-y-3">
                     <div v-for="lead in recentLeads" :key="lead.id" class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
                         <div>
                             <p class="text-sm font-medium text-gray-900">{{ lead.name || 'Unknown' }}</p>
@@ -76,23 +79,29 @@
                         <span class="text-xs text-gray-400">{{ formatDate(lead.created_at) }}</span>
                     </div>
                 </div>
-                <div v-else class="text-center py-8 text-gray-400 text-sm">No recent leads</div>
+                <div v-else class="p-6 text-center py-8 text-gray-400 text-sm">No recent leads</div>
             </div>
 
-            <div class="bg-white rounded-xl border border-gray-200 p-5">
-                <h3 class="text-sm font-bold text-gray-900 mb-4 flex items-center gap-2">
-                    <i class="fas fa-calendar-check text-maroon-600"></i> Upcoming Visits
-                </h3>
-                <div v-if="recentVisits?.length" class="space-y-3">
+            <div class="section-card">
+                <div class="section-card-header">
+                    <div class="section-icon bg-blue-100">
+                        <i class="fas fa-calendar-check text-blue-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="section-title-text">Upcoming Visits</h3>
+                        <p class="section-subtitle-text">Scheduled site visits</p>
+                    </div>
+                </div>
+                <div v-if="recentVisits?.length" class="p-6 space-y-3">
                     <div v-for="visit in recentVisits" :key="visit.id" class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
                         <div>
                             <p class="text-sm font-medium text-gray-900">{{ visit.property?.name }}</p>
                             <p class="text-xs text-gray-500">{{ visit.client?.full_name }} · {{ formatDate(visit.scheduled_date) }}</p>
                         </div>
-                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" :class="statusClass(visit.status)">{{ visit.status }}</span>
+                        <span class="badge" :class="statusClass(visit.status)">{{ visit.status }}</span>
                     </div>
                 </div>
-                <div v-else class="text-center py-8 text-gray-400 text-sm">No upcoming visits</div>
+                <div v-else class="p-6 text-center py-8 text-gray-400 text-sm">No upcoming visits</div>
             </div>
         </div>
     </div>
@@ -102,6 +111,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { formatMoney, formatDate, statusClass } from '../../helpers.js';
+import PageHeader from '../../Components/PageHeader.vue';
 
 const props = defineProps({
     stats: Object,

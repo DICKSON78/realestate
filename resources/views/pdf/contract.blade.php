@@ -59,12 +59,36 @@
     <tr><td>Type:</td><td>{{ ucfirst($contract->type) }}</td></tr>
 </table>
 
-<h3>Property Details</h3>
+<h3>Property / Plot Details</h3>
+@php($plots = $contract->plots->isNotEmpty() ? $contract->plots : collect($contract->property ? [$contract->property] : []))
+@if($plots->count())
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Plot No</th>
+            <th>Area (SQM)</th>
+            <th class="text-right">Price / Sqm</th>
+            <th class="text-right">Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach($plots as $p)
+        <tr>
+            <td>{{ $p->plot_number ?? $p->name }}</td>
+            <td>{{ number_format($p->pivot->area_sqm ?? $p->size ?? 0, 2) }}</td>
+            <td class="text-right">{{ $p->pivot->price_per_sqm ?? $p->price_per_sqm ? number_format($p->pivot->price_per_sqm ?? $p->price_per_sqm, 2) : 'Zawadi' }}</td>
+            <td class="text-right">{{ ($p->pivot->is_gift ?? $p->is_gift) ? 'Zawadi' : number_format($p->pivot->subtotal ?? $p->price ?? 0, 2) }}</td>
+        </tr>
+        @endforeach
+    </tbody>
+</table>
+@else
 <table class="info-table">
     <tr><td>Name:</td><td>{{ $contract->property?->name ?? 'N/A' }}</td></tr>
     <tr><td>Location:</td><td>{{ $contract->property?->region ?? '' }}{{ $contract->property?->district ? ', ' . $contract->property->district : '' }}</td></tr>
     <tr><td>Price:</td><td>TSh {{ number_format($contract->property?->price ?? 0, 2) }}</td></tr>
 </table>
+@endif
 
 <h3>Client Details</h3>
 <table class="info-table">

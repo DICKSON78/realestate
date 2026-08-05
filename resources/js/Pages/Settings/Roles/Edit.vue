@@ -6,18 +6,21 @@
                     <Link href="/settings/roles" class="inline-flex items-center px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition-all duration-200 text-sm font-medium">
                         <i class="fas fa-arrow-left mr-2"></i> Back
                     </Link>
-                    <h1 class="text-3xl font-bold text-gray-900 capitalize">{{ role.name }}</h1>
+                    <h1 class="text-3xl font-bold text-gray-900">Edit Role</h1>
                 </div>
-                <p class="text-gray-600">Manage permissions for this role</p>
+                <p class="text-gray-600">Manage permissions for {{ role.name }}</p>
             </div>
         </div>
 
         <form @submit.prevent="submit">
             <div class="space-y-6">
-                <div v-for="(perms, group) in grouped" :key="group" class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-                        <h3 class="text-lg font-bold text-gray-900 capitalize">{{ group }}</h3>
-                        <label class="flex items-center gap-2 cursor-pointer">
+                <div v-for="(perms, group) in grouped" :key="group" class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-icon bg-maroon-100 mr-3">
+                            <i class="fas fa-shield-alt text-maroon-800"></i>
+                        </div>
+                        <h3 class="section-title-text capitalize">{{ group }}</h3>
+                        <label class="ml-auto flex items-center gap-2 cursor-pointer">
                             <span class="text-sm text-gray-600 font-medium">Select All</span>
                             <input type="checkbox" :checked="allSelected(perms)" @change="toggleAll(group, $event.target.checked)" class="w-4 h-4 rounded border-gray-300 text-maroon-800 focus:ring-maroon-500">
                         </label>
@@ -31,19 +34,19 @@
                 </div>
             </div>
 
-            <div v-if="!Object.keys(grouped).length" class="bg-white rounded-xl border border-gray-200 shadow-sm p-12 text-center">
-                <div class="mx-auto w-16 h-16 mb-4 rounded-full bg-gray-100 flex items-center justify-center">
-                    <i class="fas fa-shield-alt text-gray-400 text-2xl"></i>
+            <div v-if="!Object.keys(grouped).length" class="section-card p-12">
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h3>No Permissions</h3>
+                    <p>This role has no permissions assigned.</p>
                 </div>
-                <h3 class="text-lg font-medium text-gray-900 mb-2">No Permissions</h3>
-                <p class="text-gray-500">This role has no permissions assigned.</p>
             </div>
 
             <div class="flex justify-end gap-3 pt-6">
-                <Link href="/settings/roles" class="px-6 py-3 bg-gray-200 text-gray-800 font-medium rounded-lg hover:bg-gray-300 transition-all duration-200 flex items-center gap-2 text-sm">
+                <Link href="/settings/roles" class="btn-secondary">
                     <i class="fas fa-times"></i> Cancel
                 </Link>
-                <button type="submit" class="px-8 py-3 bg-maroon-800 text-white font-bold rounded-lg hover:bg-maroon-700 transition-all duration-200 flex items-center gap-2 shadow-md text-sm" :disabled="processing">
+                <button type="submit" class="btn-primary" :disabled="processing">
                     <i class="fas fa-save"></i> {{ processing ? 'Saving...' : 'Save Permissions' }}
                 </button>
             </div>

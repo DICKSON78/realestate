@@ -1,10 +1,15 @@
 <template>
-    <div>
-        <h2 class="text-lg font-bold text-gray-900 mb-4">My Site Visits</h2>
+    <div class="space-y-6">
+        <PageHeader title="My Site Visits" subtitle="Your scheduled and past visits" icon="calendar-check">
+            <template #actions>
+                <Link href="/client/properties" class="btn-primary">
+                    <i class="fas fa-calendar-plus"></i> Book Visit
+                </Link>
+            </template>
+        </PageHeader>
 
         <div v-if="visits?.length" class="space-y-3">
-            <div v-for="v in visits" :key="v.id"
-                class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-sm transition-all">
+            <div v-for="v in visits" :key="v.id" class="card">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div class="flex items-start gap-3">
                         <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg flex-shrink-0"
@@ -16,8 +21,7 @@
                             <p class="text-xs text-gray-400 mt-0.5">
                                 {{ formatDate(v.scheduled_date) }} at {{ v.scheduled_time ? formatTime(v.scheduled_time) : 'N/A' }}
                             </p>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium mt-1"
-                                :class="statusClass(v.status)">{{ v.status }}</span>
+                            <span class="badge mt-1" :class="statusClass(v.status)">{{ v.status }}</span>
                         </div>
                     </div>
                     <div class="flex gap-2 flex-shrink-0">
@@ -33,13 +37,15 @@
             </div>
         </div>
 
-        <div v-else class="text-center py-20">
-            <i class="fas fa-calendar-times text-5xl text-gray-300 mb-3"></i>
-            <h3 class="text-lg font-semibold text-gray-500">No Site Visits</h3>
-            <p class="text-sm text-gray-400 mt-1">Browse properties and book a visit to get started.</p>
-            <Link href="/client/properties" class="inline-flex items-center gap-2 mt-4 px-4 py-2 text-sm font-medium text-white bg-maroon-800 rounded-lg hover:bg-maroon-700">
-                <i class="fas fa-compass"></i> Browse Properties
-            </Link>
+        <div v-else class="card">
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-calendar-times"></i></div>
+                <h3>No Site Visits</h3>
+                <p>Browse properties and book a visit to get started.</p>
+                <Link href="/client/properties" class="btn-primary mt-4">
+                    <i class="fas fa-compass"></i> Browse Properties
+                </Link>
+            </div>
         </div>
 
         <Teleport to="body">
@@ -53,19 +59,19 @@
                     <form @submit.prevent="submitReschedule">
                         <div class="space-y-4">
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">New Date</label>
+                                <label class="form-label">New Date</label>
                                 <input v-model="rescheduleForm.date" type="date" required :min="tomorrow"
-                                    class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-sm">
+                                    class="form-input">
                             </div>
                             <div>
-                                <label class="block text-sm font-medium text-gray-700 mb-1">New Time</label>
+                                <label class="form-label">New Time</label>
                                 <input v-model="rescheduleForm.time" type="time" required
-                                    class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-sm">
+                                    class="form-input">
                             </div>
                         </div>
                         <div class="flex justify-end gap-3 mt-5">
-                            <button type="button" @click="showRescheduleModal = false" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Cancel</button>
-                            <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-maroon-800 rounded-lg hover:bg-maroon-700">Reschedule</button>
+                            <button type="button" @click="showRescheduleModal = false" class="btn-secondary">Cancel</button>
+                            <button type="submit" class="btn-primary">Reschedule</button>
                         </div>
                     </form>
                 </div>
@@ -78,6 +84,7 @@
 import { ref, computed } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { formatDate, statusClass } from '../../helpers.js';
+import PageHeader from '../../Components/PageHeader.vue';
 
 const props = defineProps({ visits: Array });
 

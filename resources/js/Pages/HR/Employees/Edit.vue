@@ -3,7 +3,7 @@
         <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
             <div>
                 <div class="flex items-center gap-3 mb-2">
-                    <Link :href="`/hr/employees/${employee.id}`" class="inline-flex items-center px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition-all duration-200 text-sm font-medium">
+                    <Link href="/hr/employees" class="inline-flex items-center px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition-all duration-200 text-sm font-medium">
                         <i class="fas fa-arrow-left mr-2"></i> Back
                     </Link>
                     <h1 class="text-3xl font-bold text-gray-900">Edit Employee</h1>
@@ -100,10 +100,10 @@
                 </div>
 
                 <div class="sticky bottom-0 bg-white px-6 py-5 border-t border-gray-200 flex justify-end gap-3">
-                    <Link :href="`/hr/employees/${employee.id}`" class="px-6 py-3 bg-gray-200 text-gray-800 font-medium rounded-lg hover:bg-gray-300 transition-all duration-200 flex items-center gap-2 text-sm">
+                    <Link :href="`/hr/employees/${employee.id}`" class="btn-secondary">
                         <i class="fas fa-times"></i> Cancel
                     </Link>
-                    <button type="submit" class="px-8 py-3 bg-maroon-800 text-white font-bold rounded-lg hover:bg-maroon-700 transition-all duration-200 flex items-center gap-2 shadow-md hover:shadow-lg text-sm" :disabled="processing">
+                    <button type="submit" class="btn-primary" :disabled="processing">
                         <i class="fas fa-save"></i> {{ processing ? 'Saving...' : 'Update Employee' }}
                     </button>
                 </div>

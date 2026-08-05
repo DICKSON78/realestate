@@ -1,17 +1,24 @@
 <template>
     <div class="space-y-6">
         <!-- Header -->
-        <div class="flex items-center gap-3">
-            <a href="/branch/properties" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg text-sm font-medium transition-all">
-                <i class="fas fa-arrow-left mr-2"></i> Back
-            </a>
-            <div>
-                <h1 class="text-2xl font-bold text-gray-900">{{ property.name }}</h1>
-                <p class="text-sm text-gray-500">{{ property.property_id }} · {{ property.plot_number || 'No plot #' }}</p>
+        <div class="page-head">
+            <div class="page-head-main">
+                <Link href="/branch/properties" class="page-head-back">
+                    <i class="fas fa-arrow-left text-base"></i>
+                </Link>
+                <div class="page-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <div>
+                    <h1 class="page-title">{{ property.name }}</h1>
+                    <p class="page-subtitle">{{ property.property_id }} · {{ property.plot_number || 'No plot #' }}</p>
+                </div>
             </div>
-            <a :href="'/branch/properties/' + property.id + '/edit'" class="px-4 py-2 bg-maroon-800 text-white rounded-lg text-sm font-medium hover:bg-maroon-700 ml-auto">
-                <i class="fas fa-pen mr-1"></i> Edit
-            </a>
+            <div class="page-head-actions">
+                <Link :href="'/branch/properties/' + property.id + '/edit'" class="btn-secondary">
+                    <i class="fas fa-pen"></i> Edit
+                </Link>
+            </div>
         </div>
 
         <!-- Tabs -->
@@ -26,30 +33,47 @@
         <!-- Tab: Details -->
         <div v-if="activeTab === 'details'" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="lg:col-span-2 space-y-6">
-                <div class="bg-white rounded-xl border border-gray-200 p-5">
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
-                        <div class="bg-gray-50 rounded-xl p-3"><p class="text-xs text-gray-500">Price</p><p class="text-sm font-bold text-gray-900 mt-0.5">{{ formatMoney(property.price) }}</p></div>
-                        <div class="bg-gray-50 rounded-xl p-3"><p class="text-xs text-gray-500">Status</p><p class="text-sm font-bold mt-0.5 capitalize" :class="statusClass(property.status)">{{ property.status }}</p></div>
-                        <div class="bg-gray-50 rounded-xl p-3"><p class="text-xs text-gray-500">Size</p><p class="text-sm font-bold text-gray-900 mt-0.5">{{ property.size ? property.size + ' ' + (property.size_unit || 'sqm') : '-' }}</p></div>
-                        <div class="bg-gray-50 rounded-xl p-3"><p class="text-xs text-gray-500">Project</p><p class="text-sm font-bold text-gray-900 mt-0.5">{{ property.project?.name || '-' }}</p></div>
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-icon bg-maroon-100">
+                            <i class="fas fa-info-circle text-maroon-800"></i>
+                        </div>
+                        <div>
+                            <h3 class="section-title-text">Property Details</h3>
+                            <p class="section-subtitle-text">General property information</p>
+                        </div>
                     </div>
-                    <div class="grid grid-cols-2 gap-4 text-sm">
-                        <div><span class="text-gray-500">Plot Number</span><p class="font-semibold">{{ property.plot_number || '-' }}</p></div>
-                        <div><span class="text-gray-500">Category</span><p class="font-semibold capitalize">{{ property.category }}</p></div>
-                        <div><span class="text-gray-500">Type</span><p class="font-semibold">{{ property.property_type?.name || '-' }}</p></div>
-                        <div><span class="text-gray-500">Listed By</span><p class="font-semibold">{{ property.listed_by?.name || '-' }}</p></div>
-                        <div><span class="text-gray-500">Region</span><p class="font-semibold">{{ property.region }}</p></div>
-                        <div><span class="text-gray-500">District</span><p class="font-semibold">{{ property.district || '-' }}</p></div>
-                        <div><span class="text-gray-500">Ward</span><p class="font-semibold">{{ property.ward || '-' }}</p></div>
-                        <div><span class="text-gray-500">Coordinates</span><p class="font-semibold text-xs font-mono">{{ property.latitude ? Number(property.latitude).toFixed(5) + ', ' + Number(property.longitude).toFixed(5) : '-' }}</p></div>
-                        <div v-if="property.sold_at" class="col-span-2"><span class="text-gray-500">Sold Date</span><p class="font-semibold text-red-600">{{ property.sold_at }}</p></div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
+                            <div class="bg-gray-50 rounded-xl p-3"><p class="text-xs text-gray-500">Price</p><p class="text-sm font-bold text-gray-900 mt-0.5">{{ formatMoney(property.price) }}</p></div>
+                            <div class="bg-gray-50 rounded-xl p-3"><p class="text-xs text-gray-500">Status</p><p class="mt-0.5"><span class="badge" :class="statusClass(property.status)">{{ property.status }}</span></p></div>
+                            <div class="bg-gray-50 rounded-xl p-3"><p class="text-xs text-gray-500">Size</p><p class="text-sm font-bold text-gray-900 mt-0.5">{{ property.size ? property.size + ' ' + (property.size_unit || 'sqm') : '-' }}</p></div>
+                            <div class="bg-gray-50 rounded-xl p-3"><p class="text-xs text-gray-500">Project</p><p class="text-sm font-bold text-gray-900 mt-0.5">{{ property.project?.name || '-' }}</p></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div><span class="text-gray-500">Plot Number</span><p class="font-semibold">{{ property.plot_number || '-' }}</p></div>
+                            <div><span class="text-gray-500">Category</span><p class="font-semibold capitalize">{{ property.category }}</p></div>
+                            <div><span class="text-gray-500">Type</span><p class="font-semibold">{{ property.property_type?.name || '-' }}</p></div>
+                            <div><span class="text-gray-500">Listed By</span><p class="font-semibold">{{ property.listed_by?.name || '-' }}</p></div>
+                            <div><span class="text-gray-500">Region</span><p class="font-semibold">{{ property.region }}</p></div>
+                            <div><span class="text-gray-500">District</span><p class="font-semibold">{{ property.district || '-' }}</p></div>
+                            <div><span class="text-gray-500">Ward</span><p class="font-semibold">{{ property.ward || '-' }}</p></div>
+                            <div><span class="text-gray-500">Coordinates</span><p class="font-semibold text-xs font-mono">{{ property.latitude ? Number(property.latitude).toFixed(5) + ', ' + Number(property.longitude).toFixed(5) : '-' }}</p></div>
+                            <div v-if="property.sold_at" class="col-span-2"><span class="text-gray-500">Sold Date</span><p class="font-semibold text-red-600">{{ property.sold_at }}</p></div>
+                        </div>
+                        <p v-if="property.description" class="text-sm text-gray-600 mt-4 leading-relaxed">{{ property.description }}</p>
                     </div>
-                    <p v-if="property.description" class="text-sm text-gray-600 mt-4 leading-relaxed">{{ property.description }}</p>
                 </div>
-                <div class="bg-white rounded-xl border border-gray-200 p-5">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-sm font-bold text-gray-900"><i class="fas fa-map text-maroon-600 mr-2"></i>Location Map</h3>
-                        <div class="flex gap-2">
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-icon bg-blue-100">
+                            <i class="fas fa-map text-blue-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="section-title-text">Location Map</h3>
+                            <p class="section-subtitle-text">Property location and boundary</p>
+                        </div>
+                        <div class="flex gap-2 ml-auto">
                             <template v-if="!drawMode && !hasDrawnPolygon">
                                 <button @click="toggleDrawMode"
                                     class="text-xs font-medium px-3 py-1.5 rounded-lg transition-all bg-gray-100 text-gray-600 hover:bg-gray-200">
@@ -72,57 +96,79 @@
                             </a>
                         </div>
                     </div>
-                    <div ref="detailMapRef" class="h-[350px] rounded-lg z-0"></div>
-                    <p v-if="!property.latitude" class="text-xs text-gray-400 mt-2 text-center">No coordinates set for this property.</p>
+                    <div class="p-6">
+                        <div ref="detailMapRef" class="h-[350px] rounded-lg z-0"></div>
+                        <p v-if="!property.latitude" class="text-xs text-gray-400 mt-2 text-center">No coordinates set for this property.</p>
+                    </div>
                 </div>
             </div>
             <div class="space-y-6">
-                <div class="bg-white rounded-xl border border-gray-200 p-5">
-                    <h3 class="text-sm font-bold text-gray-900 mb-3"><i class="fas fa-user-tie text-maroon-600 mr-2"></i>Assigned Agents</h3>
-                    <div v-if="property.assignments?.length" class="space-y-2">
-                        <div v-for="a in property.assignments" :key="a.id" class="flex items-center justify-between p-2.5 bg-gray-50 rounded-lg">
-                            <div>
-                                <p class="text-sm font-semibold text-gray-900">{{ a.employee?.first_name }} {{ a.employee?.last_name }}</p>
-                                <p class="text-xs text-gray-500 capitalize">{{ a.role.replace('_', ' ') }}</p>
-                            </div>
-                            <button @click="removeAssignment(a.id)" class="text-red-400 hover:text-red-600 text-xs"><i class="fas fa-times"></i></button>
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-icon bg-purple-100">
+                            <i class="fas fa-user-tie text-purple-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="section-title-text">Assigned Agents</h3>
+                            <p class="section-subtitle-text">Agents responsible for this property</p>
                         </div>
                     </div>
-                    <p v-else class="text-sm text-gray-400 text-center py-3">No agents assigned</p>
-                    <div class="mt-3 pt-3 border-t border-gray-100">
-                        <div class="flex gap-2">
-                            <select v-model="assignForm.employee_id" class="flex-1 text-xs border border-gray-300 rounded-lg px-2 py-1.5">
-                                <option value="">Select agent...</option>
-                                <option v-for="e in employees" :key="e.id" :value="e.id">{{ e.first_name }} {{ e.last_name }} ({{ e.position }})</option>
-                            </select>
+                    <div class="p-5">
+                        <div v-if="property.assignments?.length" class="space-y-2">
+                            <div v-for="a in property.assignments" :key="a.id" class="flex items-center justify-between p-2.5 bg-gray-50 rounded-lg">
+                                <div>
+                                    <p class="text-sm font-semibold text-gray-900">{{ a.employee?.first_name }} {{ a.employee?.last_name }}</p>
+                                    <p class="text-xs text-gray-500 capitalize">{{ a.role.replace('_', ' ') }}</p>
+                                </div>
+                                <button @click="removeAssignment(a.id)" class="text-red-400 hover:text-red-600 text-xs"><i class="fas fa-times"></i></button>
+                            </div>
                         </div>
-                        <div class="flex gap-2 mt-2">
-                            <button v-for="r in roles" :key="r.value" @click="assignAgent(r.value)"
-                                class="flex-1 text-xs font-medium py-1.5 rounded-lg transition-all"
-                                :class="assignForm.role === r.value ? 'bg-maroon-800 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'">
-                                {{ r.label }}
-                            </button>
+                        <p v-else class="text-sm text-gray-400 text-center py-3">No agents assigned</p>
+                        <div class="mt-3 pt-3 border-t border-gray-100">
+                            <div class="flex gap-2">
+                                <select v-model="assignForm.employee_id" class="flex-1 text-xs border border-gray-300 rounded-lg px-2 py-1.5">
+                                    <option value="">Select agent...</option>
+                                    <option v-for="e in employees" :key="e.id" :value="e.id">{{ e.first_name }} {{ e.last_name }} ({{ e.position }})</option>
+                                </select>
+                            </div>
+                            <div class="flex gap-2 mt-2">
+                                <button v-for="r in roles" :key="r.value" @click="assignAgent(r.value)"
+                                    class="flex-1 text-xs font-medium py-1.5 rounded-lg transition-all"
+                                    :class="assignForm.role === r.value ? 'bg-maroon-800 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'">
+                                    {{ r.label }}
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="bg-white rounded-xl border border-gray-200 p-5">
-                    <h3 class="text-sm font-bold text-gray-900 mb-3"><i class="fas fa-file-alt text-maroon-600 mr-2"></i>Documents</h3>
-                    <div v-if="property.property_documents?.length" class="space-y-2">
-                        <div v-for="d in property.property_documents" :key="d.id" class="flex items-center justify-between p-2.5 bg-gray-50 rounded-lg">
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-1.5">
-                                    <i class="fas fa-file-pdf text-red-400 text-xs"></i>
-                                    <a :href="'/storage/' + d.file_path" target="_blank" class="text-sm font-medium text-gray-900 hover:text-maroon-800 truncate">{{ d.name }}</a>
-                                </div>
-                                <p class="text-xs text-gray-400 mt-0.5">{{ d.document_type.replace('_', ' ') }} · {{ d.uploader?.name }} · {{ timeAgo(d.created_at) }}</p>
-                            </div>
-                            <button @click="deleteDocument(d.id)" class="text-red-300 hover:text-red-500 ml-2"><i class="fas fa-trash text-xs"></i></button>
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-icon bg-red-100">
+                            <i class="fas fa-file-alt text-red-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="section-title-text">Documents</h3>
+                            <p class="section-subtitle-text">Property documents and files</p>
                         </div>
                     </div>
-                    <p v-else class="text-sm text-gray-400 text-center py-3">No documents uploaded</p>
-                    <button @click="showDocModal = true" class="mt-3 w-full py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium transition-all">
-                        <i class="fas fa-upload mr-1"></i> Upload Document
-                    </button>
+                    <div class="p-5">
+                        <div v-if="property.property_documents?.length" class="space-y-2">
+                            <div v-for="d in property.property_documents" :key="d.id" class="flex items-center justify-between p-2.5 bg-gray-50 rounded-lg">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-1.5">
+                                        <i class="fas fa-file-pdf text-red-400 text-xs"></i>
+                                        <a :href="'/storage/' + d.file_path" target="_blank" class="text-sm font-medium text-gray-900 hover:text-maroon-800 truncate">{{ d.name }}</a>
+                                    </div>
+                                    <p class="text-xs text-gray-400 mt-0.5">{{ d.document_type.replace('_', ' ') }} · {{ d.uploader?.name }} · {{ timeAgo(d.created_at) }}</p>
+                                </div>
+                                <button @click="deleteDocument(d.id)" class="text-red-300 hover:text-red-500 ml-2"><i class="fas fa-trash text-xs"></i></button>
+                            </div>
+                        </div>
+                        <p v-else class="text-sm text-gray-400 text-center py-3">No documents uploaded</p>
+                        <button @click="showDocModal = true" class="mt-3 w-full py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium transition-all">
+                            <i class="fas fa-upload mr-1"></i> Upload Document
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -130,7 +176,7 @@
         <!-- Tab: Offers -->
         <div v-if="activeTab === 'offers'" class="space-y-4">
             <div v-if="property.offers?.length">
-                <div v-for="o in property.offers" :key="o.id" class="bg-white rounded-xl border border-gray-200 p-5">
+                <div v-for="o in property.offers" :key="o.id" class="section-card p-5">
                     <div class="flex items-start justify-between">
                         <div>
                             <div class="flex items-center gap-2 mb-1">
@@ -163,7 +209,7 @@
         <!-- Tab: Price History -->
         <div v-if="activeTab === 'price_history'" class="space-y-3">
             <div v-if="property.price_history?.length">
-                <div v-for="h in property.price_history" :key="h.id" class="bg-white rounded-xl border border-gray-200 p-4 flex items-center justify-between">
+                <div v-for="h in property.price_history" :key="h.id" class="section-card p-4 flex items-center justify-between">
                     <div>
                         <div class="flex items-center gap-2">
                             <span v-if="h.old_price" class="text-sm text-gray-400 line-through">{{ formatMoney(h.old_price) }}</span>
@@ -186,7 +232,7 @@
         <!-- Tab: Activity Log -->
         <div v-if="activeTab === 'activity_log'" class="space-y-3">
             <div v-if="property.activity_logs?.length" class="space-y-2">
-                <div v-for="log in property.activity_logs" :key="log.id" class="bg-white rounded-xl border border-gray-200 p-4 flex items-start gap-3">
+                <div v-for="log in property.activity_logs" :key="log.id" class="section-card p-4 flex items-start gap-3">
                     <div class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
                         :class="iconBg(log.action)">
                         <i :class="iconClass(log.action)" class="text-xs"></i>
@@ -273,7 +319,7 @@
 
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { router, Link } from '@inertiajs/vue3';
 import { formatMoney, statusClass, timeAgo } from '../../helpers.js';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';

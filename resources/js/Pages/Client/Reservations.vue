@@ -1,10 +1,9 @@
 <template>
-    <div>
-        <h2 class="text-lg font-bold text-gray-900 mb-4">My Reservations</h2>
+    <div class="space-y-6">
+        <PageHeader title="My Reservations" subtitle="Properties you've reserved" icon="bookmark" />
 
         <div v-if="reservations?.length" class="space-y-3">
-            <div v-for="r in reservations" :key="r.id"
-                class="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-sm transition-all">
+            <div v-for="r in reservations" :key="r.id" class="card">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                     <div class="flex items-start gap-3">
                         <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg flex-shrink-0"
@@ -15,28 +14,28 @@
                             <p class="text-sm font-semibold text-gray-900">{{ r.property?.name || 'Unknown Property' }}</p>
                             <p class="text-xs text-gray-400 mt-0.5">Ref: {{ r.reservation_number || '#' + r.id }}</p>
                             <div class="flex items-center gap-3 mt-1">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
-                                    :class="statusClass(r.status)">{{ r.status }}</span>
+                                <span class="badge" :class="statusClass(r.status)">{{ r.status }}</span>
                                 <span class="text-xs text-gray-400">Fee: TSh {{ formatMoney(r.reservation_fee) }}</span>
                             </div>
                         </div>
                     </div>
                     <div class="flex gap-2 flex-shrink-0">
-                        <Link v-if="r.status === 'pending'" :href="'/client/contracts'"
-                            class="px-3 py-1.5 text-xs font-medium text-white bg-maroon-800 rounded-lg hover:bg-maroon-700"><i class="fas fa-credit-card mr-1"></i> Pay & Contract</Link>
+                        <Link v-if="r.status === 'pending'" :href="'/client/contracts'" class="btn-primary btn-sm"><i class="fas fa-credit-card mr-1"></i> Pay & Contract</Link>
                     </div>
                 </div>
                 <p v-if="r.expires_at" class="text-xs text-amber-600 mt-2">Expires: {{ formatDate(r.expires_at) }}</p>
             </div>
         </div>
 
-        <div v-else class="text-center py-20">
-            <i class="fas fa-bookmark text-5xl text-gray-300 mb-3"></i>
-            <h3 class="text-lg font-semibold text-gray-500">No Reservations</h3>
-            <p class="text-sm text-gray-400 mt-1">Reserve a property to hold it for 7 days.</p>
-            <Link href="/client/properties" class="inline-flex items-center gap-2 mt-4 px-4 py-2 text-sm font-medium text-white bg-maroon-800 rounded-lg hover:bg-maroon-700">
-                <i class="fas fa-compass"></i> Browse Properties
-            </Link>
+        <div v-else class="card">
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-bookmark"></i></div>
+                <h3>No Reservations</h3>
+                <p>Reserve a property to hold it for 7 days.</p>
+                <Link href="/client/properties" class="btn-primary mt-4">
+                    <i class="fas fa-compass"></i> Browse Properties
+                </Link>
+            </div>
         </div>
     </div>
 </template>
@@ -44,6 +43,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import { formatMoney, formatDate, statusClass } from '../../helpers.js';
+import PageHeader from '../../Components/PageHeader.vue';
 
 defineProps({ reservations: Array });
 

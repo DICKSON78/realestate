@@ -1,18 +1,18 @@
 <template>
-    <div>
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-bold text-gray-900">Documents</h2>
-            <button @click="showUploadModal = true"
-                class="px-4 py-2 text-sm font-medium text-white bg-maroon-800 rounded-lg hover:bg-maroon-700 transition-all flex items-center gap-2">
-                <i class="fas fa-upload"></i> Upload Document
-            </button>
-        </div>
+    <div class="space-y-6">
+        <PageHeader title="Documents" subtitle="Your uploaded documents" icon="folder-open">
+            <template #actions>
+                <button @click="showUploadModal = true" class="btn-primary">
+                    <i class="fas fa-upload"></i> Upload Document
+                </button>
+            </template>
+        </PageHeader>
 
-        <div v-if="documents?.length" class="space-y-2">
+        <div v-if="documents?.length" class="card space-y-3">
             <div v-for="doc in documents" :key="doc.id"
-                 class="flex items-center justify-between bg-white rounded-xl border border-gray-200 p-4 hover:shadow-sm transition-all">
+                 class="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-lg"
+                    <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg flex-shrink-0"
                         :class="iconClass(doc.type)">
                         <i :class="iconName(doc.type)"></i>
                     </div>
@@ -24,18 +24,19 @@
                         </p>
                     </div>
                 </div>
-                <a v-if="doc.path" :href="'/storage/' + doc.path" target="_blank"
-                    class="px-3 py-1.5 text-xs font-medium text-maroon-800 bg-maroon-50 rounded-lg hover:bg-maroon-100 transition-all flex items-center gap-1.5">
+                <a v-if="doc.path" :href="'/storage/' + doc.path" target="_blank" class="btn-secondary btn-sm">
                     <i class="fas fa-download"></i> Download
                 </a>
                 <span v-else class="text-xs text-gray-400">No file</span>
             </div>
         </div>
 
-        <div v-else class="text-center py-20">
-            <i class="fas fa-folder-open text-5xl text-gray-300 mb-3"></i>
-            <h3 class="text-lg font-semibold text-gray-500">No Documents</h3>
-            <p class="text-sm text-gray-400 mt-1">Upload your documents to keep them organized.</p>
+        <div v-else class="card">
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-folder-open"></i></div>
+                <h3>No Documents</h3>
+                <p>Upload your documents to keep them organized.</p>
+            </div>
         </div>
 
         <Teleport to="body">
@@ -78,8 +79,8 @@
                             </div>
                         </div>
                         <div class="flex justify-end gap-3 mt-5">
-                            <button type="button" @click="showUploadModal = false" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Cancel</button>
-                            <button type="submit" :disabled="uploading" class="px-4 py-2 text-sm font-medium text-white bg-maroon-800 rounded-lg hover:bg-maroon-700 disabled:opacity-50">
+                            <button type="button" @click="showUploadModal = false" class="btn-secondary">Cancel</button>
+                            <button type="submit" :disabled="uploading" class="btn-primary">
                                 {{ uploading ? 'Uploading...' : 'Upload' }}
                             </button>
                         </div>
@@ -93,6 +94,7 @@
 <script setup>
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
+import PageHeader from '../../Components/PageHeader.vue';
 
 defineProps({ documents: Array });
 

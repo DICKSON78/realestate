@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Traits\HasBranchScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -18,9 +19,9 @@ class Property extends Model
     protected $fillable = [
         'property_id', 'plot_number', 'project_id', 'property_type_id', 'name', 'description',
         'region', 'district', 'ward', 'street', 'latitude', 'longitude', 'boundary_coordinates',
-        'category', 'status', 'price', 'price_unit', 'size', 'size_unit',
+        'category', 'status', 'price', 'price_per_sqm', 'is_gift', 'price_unit', 'size', 'size_unit',
         'bedrooms', 'bathrooms', 'features', 'owner_name', 'owner_phone', 'owner_email',
-        'ownership_status', 'listed_by', 'is_featured', 'featured_image',
+        'ownership_status', 'listed_by', 'is_featured', 'featured_image', 'video_url',
         'sold_at', 'sold_price', 'sold_to_client_id',
     ];
 
@@ -31,6 +32,8 @@ class Property extends Model
             'boundary_coordinates' => 'json',
             'is_featured' => 'boolean',
             'price' => 'decimal:2',
+            'price_per_sqm' => 'decimal:2',
+            'is_gift' => 'boolean',
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
             'sold_at' => 'datetime',
@@ -44,6 +47,7 @@ class Property extends Model
     public function primaryImage(): HasOne { return $this->hasOne(PropertyImage::class)->where('is_primary', true); }
     public function boundary(): HasOne { return $this->hasOne(PropertyBoundary::class); }
     public function contracts(): HasMany { return $this->hasMany(Contract::class); }
+    public function contractPivots(): BelongsToMany { return $this->belongsToMany(Contract::class, 'contract_property')->withPivot(['area_sqm', 'price_per_sqm', 'subtotal', 'is_gift']); }
     public function reservations(): HasMany { return $this->hasMany(Reservation::class); }
     public function siteVisits(): HasMany { return $this->hasMany(SiteVisit::class); }
     public function listedBy(): BelongsTo { return $this->belongsTo(User::class, 'listed_by'); }

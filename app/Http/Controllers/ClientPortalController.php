@@ -662,7 +662,7 @@ class ClientPortalController extends Controller
     {
         $client = auth()->user()->client;
         $contract = Contract::where('client_id', $client?->id)
-            ->with('property', 'client')
+            ->with('property', 'client', 'plots')
             ->findOrFail($id);
 
         $pdf = Pdf::loadView('pdf.contract', compact('contract'));

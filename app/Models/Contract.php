@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Traits\HasBranchScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -40,6 +41,7 @@ class Contract extends Model
     }
 
     public function property(): BelongsTo { return $this->belongsTo(Property::class); }
+    public function plots(): BelongsToMany { return $this->belongsToMany(Property::class, 'contract_property')->withPivot(['area_sqm', 'price_per_sqm', 'subtotal', 'is_gift'])->withTimestamps(); }
     public function client(): BelongsTo { return $this->belongsTo(Client::class); }
     public function quotation(): BelongsTo { return $this->belongsTo(Quotation::class); }
     public function reservation(): BelongsTo { return $this->belongsTo(Reservation::class); }
@@ -53,4 +55,58 @@ class Contract extends Model
     public function getBalanceAttribute(): float { return max(0, (float) ($this->total_amount - $this->total_paid)); }
     public function scopeActive($q) { return $q->where('status', 'active'); }
     public function scopePendingApproval($q) { return $q->where('status', 'pending_approval'); }
+
+    public function getPlotListAttribute(): array
+    {
+        if ($this->relationLoaded('plots') && $this->plots->isNotEmpty()) {
+            return $this->plots->map(fn ($p) => [
+                'id' => $p->id,
+                'plot_number' => $p->plot_number,
+                'name' => $p->name,
+                'area_sqm' => $p->pivot->area_sqm ?? $p->size,
+                'price_per_sqm' => $p->pivot->price_per_sqm ?? $p->price_per_sqm,
+                'subtotal' => (float) ($p->pivot->subtotal ?? $p->price),
+                'is_gift' => (bool) ($p->pivot->is_gift ?? $p->is_gift),
+            ])->values()->all();
+        }
+
+        if ($this->property) {
+            $p = $this->property;
+            return [[
+                'id' => $p->id,
+                'plot_number' => $p->plot_number,
+                'name' => $p->name,
+                'area_sqm' => $p->size,
+                'price_per_sqm' => $p->price_per_sqm,
+                'subtotal' => (float) $p->price,
+                'is_gift' => (bool) $p->is_gift,
+            ]];
+        }
+
+        return [];
+    }
+
+    public function syncPlots(array $propertyIds): void
+    {
+        $propertyIds = array_values(array_unique(array_filter($propertyIds)));
+        if (empty($propertyIds)) {
+            $this->plots()->sync([]);
+            return;
+        }
+
+        $pivot = [];
+        foreach ($propertyIds as $pid) {
+            $property = Property::find($pid);
+            if (!$property) {
+                continue;
+            }
+            $pivot[$pid] = [
+                'area_sqm' => $property->size,
+                'price_per_sqm' => $property->price_per_sqm,
+                'subtotal' => $property->is_gift ? 0 : (float) $property->price,
+                'is_gift' => (bool) $property->is_gift,
+            ];
+        }
+        $this->plots()->sync($pivot);
+    }
 }

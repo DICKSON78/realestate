@@ -1,86 +1,146 @@
 <template>
     <div class="space-y-6">
-        <div class="mb-6">
-            <Link href="/reservations" class="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-maroon-800 transition-colors font-medium">
-                <i class="fas fa-arrow-left"></i> Back to Reservations
-            </Link>
-        </div>
-
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-            <div class="bg-gradient-to-r from-maroon-800 to-maroon-900 p-8">
-                <div class="flex flex-col md:flex-row items-start md:items-center gap-6">
-                    <div class="h-20 w-20 bg-white/20 rounded-2xl flex items-center justify-center">
-                        <i class="fas fa-calendar-check text-white text-4xl"></i>
-                    </div>
-                    <div class="flex-1 text-white">
-                        <div class="flex items-center gap-3">
-                            <h2 class="text-3xl font-bold">{{ reservation.reservation_number }}</h2>
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium" :class="statusClass">{{ reservation.status }}</span>
-                        </div>
-                        <div class="flex items-center gap-4 mt-2 text-white/70">
-                            <span><i class="fas fa-user mr-1"></i>{{ reservation.client?.first_name }} {{ reservation.client?.last_name }}</span>
-                            <span><i class="fas fa-home mr-1"></i>{{ reservation.property?.name || 'N/A' }}</span>
-                            <span v-if="reservation.expires_at"><i class="fas fa-clock mr-1"></i>{{ isExpiring ? 'Expires' : 'Expired' }} {{ reservation.expires_at }}</span>
-                        </div>
-                    </div>
-                    <div class="text-right text-white">
-                        <p class="text-sm text-white/60">Reservation Fee</p>
-                        <p class="text-3xl font-black">TZS {{ Number(reservation.reservation_fee).toLocaleString() }}</p>
-                        <p v-if="reservation.paid_amount > 0" class="text-sm text-green-300">Paid: TZS {{ Number(reservation.paid_amount).toLocaleString() }}</p>
-                    </div>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-3">
+                <Link href="/reservations" class="page-head-back">
+                    <i class="fas fa-arrow-left text-base"></i>
+                </Link>
+                <div class="page-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div>
+                    <h1 class="page-title">{{ reservation.reservation_number }}</h1>
+                    <p class="page-subtitle flex flex-wrap items-center gap-2">
+                        <span>{{ reservation.client?.first_name }} {{ reservation.client?.last_name }}</span>
+                        <span v-if="reservation.property">{{ reservation.property.name }}</span>
+                        <span v-if="reservation.expires_at">{{ isExpiring ? 'Expires' : 'Expired' }} {{ reservation.expires_at }}</span>
+                        <span class="badge" :class="statusClass(reservation.status)">{{ reservation.status }}</span>
+                    </p>
                 </div>
             </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="lg:col-span-2 space-y-6">
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-                    <div class="flex items-center mb-4"><div class="h-10 w-10 bg-maroon-100 rounded-lg flex items-center justify-center mr-3"><i class="fas fa-info-circle text-maroon-800"></i></div><div><h3 class="text-lg font-bold text-gray-900">Reservation Details</h3></div></div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg"><span class="text-sm text-gray-700">Property</span><span class="text-sm font-medium text-gray-900">{{ reservation.property?.name || '-' }}</span></div>
-                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg"><span class="text-sm text-gray-700">Property Price</span><span class="text-sm font-medium text-gray-900">{{ reservation.property?.price ? 'TZS ' + Number(reservation.property.price).toLocaleString() : '-' }}</span></div>
-                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg"><span class="text-sm text-gray-700">Location</span><span class="text-sm font-medium text-gray-900">{{ reservation.property?.region || '-' }}</span></div>
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-icon bg-maroon-100">
+                            <i class="fas fa-info-circle text-maroon-800"></i>
                         </div>
-                        <div class="space-y-3">
-                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg"><span class="text-sm text-gray-700">Reservation Fee</span><span class="text-sm font-bold text-gray-900">TZS {{ Number(reservation.reservation_fee).toLocaleString() }}</span></div>
-                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg"><span class="text-sm text-gray-700">Amount Paid</span><span class="text-sm font-bold" :class="reservation.paid_amount >= reservation.reservation_fee ? 'text-green-600' : 'text-yellow-600'">TZS {{ Number(reservation.paid_amount).toLocaleString() }}</span></div>
-                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg"><span class="text-sm text-gray-700">Expires</span><span class="text-sm font-medium" :class="isExpiring ? 'text-red-600' : 'text-gray-900'">{{ reservation.expires_at }}</span></div>
+                        <div>
+                            <h3 class="section-title-text">Reservation Details</h3>
+                            <p class="section-subtitle-text">Property and payment information</p>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-3">
+                                <div class="kv-row">
+                                    <span class="k">Property</span>
+                                    <span class="v">{{ reservation.property?.name || '-' }}</span>
+                                </div>
+                                <div class="kv-row">
+                                    <span class="k">Property Price</span>
+                                    <span class="v">{{ reservation.property?.price ? 'TZS ' + Number(reservation.property.price).toLocaleString() : '-' }}</span>
+                                </div>
+                                <div class="kv-row">
+                                    <span class="k">Location</span>
+                                    <span class="v">{{ reservation.property?.region || '-' }}</span>
+                                </div>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="kv-row">
+                                    <span class="k">Reservation Fee</span>
+                                    <span class="v">TZS {{ Number(reservation.reservation_fee).toLocaleString() }}</span>
+                                </div>
+                                <div class="kv-row">
+                                    <span class="k">Amount Paid</span>
+                                    <span class="v" :class="reservation.paid_amount >= reservation.reservation_fee ? 'text-green-600' : 'text-yellow-600'">TZS {{ Number(reservation.paid_amount).toLocaleString() }}</span>
+                                </div>
+                                <div class="kv-row">
+                                    <span class="k">Expires</span>
+                                    <span class="v" :class="isExpiring ? 'text-red-600' : 'text-gray-900'">{{ reservation.expires_at }}</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div v-if="reservation.notes" class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-                    <h3 class="text-lg font-bold text-gray-900 mb-3">Notes</h3>
-                    <p class="text-sm text-gray-700 whitespace-pre-line">{{ reservation.notes }}</p>
+                <div v-if="reservation.notes" class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-icon bg-gray-100">
+                            <i class="fas fa-sticky-note text-gray-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="section-title-text">Notes</h3>
+                            <p class="section-subtitle-text">Additional remarks</p>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <p class="text-sm text-gray-700 whitespace-pre-line">{{ reservation.notes }}</p>
+                    </div>
                 </div>
             </div>
 
             <div class="space-y-6">
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-                    <h3 class="text-lg font-bold text-gray-900 mb-4">Actions</h3>
-                    <div class="space-y-3">
-                        <button v-if="reservation.status === 'pending' && reservation.paid_amount >= reservation.reservation_fee" @click="confirmReservation" class="w-full py-2.5 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-all text-sm flex items-center justify-center gap-2">
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-icon bg-gold-100">
+                            <i class="fas fa-bolt text-gold-700"></i>
+                        </div>
+                        <div>
+                            <h3 class="section-title-text">Actions</h3>
+                            <p class="section-subtitle-text">Manage this reservation</p>
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-3">
+                        <button v-if="reservation.status === 'pending' && reservation.paid_amount >= reservation.reservation_fee" @click="confirmReservation" class="btn-primary w-full justify-center">
                             <i class="fas fa-check"></i> Confirm Reservation
                         </button>
-                        <button v-if="reservation.status === 'pending'" @click="cancelReservation" class="w-full py-2.5 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-lg transition-all text-sm flex items-center justify-center gap-2">
+                        <button v-if="reservation.status === 'pending'" @click="cancelReservation" class="btn-danger-outline w-full justify-center">
                             <i class="fas fa-times"></i> Cancel Reservation
                         </button>
-                        <button v-if="reservation.status === 'confirmed'" @click="createContract" class="w-full py-2.5 bg-maroon-800 hover:bg-maroon-700 text-white font-semibold rounded-lg transition-all text-sm flex items-center justify-center gap-2">
+                        <button v-if="reservation.status === 'confirmed'" @click="createContract" class="btn-primary w-full justify-center">
                             <i class="fas fa-file-signature"></i> Create Contract
                         </button>
-                        <Link href="/contracts/create" class="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-semibold rounded-lg transition-all text-sm flex items-center justify-center gap-2">
+                        <Link href="/contracts/create" class="btn-secondary w-full justify-center">
                             <i class="fas fa-file-contract"></i> New Contract (Manual)
                         </Link>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-                    <div class="flex items-center mb-4"><div class="h-10 w-10 bg-maroon-100 rounded-lg flex items-center justify-center mr-3"><i class="fas fa-user text-maroon-800"></i></div><div><h3 class="text-lg font-bold text-gray-900">Client</h3></div></div>
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg"><span class="text-sm text-gray-700">Name</span><span class="text-sm font-medium text-gray-900">{{ reservation.client?.first_name }} {{ reservation.client?.last_name }}</span></div>
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg"><span class="text-sm text-gray-700">Phone</span><span class="text-sm font-medium text-gray-900">{{ reservation.client?.phone || '-' }}</span></div>
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg"><span class="text-sm text-gray-700">Email</span><span class="text-sm font-medium text-gray-900">{{ reservation.client?.email || '-' }}</span></div>
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-icon bg-blue-100">
+                            <i class="fas fa-user text-blue-600"></i>
+                        </div>
+                        <div>
+                            <h3 class="section-title-text">Client</h3>
+                            <p class="section-subtitle-text">Reservation holder</p>
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="info-row">
+                            <div class="info-icon"><i class="fas fa-user"></i></div>
+                            <div>
+                                <p class="info-label">Name</p>
+                                <p class="info-value">{{ reservation.client?.first_name }} {{ reservation.client?.last_name }}</p>
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-icon"><i class="fas fa-phone"></i></div>
+                            <div>
+                                <p class="info-label">Phone</p>
+                                <p class="info-value">{{ reservation.client?.phone || '-' }}</p>
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-icon"><i class="fas fa-envelope"></i></div>
+                            <div>
+                                <p class="info-label">Email</p>
+                                <p class="info-value">{{ reservation.client?.email || '-' }}</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -91,13 +151,9 @@
 <script setup>
 import { computed } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
+import { statusClass } from '../../helpers.js';
 
 const props = defineProps({ reservation: Object });
-
-const statusClass = computed(() => {
-    const map = { pending: 'bg-yellow-500 text-white', confirmed: 'bg-green-500 text-white', cancelled: 'bg-red-500 text-white', expired: 'bg-gray-500 text-white' };
-    return map[props.reservation.status] || 'bg-white/20 text-white';
-});
 
 const isExpiring = computed(() => {
     return new Date(props.reservation.expires_at) > new Date();

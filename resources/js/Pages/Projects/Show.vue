@@ -1,78 +1,81 @@
 <template>
     <div class="space-y-6">
-        <div class="mb-6">
-            <Link :href="`/projects`" class="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-maroon-800 transition-colors font-medium">
-                <i class="fas fa-arrow-left"></i> Back to Projects
-            </Link>
-        </div>
-
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-            <div class="bg-gradient-to-r from-maroon-800 to-maroon-900 p-8">
-                <div class="flex flex-col md:flex-row items-start md:items-center gap-6">
-                    <div class="h-24 w-24 bg-white/20 rounded-2xl flex items-center justify-center">
-                        <i class="fas fa-layer-group text-white text-5xl"></i>
-                    </div>
-                    <div class="flex-1 text-white">
-                        <h2 class="text-3xl font-bold">{{ project.name }}</h2>
-                        <div class="flex items-center gap-4 mt-2">
-                            <span class="text-white/70"><i class="fas fa-map-pin mr-1"></i>{{ project.district }}, {{ project.region }}</span>
-                            <span class="text-white/70"><i class="fas fa-building mr-1"></i>{{ project.properties?.length || 0 }} properties</span>
-                        </div>
-                    </div>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-3">
+                <Link href="/projects" class="page-head-back">
+                    <i class="fas fa-arrow-left text-base"></i>
+                </Link>
+                <div class="page-icon">
+                    <i class="fas fa-layer-group"></i>
                 </div>
+                <div>
+                    <h1 class="page-title">{{ project.name }}</h1>
+                    <p class="page-subtitle flex flex-wrap items-center gap-2">
+                        {{ project.district }}, {{ project.region }}
+                        <span class="badge" :class="statusClass(project.status)">{{ project.status }}</span>
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <Link :href="`/projects/${project.id}/edit`" class="btn-secondary">
+                    <i class="fas fa-pen"></i> Edit
+                </Link>
+                <button @click="showDeleteModal = true" class="btn-danger-outline">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
             </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="lg:col-span-1 space-y-6">
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                <div class="section-card p-6">
                     <div class="flex items-center mb-6">
-                        <div class="h-10 w-10 bg-maroon-100 rounded-lg flex items-center justify-center mr-3">
+                        <div class="section-icon bg-maroon-100 mr-3">
                             <i class="fas fa-info-circle text-maroon-800"></i>
                         </div>
                         <div>
-                            <h3 class="text-lg font-bold text-gray-900">Project Info</h3>
-                            <p class="text-sm text-gray-600">Details and location</p>
+                            <h3 class="section-title-text">Project Info</h3>
+                            <p class="section-subtitle-text">Details and location</p>
                         </div>
                     </div>
                     <div class="space-y-3">
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                            <span class="text-sm text-gray-700">Region</span>
-                            <span class="text-sm font-medium text-gray-900">{{ project.region }}</span>
+                        <div class="kv-row">
+                            <span class="k">Region</span>
+                            <span class="v">{{ project.region }}</span>
                         </div>
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                            <span class="text-sm text-gray-700">District</span>
-                            <span class="text-sm font-medium text-gray-900">{{ project.district }}</span>
+                        <div class="kv-row">
+                            <span class="k">District</span>
+                            <span class="v">{{ project.district }}</span>
                         </div>
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                            <span class="text-sm text-gray-700">Ward</span>
-                            <span class="text-sm font-medium text-gray-900">{{ project.ward || '-' }}</span>
+                        <div class="kv-row">
+                            <span class="k">Ward</span>
+                            <span class="v">{{ project.ward || '-' }}</span>
                         </div>
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                            <span class="text-sm text-gray-700">Branch</span>
-                            <span class="text-sm font-medium text-gray-900">{{ project.branch?.name || '-' }}</span>
+                        <div class="kv-row">
+                            <span class="k">Branch</span>
+                            <span class="v">{{ project.branch?.name || '-' }}</span>
                         </div>
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                            <span class="text-sm text-gray-700">Start Date</span>
-                            <span class="text-sm font-medium text-gray-900">{{ formatDate(project.start_date) }}</span>
+                        <div class="kv-row">
+                            <span class="k">Start Date</span>
+                            <span class="v">{{ formatDate(project.start_date) }}</span>
                         </div>
                         <div class="p-3 bg-gray-50 rounded-lg">
-                            <span class="text-sm text-gray-700 block mb-1">Description</span>
-                            <span class="text-sm font-medium text-gray-900">{{ project.description || '-' }}</span>
+                            <span class="text-sm text-gray-600 block mb-1">Description</span>
+                            <span class="text-sm font-semibold text-gray-900">{{ project.description || '-' }}</span>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="lg:col-span-2">
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                <div class="section-card">
                     <div class="flex items-center p-6 border-b border-gray-200">
-                        <div class="h-10 w-10 bg-gold-100 rounded-lg flex items-center justify-center mr-3">
+                        <div class="section-icon bg-gold-100 mr-3">
                             <i class="fas fa-building text-gold-700"></i>
                         </div>
                         <div>
-                            <h3 class="text-lg font-bold text-gray-900">Properties</h3>
-                            <p class="text-sm text-gray-600">Properties in this project</p>
+                            <h3 class="section-title-text">Properties</h3>
+                            <p class="section-subtitle-text">Properties in this project</p>
                         </div>
                         <span class="ml-auto text-sm bg-gray-100 px-3 py-1 rounded-full text-gray-600">{{ project.properties?.length || 0 }} properties</span>
                     </div>
@@ -82,26 +85,51 @@
                             <Link :href="`/properties/${prop.id}`" class="font-bold text-gray-900 hover:text-maroon-800 transition-colors text-sm">{{ prop.name }}</Link>
                             <p class="text-sm font-bold text-maroon-800 mt-2">{{ formatMoney(prop.price) }}</p>
                             <div class="flex items-center gap-2 mt-2">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium" :class="statusClass(prop.status)">{{ prop.status }}</span>
+                                <span class="badge" :class="statusClass(prop.status)">{{ prop.status }}</span>
                             </div>
                         </div>
                     </div>
-                    <div v-else class="p-6 text-center">
-                        <div class="mx-auto w-16 h-16 mb-4 rounded-full bg-gray-100 flex items-center justify-center">
-                            <i class="fas fa-building text-gray-400 text-2xl"></i>
+                    <div v-else class="p-6">
+                        <div class="empty-state">
+                            <div class="empty-state-icon"><i class="fas fa-building"></i></div>
+                            <h3>No Properties</h3>
+                            <p>No properties in this project.</p>
                         </div>
-                        <h3 class="text-lg font-medium text-gray-900 mb-2">No Properties</h3>
-                        <p class="text-gray-500">No properties in this project.</p>
                     </div>
                 </div>
             </div>
         </div>
+
+        <AppModal :show="showDeleteModal" title="Delete Project" subtitle="Are you sure you want to delete this project? This action cannot be undone." icon="trash" iconBg="bg-red-100" iconColor="text-red-600" @close="showDeleteModal = false">
+            <p class="text-sm text-gray-700">You are about to delete <strong>{{ project.name }}</strong>. All associated data will be permanently removed.</p>
+            <template #footer>
+                <button @click="showDeleteModal = false" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 text-sm font-medium">Cancel</button>
+                <button @click="destroy" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm font-medium flex items-center gap-2" :disabled="deleting">
+                    <i class="fas fa-spinner fa-spin" v-if="deleting"></i>
+                    <i class="fas fa-trash" v-else></i> {{ deleting ? 'Deleting...' : 'Delete' }}
+                </button>
+            </template>
+        </AppModal>
     </div>
 </template>
 
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
 import { formatMoney, formatDate, statusClass } from '../../helpers.js';
+import AppModal from '../../Components/AppModal.vue';
 
-defineProps({ project: Object });
+const props = defineProps({ project: Object });
+
+const showDeleteModal = ref(false);
+const deleting = ref(false);
+
+function destroy() {
+    deleting.value = true;
+    router.delete(`/projects/${props.project.id}`, {
+        onFinish: () => {
+            deleting.value = false;
+        },
+    });
+}
 </script>

@@ -1,15 +1,18 @@
 <template>
     <div class="space-y-6">
-        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
-            <div>
-                <h1 class="text-3xl font-bold text-gray-900">Notification Preferences</h1>
-                <p class="text-gray-600 mt-1">Manage how and when you receive notifications</p>
-            </div>
-        </div>
+        <PageHeader title="Notification Preferences" subtitle="Manage how and when you receive notifications" icon="bell" />
 
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden max-w-2xl">
+        <div class="section-card max-w-2xl">
+            <div class="section-card-header">
+                <div class="section-icon bg-maroon-100 mr-3">
+                    <i class="fas fa-broadcast-tower text-maroon-800"></i>
+                </div>
+                <div>
+                    <h3 class="section-title-text">Channels</h3>
+                    <p class="section-subtitle-text">Choose how you receive notifications</p>
+                </div>
+            </div>
             <div class="p-6">
-                <h3 class="text-lg font-semibold text-gray-900 mb-4">Channels</h3>
                 <div class="space-y-3">
                     <div class="flex items-center justify-between p-4 rounded-lg border border-gray-100 hover:border-gray-200 transition-colors">
                         <div class="flex items-center gap-4">
@@ -62,9 +65,17 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden max-w-2xl">
+        <div class="section-card max-w-2xl">
+            <div class="section-card-header">
+                <div class="section-icon bg-gold-100 mr-3">
+                    <i class="fas fa-bolt text-gold-700"></i>
+                </div>
+                <div>
+                    <h3 class="section-title-text">Events</h3>
+                    <p class="section-subtitle-text">Choose which events trigger notifications</p>
+                </div>
+            </div>
             <div class="p-6">
-                <h3 class="text-lg font-semibold text-gray-900 mb-4">Events</h3>
                 <div class="space-y-1">
                     <div v-for="event in events" :key="event.key" class="flex items-center justify-between py-3 px-4 rounded-lg hover:bg-gray-50 transition-colors">
                         <div>
@@ -84,6 +95,7 @@
 
 <script setup>
 import { router } from '@inertiajs/vue3';
+import PageHeader from '../../Components/PageHeader.vue';
 
 const props = defineProps({
     preferences: Object,

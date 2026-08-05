@@ -1,21 +1,11 @@
 <template>
     <div class="space-y-6">
-        <div class="mb-6">
-            <Link href="/accounting" class="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-maroon-800 transition-colors font-medium">
-                <i class="fas fa-arrow-left"></i> Back to Accounting
-            </Link>
-        </div>
-
-        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
-            <div>
-                <h1 class="text-3xl font-bold text-gray-900">Cash Flow Statement</h1>
-                <p class="text-gray-600 mt-1">{{ year }}</p>
-            </div>
-            <div class="flex gap-2">
-                <input v-model="filterYear" type="number" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-gray-900 text-sm">
-                <button @click="applyFilter" class="px-6 py-3 bg-maroon-800 text-white font-medium rounded-lg hover:bg-maroon-700 transition-all text-sm">View</button>
-            </div>
-        </div>
+        <PageHeader title="Cash Flow Statement" subtitle="Monthly inflow and outflow tracking" icon="coins" back="/accounting">
+            <template #actions>
+                <input v-model="filterYear" type="number" class="form-input !w-auto">
+                <button @click="applyFilter" class="btn-primary">View</button>
+            </template>
+        </PageHeader>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="stat-card">
@@ -49,24 +39,24 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="re-table-wrap">
             <div class="flex items-center p-6 border-b border-gray-200">
-                <div class="h-10 w-10 bg-cyan-100 rounded-lg flex items-center justify-center mr-3">
+                <div class="section-icon bg-cyan-100 mr-3">
                     <i class="fas fa-calendar text-cyan-600"></i>
                 </div>
                 <div>
-                    <h3 class="text-lg font-bold text-gray-900">Monthly Breakdown</h3>
-                    <p class="text-sm text-gray-600">Cash flow by month</p>
+                    <h3 class="section-title-text">Monthly Breakdown</h3>
+                    <p class="section-subtitle-text">Cash flow by month</p>
                 </div>
             </div>
             <div class="overflow-x-auto">
                 <table class="re-table">
                     <thead>
                         <tr>
-                            <th>Month</th>
-                            <th class="text-right">Inflow</th>
-                            <th class="text-right">Outflow</th>
-                            <th class="text-right">Net</th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-calendar w-3.5 text-maroon-500"></i>Month</span></th>
+                            <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-arrow-down w-3.5 text-maroon-500"></i>Inflow</span></th>
+                            <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-arrow-up w-3.5 text-maroon-500"></i>Outflow</span></th>
+                            <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-chart-line w-3.5 text-maroon-500"></i>Net</span></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -93,6 +83,7 @@
 import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { formatMoney } from '../../helpers.js';
+import PageHeader from '../../Components/PageHeader.vue';
 
 const props = defineProps({ monthly: Array, totals: Object, year: [String, Number] });
 const filterYear = ref(String(props.year));

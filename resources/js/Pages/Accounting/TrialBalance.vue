@@ -1,40 +1,31 @@
 <template>
     <div class="space-y-6">
-        <div class="mb-6">
-            <Link href="/accounting" class="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-maroon-800 transition-colors font-medium">
-                <i class="fas fa-arrow-left"></i> Back to Accounting
-            </Link>
-        </div>
+        <PageHeader title="Trial Balance" subtitle="As of {{ new Date().toLocaleDateString() }}" icon="list" back="/accounting" />
 
-        <div class="mb-6">
-            <h1 class="text-3xl font-bold text-gray-900">Trial Balance</h1>
-            <p class="text-gray-600 mt-1">As of {{ new Date().toLocaleDateString() }}</p>
-        </div>
-
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="re-table-wrap">
             <div class="flex items-center p-6 border-b border-gray-200">
-                <div class="h-10 w-10 bg-maroon-100 rounded-lg flex items-center justify-center mr-3">
+                <div class="section-icon bg-maroon-100 mr-3">
                     <i class="fas fa-book text-maroon-800"></i>
                 </div>
                 <div>
-                    <h3 class="text-lg font-bold text-gray-900">Account Balances</h3>
-                    <p class="text-sm text-gray-600">All accounts with debit and credit balances</p>
+                    <h3 class="section-title-text">Account Balances</h3>
+                    <p class="section-subtitle-text">All accounts with debit and credit balances</p>
                 </div>
             </div>
             <div class="overflow-x-auto">
                 <table class="re-table">
                     <thead>
                         <tr>
-                            <th>Account</th>
-                            <th>Type</th>
-                            <th class="text-right">Debit</th>
-                            <th class="text-right">Credit</th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-tag w-3.5 text-maroon-500"></i>Account</span></th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-layer-group w-3.5 text-maroon-500"></i>Type</span></th>
+                            <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-arrow-up w-3.5 text-maroon-500"></i>Debit</span></th>
+                            <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-arrow-down w-3.5 text-maroon-500"></i>Credit</span></th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr v-for="a in accounts" :key="a.account">
                             <td class="re-td-bold">{{ a.account }}</td>
-                            <td class="px-5 py-3.5"><span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium" :class="typeClass(a.type)">{{ a.type }}</span></td>
+                            <td class="py-4 px-5"><span class="badge" :class="typeClass(a.type)">{{ a.type }}</span></td>
                             <td class="re-td-price">{{ a.debit > 0 ? formatMoney(a.debit) : '-' }}</td>
                             <td class="re-td-price">{{ a.credit > 0 ? formatMoney(a.credit) : '-' }}</td>
                         </tr>
@@ -56,6 +47,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import { formatMoney } from '../../helpers.js';
+import PageHeader from '../../Components/PageHeader.vue';
 
 defineProps({ accounts: Array, totals: Object });
 

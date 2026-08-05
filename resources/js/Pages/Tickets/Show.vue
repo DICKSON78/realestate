@@ -1,51 +1,57 @@
 <template>
     <div class="space-y-6">
-        <div class="mb-6">
-            <Link href="/tickets" class="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-maroon-800 transition-colors font-medium">
-                <i class="fas fa-arrow-left"></i> Back to Tickets
-            </Link>
-        </div>
-
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-            <div class="bg-gradient-to-r from-maroon-800 to-maroon-900 p-8">
-                <div class="flex flex-col md:flex-row items-start md:items-center gap-6">
-                    <div class="h-24 w-24 bg-white/20 rounded-2xl flex items-center justify-center">
-                        <i class="fas fa-headset text-white text-5xl"></i>
-                    </div>
-                    <div class="flex-1 text-white">
-                        <h2 class="text-3xl font-bold">{{ ticket.subject }}</h2>
-                        <div class="flex items-center gap-4 mt-2">
-                            <span class="text-white/70"><i class="fas fa-hashtag mr-1"></i>{{ ticket.ticket_number }}</span>
-                            <span class="text-white/70"><i class="fas fa-user mr-1"></i>{{ ticket.client?.first_name }} {{ ticket.client?.last_name }}</span>
-                        </div>
-                    </div>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+            <div class="flex items-center gap-3">
+                <Link href="/tickets" class="page-head-back">
+                    <i class="fas fa-arrow-left text-base"></i>
+                </Link>
+                <div class="page-icon">
+                    <i class="fas fa-ticket-alt"></i>
                 </div>
+                <div>
+                    <h1 class="page-title">{{ ticket.subject }}</h1>
+                    <p class="page-subtitle flex flex-wrap items-center gap-2">
+                        <span>{{ ticket.ticket_number }}</span>
+                        <span>{{ ticket.client?.first_name }} {{ ticket.client?.last_name }}</span>
+                        <span class="badge" :class="statusClass(ticket.status)">{{ ticket.status }}</span>
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <Link :href="`/tickets/${ticket.id}/edit`" class="btn-secondary">
+                    <i class="fas fa-pen"></i> Edit
+                </Link>
+                <button @click="showDeleteModal = true" class="btn-danger-outline">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
             </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="lg:col-span-2 space-y-6">
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-                    <div class="flex items-center mb-6">
-                        <div class="h-10 w-10 bg-maroon-100 rounded-lg flex items-center justify-center mr-3">
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-icon bg-maroon-100">
                             <i class="fas fa-align-left text-maroon-800"></i>
                         </div>
                         <div>
-                            <h3 class="text-lg font-bold text-gray-900">Description</h3>
-                            <p class="text-sm text-gray-600">Ticket details</p>
+                            <h3 class="section-title-text">Description</h3>
+                            <p class="section-subtitle-text">Ticket details</p>
                         </div>
                     </div>
-                    <p class="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap">{{ ticket.description || 'No description provided.' }}</p>
+                    <div class="p-6">
+                        <p class="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap">{{ ticket.description || 'No description provided.' }}</p>
+                    </div>
                 </div>
 
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div class="flex items-center p-6 border-b border-gray-200">
-                        <div class="h-10 w-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-icon bg-blue-100">
                             <i class="fas fa-reply text-blue-600"></i>
                         </div>
                         <div>
-                            <h3 class="text-lg font-bold text-gray-900">Replies</h3>
-                            <p class="text-sm text-gray-600">Conversation thread</p>
+                            <h3 class="section-title-text">Replies</h3>
+                            <p class="section-subtitle-text">Conversation thread</p>
                         </div>
                         <span class="ml-auto text-sm bg-gray-100 px-3 py-1 rounded-full text-gray-600">{{ ticket.replies?.length || 0 }} replies</span>
                     </div>
@@ -69,61 +75,74 @@
                     </div>
                 </div>
 
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-                    <div class="flex items-center mb-6">
-                        <div class="h-10 w-10 bg-emerald-100 rounded-lg flex items-center justify-center mr-3">
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-icon bg-emerald-100">
                             <i class="fas fa-pen text-emerald-600"></i>
                         </div>
                         <div>
-                            <h3 class="text-lg font-bold text-gray-900">Add Reply</h3>
-                            <p class="text-sm text-gray-600">Respond to this ticket</p>
+                            <h3 class="section-title-text">Add Reply</h3>
+                            <p class="section-subtitle-text">Respond to this ticket</p>
                         </div>
                     </div>
-                    <form @submit.prevent="submitReply">
-                        <textarea v-model="reply" rows="3" placeholder="Type your reply..." class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-gray-900 text-sm mb-4"></textarea>
-                        <button type="submit" class="px-6 py-3 bg-maroon-800 text-white font-medium rounded-lg hover:bg-maroon-700 transition-all duration-200 flex items-center gap-2 shadow-md text-sm" :disabled="!reply.trim()">
-                            <i class="fas fa-paper-plane"></i> Send Reply
-                        </button>
-                    </form>
+                    <div class="p-6">
+                        <form @submit.prevent="submitReply">
+                            <textarea v-model="reply" rows="3" placeholder="Type your reply..." class="form-input mb-4"></textarea>
+                            <button type="submit" class="btn-primary" :disabled="!reply.trim()">
+                                <i class="fas fa-paper-plane"></i> Send Reply
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
 
             <div class="lg:col-span-1 space-y-6">
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-                    <div class="flex items-center mb-6">
-                        <div class="h-10 w-10 bg-gold-100 rounded-lg flex items-center justify-center mr-3">
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-icon bg-gold-100">
                             <i class="fas fa-info-circle text-gold-700"></i>
                         </div>
                         <div>
-                            <h3 class="text-lg font-bold text-gray-900">Details</h3>
-                            <p class="text-sm text-gray-600">Ticket metadata</p>
+                            <h3 class="section-title-text">Details</h3>
+                            <p class="section-subtitle-text">Ticket metadata</p>
                         </div>
                     </div>
-                    <div class="space-y-3">
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                            <span class="text-sm text-gray-700">Client</span>
-                            <span class="text-sm font-medium text-gray-900">{{ ticket.client?.first_name }} {{ ticket.client?.last_name }}</span>
+                    <div class="p-6 space-y-3">
+                        <div class="kv-row">
+                            <span class="k">Client</span>
+                            <span class="v">{{ ticket.client?.first_name }} {{ ticket.client?.last_name }}</span>
                         </div>
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                            <span class="text-sm text-gray-700">Priority</span>
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium" :class="priorityClass(ticket.priority)">{{ ticket.priority }}</span>
+                        <div class="kv-row">
+                            <span class="k">Priority</span>
+                            <span class="badge" :class="priorityClass(ticket.priority)">{{ ticket.priority }}</span>
                         </div>
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                            <span class="text-sm text-gray-700">Status</span>
-                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium" :class="statusClass(ticket.status)">{{ ticket.status }}</span>
+                        <div class="kv-row">
+                            <span class="k">Status</span>
+                            <span class="badge" :class="statusClass(ticket.status)">{{ ticket.status }}</span>
                         </div>
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                            <span class="text-sm text-gray-700">Category</span>
-                            <span class="text-sm font-medium text-gray-900 capitalize">{{ ticket.category || '-' }}</span>
+                        <div class="kv-row">
+                            <span class="k">Category</span>
+                            <span class="v capitalize">{{ ticket.category || '-' }}</span>
                         </div>
-                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                            <span class="text-sm text-gray-700">Created</span>
-                            <span class="text-sm font-medium text-gray-900">{{ formatDateTime(ticket.created_at) }}</span>
+                        <div class="kv-row">
+                            <span class="k">Created</span>
+                            <span class="v">{{ formatDateTime(ticket.created_at) }}</span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
+
+        <AppModal :show="showDeleteModal" title="Delete Ticket" subtitle="Are you sure you want to delete this ticket? This action cannot be undone." icon="trash" iconBg="bg-red-100" iconColor="text-red-600" @close="showDeleteModal = false">
+            <p class="text-sm text-gray-700">You are about to delete <strong>{{ ticket.subject }}</strong>. All associated data will be permanently removed.</p>
+            <template #footer>
+                <button @click="showDeleteModal = false" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 text-sm font-medium">Cancel</button>
+                <button @click="destroy" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm font-medium flex items-center gap-2" :disabled="deleting">
+                    <i class="fas fa-spinner fa-spin" v-if="deleting"></i>
+                    <i class="fas fa-trash" v-else></i> {{ deleting ? 'Deleting...' : 'Delete' }}
+                </button>
+            </template>
+        </AppModal>
     </div>
 </template>
 
@@ -131,8 +150,21 @@
 import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { formatDateTime, statusClass } from '../../helpers.js';
+import AppModal from '../../Components/AppModal.vue';
 
-defineProps({ ticket: Object });
+const props = defineProps({ ticket: Object });
+
+const showDeleteModal = ref(false);
+const deleting = ref(false);
+
+function destroy() {
+    deleting.value = true;
+    router.delete(`/tickets/${props.ticket.id}`, {
+        onFinish: () => {
+            deleting.value = false;
+        },
+    });
+}
 
 const reply = ref('');
 

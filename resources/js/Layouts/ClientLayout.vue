@@ -110,6 +110,9 @@
                             </div>
                         </div>
                     </div>
+                    <a href="/" class="yt-btn" title="View Website">
+                        <i class="fas fa-globe"></i>
+                    </a>
                     <div class="yt-user-icon">
                         <span>{{ userInitial }}</span>
                     </div>
@@ -134,12 +137,14 @@
                 <slot />
             </div>
         </main>
+        <FlashToast />
     </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
+import FlashToast from '../Components/FlashToast.vue';
 
 const sidebarCollapsed = ref(false);
 const mobileOpen = ref(false);

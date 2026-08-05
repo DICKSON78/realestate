@@ -1,19 +1,12 @@
 <template>
     <div class="space-y-6 max-w-4xl mx-auto">
-        <div class="flex justify-between items-center">
-            <div>
-                <h1 class="text-2xl font-bold text-gray-900">Payslip</h1>
-                <p class="text-gray-600">Period: {{ payroll.period }}</p>
-            </div>
-            <div class="flex gap-3">
-                <Link href="/hr/payroll" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 text-sm font-medium">
-                    <i class="fas fa-arrow-left mr-2"></i> Back
-                </Link>
-                <a :href="`/hr/payroll/${payroll.id}/pdf`" target="_blank" class="px-4 py-2 bg-maroon-800 text-white rounded-lg hover:bg-maroon-700 text-sm font-medium">
-                    <i class="fas fa-download mr-2"></i> Download PDF
+        <PageHeader title="Payslip" :subtitle="`Period: ${payroll.period}`" icon="wallet" back="/hr/payroll">
+            <template #actions>
+                <a :href="`/hr/payroll/${payroll.id}/pdf`" target="_blank" class="btn-primary">
+                    <i class="fas fa-download"></i> Download PDF
                 </a>
-            </div>
-        </div>
+            </template>
+        </PageHeader>
 
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
             <div class="bg-gradient-to-r from-maroon-800 to-maroon-700 px-6 py-4">
@@ -66,8 +59,16 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">Payment Details</h3>
+        <div class="section-card p-6">
+            <div class="flex items-center mb-6">
+                <div class="section-icon bg-maroon-100 mr-3">
+                    <i class="fas fa-landmark text-maroon-800"></i>
+                </div>
+                <div>
+                    <h3 class="section-title-text">Payment Details</h3>
+                    <p class="section-subtitle-text">Bank and tax information</p>
+                </div>
+            </div>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                 <div>
                     <p class="text-gray-500">Bank Name</p>
@@ -105,6 +106,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import { formatDate, formatMoney } from '../../../helpers.js';
+import PageHeader from '../../../Components/PageHeader.vue';
 
 defineProps({ payroll: Object });
 </script>

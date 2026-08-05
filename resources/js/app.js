@@ -12,6 +12,7 @@ createInertiaApp({
         const pages = import.meta.glob('./Pages/**/*.vue', { eager: true });
         const page = pages[`./Pages/${name}.vue`];
         if (!page) throw new Error(`Page not found: ${name}`);
+        page.default.transition = page.default.transition || { name: 'page', mode: 'out-in' };
         if (name.startsWith('Auth/')) {
             page.default.layout = undefined;
         } else if (name.startsWith('Public/')) {

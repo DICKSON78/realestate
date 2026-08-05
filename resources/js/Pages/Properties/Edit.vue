@@ -104,6 +104,18 @@
                             <input v-model.number="form.price" type="number" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-gray-900 text-sm" placeholder="0">
                         </div>
                         <div>
+                            <label class="block text-sm font-semibold text-gray-900 mb-2">Price per Sqm (TZS)</label>
+                            <input v-model.number="form.price_per_sqm" type="number" step="0.01" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-gray-900 text-sm" placeholder="0">
+                            <p v-if="autoPrice && !form.is_gift" class="text-xs text-gray-500 mt-1">Auto: {{ autoPrice.toLocaleString() }} ({{ (form.size || 0).toLocaleString() }} sqm × {{ (form.price_per_sqm || 0).toLocaleString() }})</p>
+                        </div>
+                        <div>
+                            <label class="flex items-center gap-3 mt-2 p-3 border border-gray-300 rounded-lg cursor-pointer bg-white hover:bg-gray-50 transition-colors">
+                                <input type="checkbox" v-model="form.is_gift" class="w-5 h-5 rounded border-gray-300 text-green-600 focus:ring-green-500">
+                                <span class="text-sm font-semibold text-gray-900">Zawadi (Gift Plot)</span>
+                            </label>
+                            <p class="text-xs text-gray-500 mt-1">Gift plots have no price</p>
+                        </div>
+                        <div>
                             <label class="block text-sm font-semibold text-gray-900 mb-2">Project</label>
                             <select v-model="form.project_id" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-gray-900 text-sm">
                                 <option value="">No project</option>
@@ -111,7 +123,7 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-sm font-semibold text-gray-900 mb-2">Size</label>
+                            <label class="block text-sm font-semibold text-gray-900 mb-2">Area (SQM)</label>
                             <input v-model.number="form.size" type="number" step="0.01" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-gray-900 text-sm" placeholder="0">
                         </div>
                         <div>
@@ -151,7 +163,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 
 const props = defineProps({ property: Object, propertyTypes: Array, projects: Array });
@@ -161,6 +173,8 @@ const form = ref({
     category: props.property.category,
     property_type_id: props.property.property_type_id || '',
     price: props.property.price,
+    price_per_sqm: props.property.price_per_sqm,
+    is_gift: props.property.is_gift,
     project_id: props.property.project_id || '',
     region: props.property.region,
     district: props.property.district,
@@ -174,7 +188,21 @@ const form = ref({
 });
 const processing = ref(false);
 
+const autoPrice = computed(() => {
+    if (!form.value.price_per_sqm || !form.value.size) return null;
+    return Math.round(Number(form.value.price_per_sqm) * Number(form.value.size));
+});
+
+watch(() => [form.value.price_per_sqm, form.value.size], () => {
+    if (!form.value.is_gift && autoPrice.value) form.value.price = autoPrice.value;
+});
+
+watch(() => form.value.is_gift, (gift) => {
+    if (gift) form.value.price = 0;
+});
+
 function submit() {
+    if (form.value.is_gift) form.value.price = 0;
     processing.value = true;
     router.put(`/properties/${props.property.id}`, form.value, {
         onFinish: () => { processing.value = false; },

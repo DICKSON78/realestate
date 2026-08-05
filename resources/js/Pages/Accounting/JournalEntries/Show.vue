@@ -1,10 +1,6 @@
 <template>
     <div class="space-y-6">
-        <div class="mb-6">
-            <Link href="/accounting/journal-entries" class="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-maroon-800 transition-colors font-medium">
-                <i class="fas fa-arrow-left"></i> Back to Journal Entries
-            </Link>
-        </div>
+        <PageHeader title="Journal Entry Details" subtitle="Double-entry transaction record" icon="pen" back="/accounting/journal-entries" />
 
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
             <div class="bg-gradient-to-r from-maroon-800 to-maroon-900 p-8">
@@ -30,11 +26,11 @@
             <div class="p-6 space-y-6">
                 <div>
                     <div class="flex items-center mb-4">
-                        <div class="h-10 w-10 bg-maroon-100 rounded-lg flex items-center justify-center mr-3">
+                        <div class="section-icon bg-maroon-100 mr-3">
                             <i class="fas fa-align-left text-maroon-800"></i>
                         </div>
                         <div>
-                            <h3 class="text-lg font-bold text-gray-900">Description</h3>
+                            <h3 class="section-title-text">Description</h3>
                         </div>
                     </div>
                     <p class="text-gray-700 bg-gray-50 rounded-lg p-4">{{ entry.description }}</p>
@@ -42,17 +38,17 @@
 
                 <div>
                     <div class="flex items-center mb-4">
-                        <div class="h-10 w-10 bg-maroon-100 rounded-lg flex items-center justify-center mr-3">
+                        <div class="section-icon bg-maroon-100 mr-3">
                             <i class="fas fa-list text-maroon-800"></i>
                         </div>
                         <div>
-                            <h3 class="text-lg font-bold text-gray-900">Line Items</h3>
+                            <h3 class="section-title-text">Line Items</h3>
                         </div>
                     </div>
                     <div class="border border-gray-200 rounded-xl overflow-hidden">
-                        <table class="w-full text-sm">
+                        <table class="re-table re-table-light text-sm">
                             <thead>
-                                <tr class="bg-gray-800 text-white">
+                                <tr>
                                     <th class="text-left px-4 py-2.5 font-semibold">Account</th>
                                     <th class="text-right px-4 py-2.5 font-semibold">Debit</th>
                                     <th class="text-right px-4 py-2.5 font-semibold">Credit</th>
@@ -60,16 +56,16 @@
                             </thead>
                             <tbody class="divide-y divide-gray-100">
                                 <tr v-for="item in entry.items" :key="item.id">
-                                    <td class="px-4 py-2.5 font-medium text-gray-900">{{ item.account?.code }} - {{ item.account?.name }}</td>
-                                    <td class="px-4 py-2.5 text-right font-medium text-green-700">{{ item.debit > 0 ? formatMoney(item.debit) : '-' }}</td>
-                                    <td class="px-4 py-2.5 text-right font-medium text-blue-700">{{ item.credit > 0 ? formatMoney(item.credit) : '-' }}</td>
+                                    <td class="re-td-bold px-4 py-2.5">{{ item.account?.code }} - {{ item.account?.name }}</td>
+                                    <td class="re-td-price px-4 py-2.5 text-green-700">{{ item.debit > 0 ? formatMoney(item.debit) : '-' }}</td>
+                                    <td class="re-td-price px-4 py-2.5 text-blue-700">{{ item.credit > 0 ? formatMoney(item.credit) : '-' }}</td>
                                 </tr>
                             </tbody>
                             <tfoot class="bg-gray-50 border-t-2 border-gray-200 font-bold text-sm">
                                 <tr>
                                     <td class="px-4 py-2.5 text-gray-900">Totals</td>
-                                    <td class="px-4 py-2.5 text-right text-green-700">{{ formatMoney(totalDebit) }}</td>
-                                    <td class="px-4 py-2.5 text-right text-blue-700">{{ formatMoney(totalCredit) }}</td>
+                                    <td class="re-td-price px-4 py-2.5 text-green-700">{{ formatMoney(totalDebit) }}</td>
+                                    <td class="re-td-price px-4 py-2.5 text-blue-700">{{ formatMoney(totalCredit) }}</td>
                                 </tr>
                             </tfoot>
                         </table>
@@ -86,6 +82,7 @@
 import { computed } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
 import { formatMoney } from '../../../helpers.js'
+import PageHeader from '../../../Components/PageHeader.vue'
 
 const props = defineProps({ entry: Object })
 

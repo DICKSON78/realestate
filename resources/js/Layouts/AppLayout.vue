@@ -40,6 +40,10 @@
                     <i class="fas fa-phone"></i>
                     <span>Leads</span>
                 </Link>
+                <Link href="/inquiries" class="yt-link" :class="{ active: isActive('/inquiries') }">
+                    <i class="fas fa-envelope-open-text"></i>
+                    <span>Inquiries</span>
+                </Link>
                 <Link href="/site-visits" class="yt-link" :class="{ active: isActive('/site-visits') }">
                     <i class="fas fa-calendar-check"></i>
                     <span>Site Visits</span>
@@ -93,6 +97,10 @@
                     <i class="fas fa-history"></i>
                     <span>Activity Log</span>
                 </Link>
+                <Link v-if="isAdmin" href="/settings/blog" class="yt-link" :class="{ active: isActive('/settings/blog') }">
+                    <i class="fas fa-newspaper"></i>
+                    <span>Blog</span>
+                </Link>
                 <Link v-if="isAdmin" href="/settings/profile" class="yt-link" :class="{ active: isActive('/settings') }">
                     <i class="fas fa-cog"></i>
                     <span>Settings</span>
@@ -119,6 +127,9 @@
                     <div class="header-date" v-if="currentDate">{{ currentDate }}</div>
                 </div>
                 <div class="yt-header-right">
+                    <a href="/" class="yt-btn" title="View Website">
+                        <i class="fas fa-globe"></i>
+                    </a>
                     <button class="lang-btn" @click="toggleLang" :title="currentLang === 'en' ? 'Switch to Swahili' : 'Switch to English'">
                         <span class="font-bold text-xs">{{ currentLang === 'en' ? 'SW' : 'EN' }}</span>
                     </button>
@@ -142,14 +153,31 @@
                         </div>
                     </div>
 
-                    <div class="yt-user-icon" :title="$page.props.auth?.user?.name || 'User'">
-                        <span>{{ userInitial }}</span>
-                    </div>
-                    <form @submit.prevent="logout" class="m-0">
-                        <button type="submit" class="yt-btn" title="Logout">
-                            <i class="fas fa-sign-out-alt"></i>
+                    <div class="relative" ref="userRef">
+                        <button class="user-btn" @click.stop="userOpen = !userOpen">
+                            <span class="yt-user-icon">{{ userInitial }}</span>
+                            <span class="hidden md:block text-sm font-semibold text-gray-800 max-w-[140px] truncate">{{ userName }}</span>
+                            <i class="fas fa-chevron-down text-[10px] text-gray-400 transition-transform" :class="{ 'rotate-180': userOpen }"></i>
                         </button>
-                    </form>
+                        <div v-show="userOpen" class="user-dropdown">
+                            <div class="px-4 py-3 border-b border-gray-100">
+                                <p class="text-sm font-semibold text-gray-900">{{ userName }}</p>
+                                <p class="text-xs text-gray-500">{{ userEmail }}</p>
+                            </div>
+                            <div class="py-1">
+                                <Link href="/settings/profile" class="dropdown-item" @click="userOpen = false">
+                                    <i class="fas fa-user text-sm"></i> My Profile
+                                </Link>
+                                <Link href="/activity-log" class="dropdown-item" @click="userOpen = false">
+                                    <i class="fas fa-history text-sm"></i> Activity Log
+                                </Link>
+                            </div>
+                            <div class="h-px bg-gray-100 my-1"></div>
+                            <button @click="logout" class="dropdown-item w-full text-red-600 hover:bg-red-50">
+                                <i class="fas fa-sign-out-alt text-sm"></i> Sign Out
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </header>
 
@@ -161,12 +189,14 @@
                 <slot />
             </div>
         </main>
+        <FlashToast />
     </div>
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
+import FlashToast from '../Components/FlashToast.vue';
 
 const sidebarCollapsed = ref(false);
 const mobileOpen = ref(false);
@@ -174,6 +204,8 @@ const currentDate = ref('');
 const page = usePage();
 const notifOpen = ref(false);
 const notifRef = ref(null);
+const userOpen = ref(false);
+const userRef = ref(null);
 const currentLang = ref(localStorage.getItem('locale') || 'en');
 
 function toggleLang() {
@@ -184,8 +216,13 @@ function toggleLang() {
 
 const notifications = computed(() => page.props.notifications || []);
 
+const userName = computed(() => page.props.auth?.user?.name || 'User');
+const userEmail = computed(() => page.props.auth?.user?.email || '');
+
 const userInitial = computed(() => {
-    const name = page.props.auth?.user?.name || 'U';
+    const name = userName.value;
+    const parts = name.split(' ').filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
     return name.charAt(0).toUpperCase();
 });
 
@@ -203,6 +240,7 @@ function timeAgo(date) {
 
 function onClickOutside(e) {
     if (notifRef.value && !notifRef.value.contains(e.target)) notifOpen.value = false;
+    if (userRef.value && !userRef.value.contains(e.target)) userOpen.value = false;
 }
 
 onMounted(() => {
@@ -268,6 +306,27 @@ function isActive(path) {
     color: #541A1A; display: flex; align-items: center;
     justify-content: center; font-size: 0.8125rem; font-weight: 700; cursor: pointer;
 }
+.user-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 3px 10px 3px 4px; border-radius: 9999px;
+    background: transparent; border: none; cursor: pointer;
+    transition: background 0.2s;
+}
+.user-btn:hover { background: #f5f5f5; }
+.user-btn span { white-space: nowrap; }
+.user-dropdown {
+    position: absolute; right: 0; top: calc(100% + 8px); width: 240px;
+    background: white; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    border: 1px solid #e5e7eb; z-index: 1000; overflow: hidden;
+    padding: 4px 0;
+}
+.dropdown-item {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 9px 16px; font-size: 0.8125rem; color: #374151;
+    text-decoration: none; transition: background 0.2s; cursor: pointer;
+    background: transparent; border: none; text-align: left;
+}
+.dropdown-item:hover { background: #f9fafb; }
 .yt-logo-mobile { display: none; }
 .mobile-menu-btn { display: none; }
 .header-date { font-size: 0.875rem; color: #6b7280; white-space: nowrap; }

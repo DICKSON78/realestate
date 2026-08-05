@@ -1,15 +1,13 @@
 <template>
     <div>
-        <div class="flex items-center justify-between mb-4">
-            <div>
-                <h1 class="text-2xl font-bold text-maroon-800">Property Map</h1>
-                <p class="text-sm text-gray-500">{{ filteredProperties.length }} properties mapped</p>
-            </div>
-            <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden bg-maroon-800 text-white px-4 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 shadow-md hover:bg-maroon-700 transition-all">
-                <i class="fas" :class="sidebarOpen ? 'fa-times' : 'fa-filter'"></i>
-                {{ sidebarOpen ? 'Close' : 'Filters' }}
-            </button>
-        </div>
+        <PageHeader title="Property Map" :subtitle="`${filteredProperties.length} properties mapped`" icon="map-marked-alt">
+            <template #actions>
+                <button @click="sidebarOpen = !sidebarOpen" class="lg:hidden btn-primary btn-sm">
+                    <i class="fas" :class="sidebarOpen ? 'fa-times' : 'fa-filter'"></i>
+                    {{ sidebarOpen ? 'Close' : 'Filters' }}
+                </button>
+            </template>
+        </PageHeader>
 
         <div class="relative overflow-hidden rounded-xl border border-gray-200 shadow-sm bg-gray-100" style="min-height: calc(100vh - 200px);">
             <div v-if="sidebarOpen" class="fixed inset-0 bg-black/40 z-[999] lg:hidden" @click="sidebarOpen = false"></div>
@@ -88,6 +86,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
+import PageHeader from '../../Components/PageHeader.vue';
 import { formatMoney, statusClass } from '../../helpers.js';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';

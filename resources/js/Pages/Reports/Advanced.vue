@@ -1,14 +1,6 @@
 <template>
     <div class="space-y-2">
-        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-2">
-            <div>
-                <Link href="/reports" class="text-xs text-gray-500 hover:text-maroon-700 flex items-center gap-1">
-                    <i class="fas fa-arrow-left text-[10px]"></i> Reports Center
-                </Link>
-                <h1 class="text-2xl font-bold text-gray-900">Advanced Analytics</h1>
-                <p class="text-gray-600 text-sm">Multi-dimensional business intelligence and analysis</p>
-            </div>
-        </div>
+        <PageHeader title="Advanced Analytics" subtitle="Multi-dimensional business intelligence and analysis" icon="chart-bar" back="/reports" />
 
         <!-- Tab Navigation -->
         <div class="border-b border-gray-200">
@@ -38,7 +30,7 @@
                             <option v-for="y in yearOptions" :key="y" :value="y">{{ y }}</option>
                         </select>
                     </div>
-                    <button @click="fetchBranchPnl" :disabled="pnlLoading" class="px-4 py-1.5 bg-maroon-800 text-white rounded-lg text-sm font-medium hover:bg-maroon-700 transition-all flex items-center gap-1 disabled:opacity-50">
+                    <button @click="fetchBranchPnl" :disabled="pnlLoading" class="btn-primary btn-sm disabled:opacity-50">
                         <i :class="pnlLoading ? 'fas fa-spinner fa-spin' : 'fas fa-search'"></i>
                         {{ pnlLoading ? 'Loading...' : 'Generate' }}
                     </button>
@@ -178,7 +170,7 @@
                             <option v-for="y in yearOptions" :key="y" :value="y">{{ y }}</option>
                         </select>
                     </div>
-                    <button @click="fetchAgentPerformance" :disabled="agentLoading" class="px-4 py-1.5 bg-maroon-800 text-white rounded-lg text-sm font-medium hover:bg-maroon-700 transition-all flex items-center gap-1 disabled:opacity-50">
+                    <button @click="fetchAgentPerformance" :disabled="agentLoading" class="btn-primary btn-sm disabled:opacity-50">
                         <i :class="agentLoading ? 'fas fa-spinner fa-spin' : 'fas fa-search'"></i>
                         {{ agentLoading ? 'Loading...' : 'Generate' }}
                     </button>
@@ -292,7 +284,7 @@
                         <h2 class="text-base font-bold text-gray-900">Sales Pipeline Forecast</h2>
                         <p class="text-xs text-gray-500">Weighted revenue projections by deal stage</p>
                     </div>
-                    <button @click="fetchSalesForecast" :disabled="forecastLoading" class="px-4 py-1.5 bg-maroon-800 text-white rounded-lg text-sm font-medium hover:bg-maroon-700 transition-all flex items-center gap-1 disabled:opacity-50">
+                    <button @click="fetchSalesForecast" :disabled="forecastLoading" class="btn-primary btn-sm disabled:opacity-50">
                         <i :class="forecastLoading ? 'fas fa-spinner fa-spin' : 'fas fa-sync-alt'"></i>
                         {{ forecastLoading ? 'Loading...' : 'Refresh' }}
                     </button>
@@ -384,7 +376,7 @@
                         <h2 class="text-base font-bold text-gray-900">Property Portfolio Analytics</h2>
                         <p class="text-xs text-gray-500">Inventory, pricing, and market insights</p>
                     </div>
-                    <button @click="fetchPropertyAnalytics" :disabled="propertyLoading" class="px-4 py-1.5 bg-maroon-800 text-white rounded-lg text-sm font-medium hover:bg-maroon-700 transition-all flex items-center gap-1 disabled:opacity-50">
+                    <button @click="fetchPropertyAnalytics" :disabled="propertyLoading" class="btn-primary btn-sm disabled:opacity-50">
                         <i :class="propertyLoading ? 'fas fa-spinner fa-spin' : 'fas fa-sync-alt'"></i>
                         {{ propertyLoading ? 'Loading...' : 'Refresh' }}
                     </button>
@@ -449,12 +441,12 @@
                         <table class="re-table">
                             <thead>
                                 <tr>
-                                    <th>Status</th>
-                                    <th class="text-right">Count</th>
-                                    <th class="text-right">Avg Price</th>
-                                    <th class="text-right">Min Price</th>
-                                    <th class="text-right">Max Price</th>
-                                    <th class="text-right">Total Value</th>
+                                    <th><span class="flex items-center gap-1.5"><i class="fas fa-circle w-3.5 text-maroon-500"></i>Status</span></th>
+                                    <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-hashtag w-3.5 text-maroon-500"></i>Count</span></th>
+                                    <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-money-bill w-3.5 text-maroon-500"></i>Avg Price</span></th>
+                                    <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-money-bill w-3.5 text-maroon-500"></i>Min Price</span></th>
+                                    <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-money-bill w-3.5 text-maroon-500"></i>Max Price</span></th>
+                                    <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-coins w-3.5 text-maroon-500"></i>Total Value</span></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -487,6 +479,7 @@ import { Link } from '@inertiajs/vue3'
 import axios from 'axios'
 import { formatMoney } from '../../helpers.js'
 import { Chart, registerables } from 'chart.js'
+import PageHeader from '../../Components/PageHeader.vue'
 
 Chart.register(...registerables)
 

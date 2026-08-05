@@ -2,6 +2,8 @@
     <div>
 
         <div class="space-y-6">
+            <PageHeader title="Dashboard" subtitle="Real estate overview at a glance" icon="home" />
+
             <div class="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                 <div class="stat-card">
                     <div class="flex items-center justify-between">
@@ -248,6 +250,7 @@
 import { ref, onMounted } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { formatMoney, formatDate, formatTime, timeAgo } from '../helpers.js';
+import PageHeader from '../Components/PageHeader.vue';
 import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);

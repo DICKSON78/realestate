@@ -1,14 +1,10 @@
 <template>
     <div class="space-y-6">
-        <div class="flex items-center justify-between">
-            <div>
-                <h1 class="text-3xl font-bold text-gray-900">Pipeline</h1>
-                <p class="text-gray-600 mt-1">Drag leads between stages to update their pipeline status</p>
-            </div>
-            <Link href="/leads" class="inline-flex items-center gap-2 px-4 py-2.5 bg-maroon-800 text-white font-medium rounded-lg hover:bg-maroon-700 transition-all duration-200 text-sm shadow-md">
-                <i class="fas fa-list"></i> List View
-            </Link>
-        </div>
+        <PageHeader title="Leads Kanban" subtitle="Drag leads between stages to update their pipeline status" icon="phone" back="/leads">
+            <template #actions>
+                <Link href="/leads" class="btn-secondary"><i class="fas fa-list"></i> List View</Link>
+            </template>
+        </PageHeader>
 
         <div class="flex gap-4 pb-4 overflow-x-auto" style="scroll-behavior: smooth;">
             <div v-for="stage in stages" :key="stage.key" class="flex-shrink-0 w-72">
@@ -78,6 +74,7 @@
 import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { formatMoney } from '../../helpers.js';
+import PageHeader from '../../Components/PageHeader.vue';
 
 const props = defineProps({ leadsByStage: Object, agents: Array });
 

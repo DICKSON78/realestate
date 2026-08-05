@@ -27,10 +27,13 @@ class RealEstateNotification extends Notification implements ShouldQueue
         $channels = [];
         $prefs = $notifiable->notificationPreference;
 
-        if ($prefs?->email_enabled && $this->email) {
+        $emailEnabled = $prefs ? (bool) $prefs->email_enabled : true;
+        $smsEnabled = $prefs ? (bool) $prefs->sms_enabled : true;
+
+        if ($emailEnabled && $this->email) {
             $channels[] = 'mail';
         }
-        if ($prefs?->sms_enabled && $this->phone) {
+        if ($smsEnabled && $this->phone) {
             $channels[] = AfricasTalkingChannel::class;
         }
 

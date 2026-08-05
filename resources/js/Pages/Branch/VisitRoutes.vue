@@ -1,20 +1,21 @@
 <template>
     <div class="space-y-6">
-        <div class="flex items-center justify-between">
-            <h1 class="text-2xl font-bold text-gray-900">Visit Routes</h1>
-            <a href="/branch/visit-routes/create" class="px-5 py-2.5 bg-maroon-800 text-white font-medium rounded-lg hover:bg-maroon-700 transition-all flex items-center gap-2 text-sm shadow-sm">
-                <i class="fas fa-plus"></i> New Route
-            </a>
-        </div>
+        <PageHeader title="Visit Routes" subtitle="Manage scheduled client visit route events" icon="route">
+            <template #actions>
+                <Link href="/branch/visit-routes/create" class="btn-primary">
+                    <i class="fas fa-plus"></i> New Route
+                </Link>
+            </template>
+        </PageHeader>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div v-for="route in items" :key="route.id" class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 hover:shadow-md transition-shadow">
+            <div v-for="route in items" :key="route.id" class="section-card p-5 hover:shadow-md transition-shadow">
                 <div class="flex items-start justify-between mb-3">
                     <div>
                         <h3 class="font-semibold text-gray-900">{{ route.title }}</h3>
                         <p class="text-xs text-gray-500 mt-0.5">{{ route.property?.name || 'N/A' }}</p>
                     </div>
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium" :class="statusClass(route.status)">{{ route.status }}</span>
+                    <span class="badge" :class="statusClass(route.status)">{{ route.status }}</span>
                 </div>
 
                 <div class="space-y-2 text-sm text-gray-600">
@@ -39,17 +40,19 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-end gap-2 mt-4 pt-3 border-t border-gray-100">
-                    <a :href="'/branch/visit-routes/' + route.id + '/edit'" class="action-btn text-maroon-600 hover:bg-maroon-50" title="Edit"><i class="fas fa-pen"></i></a>
-                    <button @click="destroy(route.id)" class="action-btn text-red-600 hover:bg-red-50" title="Delete"><i class="fas fa-trash"></i></button>
+                <div class="flex items-center justify-end gap-1 mt-4 pt-3 border-t border-gray-100">
+                    <Link :href="'/branch/visit-routes/' + route.id + '/edit'" class="btn-icon-primary" title="Edit"><i class="fas fa-pen"></i></Link>
+                    <button @click="destroy(route.id)" class="btn-icon-red" title="Delete"><i class="fas fa-trash"></i></button>
                 </div>
             </div>
 
             <div v-if="!items.length" class="md:col-span-2 lg:col-span-3">
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-12 text-center">
-                    <i class="fas fa-route text-4xl text-gray-300 mb-3"></i>
-                    <h3 class="text-lg font-semibold text-gray-500">No Visit Routes</h3>
-                    <p class="text-sm text-gray-400 mt-1">Create your first scheduled route event.</p>
+                <div class="section-card p-12">
+                    <div class="empty-state">
+                        <div class="empty-state-icon"><i class="fas fa-route"></i></div>
+                        <h3>No Visit Routes</h3>
+                        <p>Create your first scheduled route event.</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -58,8 +61,9 @@
 
 <script setup>
 import { computed } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import { formatMoney, statusClass } from '../../helpers.js';
+import PageHeader from '../../Components/PageHeader.vue';
 
 const props = defineProps({ routes: Object });
 const items = computed(() => props.routes?.data || props.routes || []);

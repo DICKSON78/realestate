@@ -1,41 +1,44 @@
 <template>
-    <div>
-        <div class="flex justify-end mb-4">
-            <button @click="openCreateModal"
-                    class="px-5 py-2.5 text-sm font-semibold text-white bg-maroon-800 rounded-full hover:bg-maroon-700 transition-all flex items-center gap-2 shadow-sm">
-                <i class="fas fa-plus"></i> New Ticket
-            </button>
-        </div>
+    <div class="space-y-6">
+        <PageHeader title="Support Tickets" subtitle="Your support requests and their status" icon="headset">
+            <template #actions>
+                <button @click="openCreateModal" class="btn-primary">
+                    <i class="fas fa-plus"></i> New Ticket
+                </button>
+            </template>
+        </PageHeader>
 
         <div class="re-table-wrap">
             <div class="overflow-x-auto">
                 <table class="re-table re-table-light">
                     <thead>
                         <tr>
-                            <th>Ticket</th>
-                            <th>Subject</th>
-                            <th>Priority</th>
-                            <th>Status</th>
-                            <th>Date</th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-hashtag w-3.5 text-maroon-500"></i>Ticket</span></th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-heading w-3.5 text-maroon-500"></i>Subject</span></th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-flag w-3.5 text-maroon-500"></i>Priority</span></th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-circle w-3.5 text-maroon-500"></i>Status</span></th>
+                            <th><span class="flex items-center gap-1.5"><i class="fas fa-calendar w-3.5 text-maroon-500"></i>Date</span></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
+                    <tbody>
                         <tr v-for="t in tickets" :key="t.id">
                             <td class="re-td-bold">{{ t.ticket_number }}</td>
-                            <td class="py-4 px-5 text-sm text-gray-600 max-w-[200px] truncate">{{ t.subject }}</td>
-                            <td class="py-4 px-5">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium" :class="priorityClass(t.priority)">{{ t.priority }}</span>
+                            <td class="re-td-muted max-w-[200px] truncate">{{ t.subject }}</td>
+                            <td>
+                                <span class="badge" :class="priorityClass(t.priority)">{{ t.priority }}</span>
                             </td>
-                            <td class="py-4 px-5">
-                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium" :class="statusClass(t.status)">{{ t.status }}</span>
+                            <td>
+                                <span class="badge" :class="statusClass(t.status)">{{ t.status }}</span>
                             </td>
-                            <td class="py-4 px-5 text-sm text-gray-500">{{ formatDate(t.created_at) }}</td>
+                            <td class="re-td-muted">{{ formatDate(t.created_at) }}</td>
                         </tr>
                         <tr v-if="!tickets?.length">
-                            <td colspan="5" class="py-16 px-5 text-center">
-                                <i class="fas fa-ticket-alt text-4xl text-gray-300 mb-3"></i>
-                                <h3 class="text-base font-semibold text-gray-500">No Tickets</h3>
-                                <p class="text-sm text-gray-400 mt-1">Create a ticket if you need help.</p>
+                            <td colspan="5" class="re-table-empty">
+                                <div class="empty-state">
+                                    <div class="empty-state-icon"><i class="fas fa-headset"></i></div>
+                                    <h3>No Tickets</h3>
+                                    <p>Create a ticket if you need help.</p>
+                                </div>
                             </td>
                         </tr>
                     </tbody>
@@ -55,16 +58,16 @@
                     </div>
                     <form @submit.prevent="submitTicket" class="space-y-4">
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                            <label class="form-label">Subject</label>
                             <input v-model="form.subject" type="text" required
-                                class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-sm"
+                                class="form-input"
                                 placeholder="Brief description of your issue">
                             <p v-if="errors.subject" class="mt-1 text-xs text-red-500">{{ errors.subject }}</p>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+                            <label class="form-label">Priority</label>
                             <select v-model="form.priority" required
-                                class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-sm">
+                                class="form-input">
                                 <option value="low">Low</option>
                                 <option value="medium">Medium</option>
                                 <option value="high">High</option>
@@ -72,18 +75,18 @@
                             <p v-if="errors.priority" class="mt-1 text-xs text-red-500">{{ errors.priority }}</p>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Message</label>
+                            <label class="form-label">Message</label>
                             <textarea v-model="form.message" rows="5" required
-                                class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-sm resize-none"
+                                class="form-input resize-none"
                                 placeholder="Describe your issue in detail..."></textarea>
                             <p v-if="errors.message" class="mt-1 text-xs text-red-500">{{ errors.message }}</p>
                         </div>
                         <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
-                            <button type="button" @click="showModal = false" class="px-5 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-all">
+                            <button type="button" @click="showModal = false" class="btn-secondary">
                                 Cancel
                             </button>
                             <button type="submit" :disabled="submitting"
-                                class="px-5 py-2.5 text-sm font-semibold text-white bg-maroon-800 rounded-lg hover:bg-maroon-700 transition-all disabled:opacity-50 flex items-center gap-2">
+                                class="btn-primary">
                                 <i v-if="submitting" class="fas fa-spinner fa-spin"></i>
                                 {{ submitting ? 'Submitting...' : 'Submit Ticket' }}
                             </button>
@@ -99,6 +102,7 @@
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { formatDate, statusClass } from '../../helpers.js';
+import PageHeader from '../../Components/PageHeader.vue';
 
 defineProps({ tickets: Array });
 

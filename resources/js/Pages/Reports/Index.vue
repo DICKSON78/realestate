@@ -1,15 +1,12 @@
 <template>
     <div class="space-y-6">
-        <!-- Header -->
-        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-            <div>
-                <h1 class="text-3xl font-bold text-gray-900">Reports Center</h1>
-                <p class="text-gray-600 mt-1">Comprehensive reporting engine across all business units</p>
-            </div>
-            <Link href="/reports/advanced" class="px-5 py-2.5 bg-maroon-800 text-white rounded-lg text-sm font-medium flex items-center gap-2 hover:bg-maroon-700 transition-all">
-                <i class="fas fa-chart-bar"></i> Advanced Analytics
-            </Link>
-        </div>
+        <PageHeader title="Reports" subtitle="Comprehensive reporting engine across all business units" icon="chart-bar">
+            <template #actions>
+                <Link href="/reports/advanced" class="btn-primary">
+                    <i class="fas fa-chart-bar"></i> Advanced Analytics
+                </Link>
+            </template>
+        </PageHeader>
 
         <!-- Quick Stats -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -180,6 +177,20 @@
                         </div>
                     </div>
                 </Link>
+                <Link href="/reports/customer-chart" class="card !p-5 group hover:shadow-md transition-all cursor-pointer">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-lime-100 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-chart-column text-lime-700 text-lg"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="font-semibold text-gray-900">Customer Chart</h3>
+                            <p class="text-sm text-gray-500 mt-0.5">Mikataba na plots za kila mteja — PDF/Excel export</p>
+                            <span class="inline-flex items-center text-xs font-medium text-maroon-700 mt-2 group-hover:gap-1 transition-all">
+                                View Chart <i class="fas fa-arrow-right ml-1 text-[10px]"></i>
+                            </span>
+                        </div>
+                    </div>
+                </Link>
                 <Link href="/reports/advanced" class="card !p-5 group hover:shadow-md transition-all cursor-pointer">
                     <div class="flex items-start gap-4">
                         <div class="w-12 h-12 bg-rose-100 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
@@ -270,6 +281,7 @@ import { reactive, ref } from 'vue'
 import { Link } from '@inertiajs/vue3'
 import { formatMoney } from '../../helpers.js'
 import ReportModal from '../../Components/ReportModal.vue'
+import PageHeader from '../../Components/PageHeader.vue'
 
 defineProps({ stats: Object })
 

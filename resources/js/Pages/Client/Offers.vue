@@ -1,13 +1,14 @@
 <template>
-    <div>
+    <div class="space-y-6">
+        <PageHeader title="My Offers" subtitle="Track your offers and counter-offers" icon="handshake" />
+
         <div v-if="offers?.length" class="space-y-3">
-            <div v-for="o in offers" :key="o.id" class="bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-sm transition-all">
-                <div class="p-5">
+            <div v-for="o in offers" :key="o.id" class="card">
                     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-3">
                         <div>
                             <div class="flex items-center gap-3">
                                 <h3 class="text-base font-bold text-gray-900">{{ o.property?.name }}</h3>
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" :class="offerStatusClass(o.status)">{{ o.status }}</span>
+                                <span class="badge" :class="offerStatusClass(o.status)">{{ o.status }}</span>
                             </div>
                             <p class="text-sm text-gray-500 mt-1">Offered: {{ formatMoney(o.offered_price) }} &middot; {{ formatDate(o.created_at) }}</p>
                         </div>
@@ -28,15 +29,16 @@
                         <i class="fas fa-comment mr-1"></i> Agent note: {{ o.agent_notes }}
                     </div>
                 </div>
-            </div>
         </div>
-        <div v-else class="text-center py-20">
-            <i class="fas fa-hand-holding-usd text-5xl text-gray-300 mb-4"></i>
-            <h3 class="text-lg font-bold text-gray-400 mb-1">No Offers Yet</h3>
-            <p class="text-sm text-gray-400">You haven't submitted any offers on properties.</p>
-            <Link href="/client/properties" class="inline-block mt-4 px-6 py-2.5 bg-maroon-800 text-white rounded-lg text-sm font-medium hover:bg-maroon-700 transition-all">
-                Browse Properties
-            </Link>
+        <div v-else class="card">
+            <div class="empty-state">
+                <i class="fas fa-hand-holding-usd empty-state-icon"></i>
+                <h3 class="text-lg font-bold text-gray-700 mb-1">No Offers Yet</h3>
+                <p class="text-sm text-gray-400 mb-4">You haven't submitted any offers on properties.</p>
+                <Link href="/client/properties" class="btn-primary btn-sm">
+                    <i class="fas fa-search mr-1"></i> Browse Properties
+                </Link>
+            </div>
         </div>
     </div>
 </template>

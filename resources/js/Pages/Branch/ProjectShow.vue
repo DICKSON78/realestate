@@ -1,14 +1,24 @@
 <template>
     <div class="space-y-6">
         <!-- Header -->
-        <div class="flex items-center gap-3">
-            <a href="/branch/projects" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg text-sm font-medium transition-all">
-                <i class="fas fa-arrow-left mr-2"></i> Back
-            </a>
-            <h1 class="text-2xl font-bold text-gray-900">{{ project.name }}</h1>
-            <a :href="'/branch/projects/' + project.id + '/edit'" class="px-4 py-2 bg-maroon-800 text-white rounded-lg text-sm font-medium hover:bg-maroon-700 ml-auto">
-                <i class="fas fa-pen mr-1"></i> Edit
-            </a>
+        <div class="page-head">
+            <div class="page-head-main">
+                <Link href="/branch/projects" class="page-head-back">
+                    <i class="fas fa-arrow-left text-base"></i>
+                </Link>
+                <div class="page-icon">
+                    <i class="fas fa-layer-group"></i>
+                </div>
+                <div>
+                    <h1 class="page-title">{{ project.name }}</h1>
+                    <p class="page-subtitle">{{ project.region }}, {{ project.district }}</p>
+                </div>
+            </div>
+            <div class="page-head-actions">
+                <Link :href="'/branch/projects/' + project.id + '/edit'" class="btn-secondary">
+                    <i class="fas fa-pen"></i> Edit
+                </Link>
+            </div>
         </div>
 
         <!-- Stats -->
@@ -43,57 +53,74 @@
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
             <!-- Left: Slot Panel -->
             <div class="lg:col-span-1 space-y-4">
-                <div class="bg-white rounded-xl border border-gray-200 p-4">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-sm font-bold text-gray-900"><i class="fas fa-th-large text-maroon-600 mr-1"></i>Slots</h3>
-                        <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-medium">{{ plots.length }} total</span>
-                    </div>
-                    <div class="relative mb-3">
-                        <i class="fas fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
-                        <input v-model="searchQuery" @input="onSearchInput" class="w-full pl-7 pr-2 py-1.5 text-xs border border-gray-200 rounded-lg focus:ring-1 focus:ring-maroon-500 focus:border-maroon-500" placeholder="Search plot # or name...">
-                    </div>
-                    <div class="space-y-1 max-h-[500px] overflow-y-auto">
-                        <div v-for="p in filteredPlots" :key="p.id" @click="flyToPlot(p)"
-                            class="flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer transition-all"
-                            :class="selectedPlotId === p.id ? 'bg-maroon-50 border border-maroon-200' : 'hover:bg-gray-50 border border-transparent'">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <div class="w-2 h-2 rounded-full flex-shrink-0" :class="statusDot(p.status)"></div>
-                                <span class="text-xs font-semibold text-gray-900 truncate">{{ p.plot_number || p.name }}</span>
-                            </div>
-                            <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium flex-shrink-0" :class="statusBadge(p.status)">{{ p.status }}</span>
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-icon bg-maroon-100">
+                            <i class="fas fa-th-large text-maroon-800"></i>
                         </div>
-                        <div v-if="!filteredPlots.length" class="text-center py-6 text-gray-400 text-xs">
-                            <i class="fas fa-search text-lg block mb-1"></i>
-                            No plots match your search
+                        <div>
+                            <h3 class="section-title-text">Slots</h3>
+                            <p class="section-subtitle-text">{{ plots.length }} total plots</p>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="relative mb-3">
+                            <i class="fas fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                            <input v-model="searchQuery" @input="onSearchInput" class="w-full pl-7 pr-2 py-1.5 text-xs border border-gray-200 rounded-lg focus:ring-1 focus:ring-maroon-500 focus:border-maroon-500" placeholder="Search plot # or name...">
+                        </div>
+                        <div class="space-y-1 max-h-[500px] overflow-y-auto">
+                            <div v-for="p in filteredPlots" :key="p.id" @click="flyToPlot(p)"
+                                class="flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer transition-all"
+                                :class="selectedPlotId === p.id ? 'bg-maroon-50 border border-maroon-200' : 'hover:bg-gray-50 border border-transparent'">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <div class="w-2 h-2 rounded-full flex-shrink-0" :class="statusDot(p.status)"></div>
+                                    <span class="text-xs font-semibold text-gray-900 truncate">{{ p.plot_number || p.name }}</span>
+                                </div>
+                                <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium flex-shrink-0" :class="statusBadge(p.status)">{{ p.status }}</span>
+                            </div>
+                            <div v-if="!filteredPlots.length" class="text-center py-6 text-gray-400 text-xs">
+                                <i class="fas fa-search text-lg block mb-1"></i>
+                                No plots match your search
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Project Info + Agents -->
-                <div class="bg-white rounded-xl border border-gray-200 p-4">
-                    <h3 class="text-xs font-bold text-gray-900 mb-2">Project Details</h3>
-                    <dl class="space-y-1.5 text-xs">
-                        <div class="flex justify-between"><dt class="text-gray-500">Status</dt><dd><span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium" :class="statusClass(project.status)">{{ project.status }}</span></dd></div>
-                        <div class="flex justify-between"><dt class="text-gray-500">Region</dt><dd class="font-medium">{{ project.region }}</dd></div>
-                        <div class="flex justify-between"><dt class="text-gray-500">District</dt><dd class="font-medium">{{ project.district }}</dd></div>
-                        <div v-if="project.ward" class="flex justify-between"><dt class="text-gray-500">Ward</dt><dd class="font-medium">{{ project.ward }}</dd></div>
-                    </dl>
-                    <div class="border-t border-gray-100 mt-3 pt-3">
-                        <h4 class="text-xs font-bold text-gray-900 mb-2"><i class="fas fa-user-tie text-maroon-600 mr-1"></i>Agents</h4>
-                        <div v-if="project.assignments?.length" class="space-y-1">
-                            <div v-for="a in project.assignments" :key="a.id" class="flex items-center justify-between py-1 px-2 bg-gray-50 rounded-lg">
-                                <div><p class="text-xs font-semibold text-gray-900">{{ a.employee?.first_name }} {{ a.employee?.last_name }}</p><p class="text-[10px] text-gray-500 capitalize">{{ a.role.replace('_', ' ') }}</p></div>
-                                <button @click="removePrjAssignment(a.id)" class="text-red-400 hover:text-red-600 text-[10px]"><i class="fas fa-times"></i></button>
-                            </div>
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-icon bg-gold-100">
+                            <i class="fas fa-info-circle text-gold-700"></i>
                         </div>
-                        <p v-else class="text-[10px] text-gray-400 py-1 text-center">No agents assigned</p>
-                        <div class="mt-2 pt-2 border-t border-gray-100">
-                            <select v-model="prjAssignForm.employee_id" class="w-full text-[10px] border border-gray-200 rounded-lg px-2 py-1.5 mb-1.5">
-                                <option value="">Select agent...</option>
-                                <option v-for="e in employees" :key="e.id" :value="e.id">{{ e.first_name }} {{ e.last_name }}</option>
-                            </select>
-                            <div class="flex gap-1">
-                                <button v-for="r in roles" :key="r.value" @click="assignPrjAgent(r.value)" class="flex-1 text-[10px] font-medium py-1 rounded-lg transition-all" :class="prjAssignForm.role === r.value ? 'bg-maroon-800 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'">{{ r.label }}</button>
+                        <div>
+                            <h3 class="section-title-text">Project Details</h3>
+                            <p class="section-subtitle-text">Info and assigned agents</p>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <dl class="space-y-1.5 text-xs">
+                            <div class="flex justify-between"><dt class="text-gray-500">Status</dt><dd><span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium" :class="statusClass(project.status)">{{ project.status }}</span></dd></div>
+                            <div class="flex justify-between"><dt class="text-gray-500">Region</dt><dd class="font-medium">{{ project.region }}</dd></div>
+                            <div class="flex justify-between"><dt class="text-gray-500">District</dt><dd class="font-medium">{{ project.district }}</dd></div>
+                            <div v-if="project.ward" class="flex justify-between"><dt class="text-gray-500">Ward</dt><dd class="font-medium">{{ project.ward }}</dd></div>
+                        </dl>
+                        <div class="border-t border-gray-100 mt-3 pt-3">
+                            <h4 class="text-xs font-bold text-gray-900 mb-2"><i class="fas fa-user-tie text-maroon-600 mr-1"></i>Agents</h4>
+                            <div v-if="project.assignments?.length" class="space-y-1">
+                                <div v-for="a in project.assignments" :key="a.id" class="flex items-center justify-between py-1 px-2 bg-gray-50 rounded-lg">
+                                    <div><p class="text-xs font-semibold text-gray-900">{{ a.employee?.first_name }} {{ a.employee?.last_name }}</p><p class="text-[10px] text-gray-500 capitalize">{{ a.role.replace('_', ' ') }}</p></div>
+                                    <button @click="removePrjAssignment(a.id)" class="text-red-400 hover:text-red-600 text-[10px]"><i class="fas fa-times"></i></button>
+                                </div>
+                            </div>
+                            <p v-else class="text-[10px] text-gray-400 py-1 text-center">No agents assigned</p>
+                            <div class="mt-2 pt-2 border-t border-gray-100">
+                                <select v-model="prjAssignForm.employee_id" class="w-full text-[10px] border border-gray-200 rounded-lg px-2 py-1.5 mb-1.5">
+                                    <option value="">Select agent...</option>
+                                    <option v-for="e in employees" :key="e.id" :value="e.id">{{ e.first_name }} {{ e.last_name }}</option>
+                                </select>
+                                <div class="flex gap-1">
+                                    <button v-for="r in roles" :key="r.value" @click="assignPrjAgent(r.value)" class="flex-1 text-[10px] font-medium py-1 rounded-lg transition-all" :class="prjAssignForm.role === r.value ? 'bg-maroon-800 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'">{{ r.label }}</button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -103,7 +130,7 @@
             <!-- Right: Map Area -->
             <div class="lg:col-span-3 space-y-4">
                 <!-- Plot Detail Bar -->
-                <div v-if="selectedPlot" class="bg-white rounded-xl border border-gray-200 p-3">
+                <div v-if="selectedPlot" class="section-card p-4">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2">
                             <span class="font-bold text-gray-900">{{ selectedPlot.plot_number || selectedPlot.name }}</span>
@@ -112,7 +139,7 @@
                             <a v-if="selectedPlot.latitude" :href="navigateUrl(selectedPlot)" target="_blank" class="text-blue-600 hover:text-blue-800 ml-2 text-xs"><i class="fas fa-location-arrow"></i> Navigate</a>
                         </div>
                         <div class="flex items-center gap-2">
-                            <a :href="'/branch/properties/' + selectedPlot.id" class="text-xs font-medium text-maroon-800 hover:text-maroon-600"><i class="fas fa-external-link-alt mr-1"></i>Details</a>
+                            <Link :href="'/branch/properties/' + selectedPlot.id" class="text-xs font-medium text-maroon-800 hover:text-maroon-600"><i class="fas fa-external-link-alt mr-1"></i>Details</Link>
                             <button @click="selectedPlotId = null; clearHighlight()" class="text-gray-400 hover:text-gray-600 text-xs"><i class="fas fa-times"></i></button>
                         </div>
                     </div>
@@ -161,7 +188,7 @@
                 </div>
 
                 <!-- Map -->
-                <div class="bg-white rounded-xl border border-gray-200 p-1">
+                <div class="section-card p-1">
                     <div v-if="showMap" ref="mapContainer" class="h-[550px] rounded-lg z-0"></div>
                     <div v-else class="flex items-center justify-center h-[300px] text-gray-400 text-sm">
                         <div class="text-center"><i class="fas fa-map-marked-alt text-3xl block mb-2"></i>No plots with coordinates yet. Add plots or upload a map image.</div>
@@ -174,7 +201,7 @@
 
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue';
-import { router } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import { formatMoney, statusClass } from '../../helpers.js';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';

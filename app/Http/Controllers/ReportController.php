@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Contract;
 use App\Models\ContractPayment;
 use App\Models\Lead;
+use App\Models\Project;
 use App\Models\Property;
 use App\Models\Expense;
 use App\Models\Employee;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Response;
 
 class ReportController extends Controller
 {
@@ -97,5 +99,123 @@ class ReportController extends Controller
             'columns' => ['#', 'Name', 'Phone', 'Email', 'Source', 'Stage', 'Assigned To'],
             'rows' => $rows,
         ])->download('leads-report-' . now()->format('Y-m-d') . '.pdf');
+    }
+
+    public function customerChart()
+    {
+        $query = Contract::with(['client', 'plots', 'payments']);
+        $projectId = request('project_id');
+        if ($projectId) {
+            $query->whereHas('plots', fn ($q) => $q->where('project_id', $projectId));
+        }
+
+        $rows = $this->chartRows($query->orderBy('id')->get());
+
+        return Inertia::render('Reports/CustomerChart', [
+            'rows' => $rows,
+            'projects' => Project::orderBy('name')->get(['id', 'name']),
+            'filters' => request()->only('project_id'),
+        ]);
+    }
+
+    public function customerChartPdf()
+    {
+        $query = Contract::with(['client', 'plots', 'payments']);
+        $projectId = request('project_id');
+        if ($projectId) {
+            $query->whereHas('plots', fn ($q) => $q->where('project_id', $projectId));
+        }
+
+        $rows = $this->chartRows($query->orderBy('id')->get());
+
+        $out = [];
+        foreach ($rows as $i => $r) {
+            $out[] = [
+                '<td class="text-center">' . ($i + 1) . '</td>',
+                '<td>' . e($r['client']) . '</td>',
+                '<td>' . e($r['plots']) . '</td>',
+                '<td class="text-right">' . number_format($r['area'], 0) . '</td>',
+                '<td class="text-right">' . ($r['price_per_sqm'] !== null ? number_format($r['price_per_sqm'], 0) : '-') . '</td>',
+                '<td class="text-right">' . ($r['is_gift'] ? '<b>ZAWADI</b>' : number_format($r['total'], 0)) . '</td>',
+                '<td>' . e($r['time_frame'] ?? '-') . '</td>',
+                '<td class="text-right">' . number_format($r['paid'], 0) . '</td>',
+                '<td class="text-right">' . number_format($r['remained'], 0) . '</td>',
+            ];
+        }
+
+        return Pdf::loadView('pdf.list_report', [
+            'title' => $projectId ? 'Kikwe Customer Chart' : 'Customer Chart Report',
+            'columns' => ['#', 'Client', 'Plot No', 'Area (SQM)', 'Price/Sqm', 'Total Price', 'Time frame', 'Amount Paid', 'Amount Remained'],
+            'rows' => $out,
+        ])->download('customer-chart-' . now()->format('Y-m-d') . '.pdf');
+    }
+
+    public function customerChartCsv()
+    {
+        $query = Contract::with(['client', 'plots', 'payments']);
+        $projectId = request('project_id');
+        if ($projectId) {
+            $query->whereHas('plots', fn ($q) => $q->where('project_id', $projectId));
+        }
+
+        $rows = $this->chartRows($query->orderBy('id')->get());
+
+        $stream = fopen('php://temp', 'r+');
+        fputcsv($stream, ['S/N', "Client's Name", 'Plot No', 'Area (SQM)', 'Price Per Sqm', 'Total Price', 'Time frame', 'Amount Paid', 'Amount Remained']);
+        foreach ($rows as $i => $r) {
+            fputcsv($stream, [
+                $i + 1,
+                $r['client'],
+                $r['plots'],
+                $r['area'],
+                $r['price_per_sqm'] ?? '',
+                $r['is_gift'] ? 'Zawadi' : $r['total'],
+                $r['time_frame'] ?? '',
+                $r['paid'],
+                $r['remained'],
+            ]);
+        }
+        rewind($stream);
+        $csv = stream_get_contents($stream);
+        fclose($stream);
+
+        return Response::make($csv, 200, [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="customer-chart-' . now()->format('Y-m-d') . '.csv"',
+        ]);
+    }
+
+    private function chartRows($contracts): array
+    {
+        $rows = [];
+        foreach ($contracts as $c) {
+            $plots = $c->plot_list;
+            if (empty($plots)) {
+                continue;
+            }
+
+            $area = array_sum(array_map(fn ($p) => (float) ($p['area_sqm'] ?? 0), $plots));
+            $firstWithPps = collect($plots)->first(fn ($p) => ($p['price_per_sqm'] ?? null) !== null);
+            $pps = $firstWithPps['price_per_sqm'] ?? null;
+            $isGift = (bool) collect($plots)->every(fn ($p) => $p['is_gift']);
+            $total = (float) $c->total_amount;
+            $paid = (float) ($c->payments ?? collect())
+                ->where('status', 'verified')
+                ->sum(fn ($pmt) => (float) $pmt->amount);
+
+            $rows[] = [
+                'client' => $c->client?->full_name ?? 'N/A',
+                'plots' => implode(', ', array_map(fn ($p) => $p['plot_number'] ?? $p['name'], $plots)),
+                'area' => round($area, 2),
+                'price_per_sqm' => $pps !== null ? round((float) $pps, 2) : null,
+                'total' => $total,
+                'is_gift' => $isGift,
+                'time_frame' => $c->notes ? str_replace('Time frame: ', '', $c->notes) : null,
+                'paid' => $paid,
+                'remained' => max(0, $total - $paid),
+                'contract_number' => $c->contract_number,
+            ];
+        }
+        return $rows;
     }
 }

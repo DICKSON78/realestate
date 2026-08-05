@@ -1,6 +1,8 @@
 <template>
-    <div>
-        <div class="flex gap-2 overflow-x-auto pb-3 mb-5 scroll-thin">
+    <div class="space-y-6">
+        <PageHeader title="Properties" subtitle="Browse available properties across all projects" icon="home" />
+
+        <div class="flex gap-2 overflow-x-auto pb-3 scroll-thin">
             <button @click="clearFilters"
                 class="px-3.5 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all"
                 :class="!hasActiveFilters ? 'bg-maroon-800 text-white' : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'">
@@ -47,8 +49,8 @@
                             </button>
                         </div>
                     <div class="absolute top-2 left-2 flex gap-1.5">
-                        <span class="px-2.5 py-0.5 bg-white/90 rounded text-xs font-medium text-maroon-800 shadow-sm">{{ p.category }}</span>
-                        <span v-if="p.project" @click.stop="openProject(p.project.id)" class="px-2.5 py-0.5 bg-maroon-800/90 rounded text-xs font-medium text-white hover:bg-maroon-700 cursor-pointer">{{ p.project.name }}</span>
+                        <span class="badge bg-white/90 text-maroon-800 shadow-sm">{{ p.category }}</span>
+                        <span v-if="p.project" @click.stop="openProject(p.project.id)" class="badge bg-maroon-800/90 text-white hover:bg-maroon-700 cursor-pointer">{{ p.project.name }}</span>
                     </div>
                 </div>
                 <div class="p-3">
@@ -69,10 +71,12 @@
             </div>
         </div>
 
-        <div v-else class="text-center py-20">
-            <i class="fas fa-search text-5xl text-gray-300 mb-3"></i>
-            <h3 class="text-lg font-semibold text-gray-500">No results found</h3>
-            <p class="text-sm text-gray-400 mt-1">Try different filters or search terms</p>
+        <div v-else class="card">
+            <div class="empty-state">
+                <div class="empty-state-icon"><i class="fas fa-search"></i></div>
+                <h3>No results found</h3>
+                <p>Try different filters or search terms</p>
+            </div>
         </div>
 
         <div v-if="properties?.last_page && properties.last_page > 1" class="flex justify-center gap-1.5 mt-8">
@@ -95,11 +99,11 @@
                     <p class="text-sm text-gray-600 mb-4">Property: <strong class="text-maroon-800">{{ inquiryProperty?.name }}</strong></p>
                     <form @submit.prevent="submitInquiry">
                         <textarea v-model="inquiryMessage" rows="4" required
-                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-maroon-500 focus:border-maroon-500 text-sm"
+                            class="form-input"
                             placeholder="I'm interested in this property..."></textarea>
                         <div class="flex justify-end gap-3 mt-5">
-                            <button type="button" @click="showInquiryModal = false" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200">Cancel</button>
-                            <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-maroon-800 rounded-lg hover:bg-maroon-700">Send</button>
+                            <button type="button" @click="showInquiryModal = false" class="btn-secondary">Cancel</button>
+                            <button type="submit" class="btn-primary">Send</button>
                         </div>
                     </form>
                 </div>
@@ -111,6 +115,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
+import PageHeader from '../../Components/PageHeader.vue';
 
 const page = usePage();
 

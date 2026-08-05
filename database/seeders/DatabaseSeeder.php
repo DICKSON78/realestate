@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             LeaveSeeder::class,
             PayrollSeeder::class,
             ReportDataSeeder::class,
+            BlogPostSeeder::class,
         ]);
     }
 }
