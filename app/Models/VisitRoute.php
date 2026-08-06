@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Traits\HasBranchScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class VisitRoute extends Model
 {
+    use HasBranchScope;
+
+    protected $branchScopeStrategy = 'direct';
+
     protected $fillable = [
         'property_id', 'branch_id', 'title', 'scheduled_date', 'scheduled_time',
         'pickup_point', 'pickup_time', 'capacity', 'booked_count', 'status', 'notes',

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fortify;
 
+use App\Models\Client;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -15,6 +16,9 @@ class CreateNewUser implements CreatesNewUsers
 
     /**
      * Validate and create a newly registered user.
+     *
+     * Public registrations always create a client account. Staff accounts
+     * (managers, employees) are created exclusively from the admin panel.
      *
      * @param  array<string, string>  $input
      *
@@ -34,12 +38,31 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
-        return User::create([
-            'name' => $input['name'],
+        $name = trim($input['name']);
+        $nameParts = preg_split('/\s+/', $name, 2);
+        $firstName = $nameParts[0];
+        $lastName = $nameParts[1] ?? '';
+
+        $user = User::create([
+            'name' => $name,
             'email' => $input['email'],
             'password' => Hash::make($input['password']),
-            'role' => 'sales_officer',
+            'role' => 'client',
             'is_active' => true,
         ]);
+
+        $user->forceFill(['email_verified_at' => now()])->save();
+
+        $user->assignRole('client');
+
+        Client::create([
+            'user_id' => $user->id,
+            'first_name' => $firstName,
+            'last_name' => $lastName,
+            'email' => $input['email'],
+            'status' => 'active',
+        ]);
+
+        return $user;
     }
 }

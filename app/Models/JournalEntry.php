@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use App\Models\Traits\HasBranchScope;
 use Illuminate\Database\Eloquent\Model;
 
 class JournalEntry extends Model
 {
+    use HasBranchScope;
+
+    protected $branchScopeStrategy = 'direct';
+
     protected $fillable = [
-        'entry_number', 'date', 'description',
+        'entry_number', 'date', 'description', 'branch_id',
         'reference_type', 'reference_id', 'created_by', 'status',
     ];
 

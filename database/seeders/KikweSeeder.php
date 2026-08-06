@@ -90,8 +90,8 @@ class KikweSeeder extends Seeder
         $propertyType = PropertyType::firstOrCreate(['slug' => 'residential-plot'], ['name' => 'Residential Plot']);
 
         $branch = Branch::firstOrCreate(
-            ['name' => 'Kikwe Site Office'],
-            ['type' => 'site_office', 'region' => 'Pwani', 'district' => 'Kibaha', 'phone' => '0712000000', 'email' => 'kikwe@realestate.co.tz']
+            ['name' => 'Arusha'],
+            ['type' => 'branch', 'region' => 'Arusha', 'district' => 'Arusha City', 'phone' => '0712000000', 'email' => 'arusha@rems.co.tz']
         );
 
         $project = Project::firstOrCreate(
@@ -141,6 +141,15 @@ class KikweSeeder extends Seeder
                     'listed_by' => $userId,
                 ]
             );
+
+            $existingContractId = \Illuminate\Support\Facades\DB::table('contract_property')
+                ->where('property_id', $plot->id)
+                ->value('contract_id');
+
+            if ($existingContractId) {
+                $plotCount++;
+                continue;
+            }
 
             $contract = Contract::create([
                 'contract_number' => $numberGen->contractNumber(),

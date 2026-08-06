@@ -33,7 +33,7 @@ class SettingsUserController extends Controller
             'email' => 'required|email|max:255|unique:users',
             'phone' => 'nullable|string|max:20',
             'role' => 'required|string',
-            'branch_id' => 'nullable|exists:branches,id',
+            'branch_id' => $this->branchIdRule($request->input('role')),
             'password' => 'required|string|min:8|confirmed',
         ]);
 
@@ -64,7 +64,7 @@ class SettingsUserController extends Controller
             'email' => 'required|email|max:255|unique:users,email,' . $user->id,
             'phone' => 'nullable|string|max:20',
             'role' => 'required|string',
-            'branch_id' => 'nullable|exists:branches,id',
+            'branch_id' => $this->branchIdRule($request->input('role')),
         ]);
 
         if ($request->filled('password')) {
@@ -83,5 +83,14 @@ class SettingsUserController extends Controller
         User::findOrFail($id)->delete();
 
         return redirect()->route('settings.users.index')->with('flash.success', 'User deleted successfully.');
+    }
+
+    private function branchIdRule(?string $role): array
+    {
+        $globalRoles = ['super_admin', 'ceo', 'director', 'accountant', 'legal_officer', 'marketing_manager', 'sales_manager'];
+
+        return in_array($role, $globalRoles)
+            ? ['nullable', 'exists:branches,id']
+            : ['required', 'exists:branches,id'];
     }
 }

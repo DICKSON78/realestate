@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Traits\HasBranchScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Offer extends Model
 {
+    use HasBranchScope;
+
+    protected $branchScopeStrategy = 'property.project';
+
     protected $fillable = [
         'property_id', 'client_id', 'offered_price', 'status',
         'counter_price', 'agent_notes', 'client_notes',

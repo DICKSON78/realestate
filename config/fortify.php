@@ -10,6 +10,9 @@ return [
     'email' => 'email',
     'lowercase_usernames' => true,
     'home' => '/',
+    'redirects' => [
+        'register' => '/client/dashboard',
+    ],
     'prefix' => '',
     'domain' => null,
     'middleware' => ['web'],

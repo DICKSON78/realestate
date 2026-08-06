@@ -23,6 +23,8 @@ trait HasBranchScope
                 'employee' => $builder->whereHas('employee', fn($q) => $q->where('branch_id', $branchId)),
                 'assignedTo' => $builder->whereHas('assignedTo', fn($q) => $q->where('branch_id', $branchId)),
                 'client' => $builder->whereHas('client', fn($q) => $q->where('branch_id', $branchId)),
+                'ticket.client' => $builder->whereHas('ticket.client', fn($q) => $q->where('branch_id', $branchId)),
+                'visitRoute.property.project' => $builder->whereHas('visitRoute.property.project', fn($q) => $q->where('branch_id', $branchId)),
                 default => $builder->where('branch_id', $branchId),
             };
         });

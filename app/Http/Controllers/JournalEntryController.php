@@ -96,7 +96,7 @@ class JournalEntryController extends Controller
     private function nextEntryNumber(): string
     {
         $year = now()->format('Y');
-        $last = JournalEntry::where('entry_number', 'like', "JE-{$year}-%")
+        $last = JournalEntry::withoutGlobalScope('branch')->where('entry_number', 'like', "JE-{$year}-%")
             ->orderBy('id', 'desc')
             ->first();
         $seq = $last ? (int) explode('-', $last->entry_number)[2] + 1 : 1;

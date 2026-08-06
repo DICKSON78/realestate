@@ -12,7 +12,9 @@ class ScopeBranchData
     {
         $user = $request->user();
 
-        if ($user && $user->branch_id && $user->branch_id !== 1 && !in_array($user->role, ['super_admin', 'ceo', 'director'])) {
+        $globalRoles = ['super_admin', 'ceo', 'director', 'accountant', 'legal_officer', 'marketing_manager', 'sales_manager'];
+
+        if ($user && $user->branch_id && !in_array($user->role, $globalRoles) && $user->role !== 'client') {
             $request->attributes->set('branch_id', $user->branch_id);
             $request->attributes->set('scope_branch', true);
         } else {
