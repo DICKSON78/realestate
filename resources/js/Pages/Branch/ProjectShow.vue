@@ -153,36 +153,34 @@
                 <!-- Map Actions -->
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                     <div class="flex items-center gap-2">
-                        <!-- Upload map image -->
-                        <label class="text-xs font-medium text-maroon-700 bg-maroon-50 hover:bg-maroon-100 px-3 py-1.5 rounded-lg cursor-pointer transition-all" :class="{'opacity-50 pointer-events-none': settingCorners}">
-                            <i class="fas fa-upload mr-1"></i> {{ project.map_image_path ? 'Change Map' : 'Upload Map Image' }}
-                            <input type="file" accept="image/*" @change="uploadMapImage" class="hidden">
+                        <label class="text-xs font-medium text-maroon-700 bg-maroon-50 hover:bg-maroon-100 px-3 py-1.5 rounded-lg cursor-pointer transition-all" :class="{'opacity-50 pointer-events-none': settingCorners || adjustingCorners}">
+                            <i class="fas fa-upload mr-1"></i> Upload Survey Section (PNG)
+                            <input type="file" accept="image/*" @change="uploadSection" class="hidden">
                         </label>
-                        <button v-if="project.map_image_path" @click="removeMapImage" class="text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg transition-all">
-                            <i class="fas fa-trash mr-1"></i> Remove
-                        </button>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <!-- Corners mode -->
-                        <button v-if="project.map_image_path && !project.map_corners && !settingCorners" @click="startSetCorners" class="text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-all">
-                            <i class="fas fa-crosshairs mr-1"></i> Set Map Position
-                        </button>
-                        <template v-if="settingCorners">
-                            <span class="text-xs text-gray-600"><i class="fas fa-mouse-pointer text-blue-500 mr-1"></i>{{ cornerStep === 1 ? 'Click SW corner on map' : 'Click NE corner on map' }}</span>
-                            <button @click="cancelSetCorners" class="text-xs font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-all">Cancel</button>
-                        </template>
-                        <!-- Adjust / Save corners -->
-                        <template v-if="project.map_image_path && project.map_corners && !settingCorners">
-                            <button @click="startAdjustCorners" class="text-xs font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-all">
-                                <i class="fas fa-arrows-alt mr-1"></i> Adjust Corners
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span v-if="sections.length" class="text-[10px] font-semibold text-gray-500 uppercase tracking-wide mr-1">Sections:</span>
+                        <div v-for="s in sections" :key="s.id" class="flex items-center gap-1 bg-white border border-gray-200 rounded-full pl-2.5 pr-1 py-0.5">
+                            <span class="text-[10px] font-medium text-gray-700">{{ s.label || ('Section #' + s.id) }}</span>
+                            <span v-if="s.corners" class="w-1.5 h-1.5 rounded-full bg-green-500" title="Positioned"></span>
+                            <span v-else class="w-1.5 h-1.5 rounded-full bg-amber-500" title="Needs position"></span>
+                            <button v-if="!s.corners" @click="startSetCorners(s)" class="text-[10px] font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 px-1.5 py-0.5 rounded-full">
+                                <i class="fas fa-crosshairs mr-0.5"></i>Set Position
                             </button>
+                            <button v-else @click="startAdjustCorners(s)" class="text-[10px] font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 px-1.5 py-0.5 rounded-full">
+                                <i class="fas fa-arrows-alt mr-0.5"></i>Adjust
+                            </button>
+                            <button @click="removeSection(s)" class="text-[10px] text-red-500 hover:bg-red-50 px-1 py-0.5 rounded-full"><i class="fas fa-times"></i></button>
+                        </div>
+                        <template v-if="settingCorners || adjustingCorners">
+                            <span class="text-xs text-gray-600"><i class="fas fa-mouse-pointer text-blue-500 mr-1"></i>{{ cornerStep === 1 ? 'Click SW corner on map' : 'Click NE corner on map' }}</span>
+                            <button @click="cancelSetCorners" class="text-xs font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg">Cancel</button>
                         </template>
                         <template v-if="adjustingCorners">
                             <span class="text-xs text-gray-600">Drag markers to adjust position</span>
-                            <button @click="saveCorners" class="text-xs font-medium text-green-600 bg-green-50 hover:bg-green-100 px-3 py-1.5 rounded-lg transition-all">
+                            <button @click="saveCorners" class="text-xs font-medium text-green-600 bg-green-50 hover:bg-green-100 px-3 py-1.5 rounded-lg">
                                 <i class="fas fa-check mr-1"></i> Save
                             </button>
-                            <button @click="cancelAdjustCorners" class="text-xs font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-all">Cancel</button>
                         </template>
                     </div>
                 </div>
@@ -216,13 +214,14 @@ const adjustingCorners = ref(false);
 const cornerStep = ref(1);
 
 let map = null;
-let imageOverlay = null;
+let imageOverlays = [];
 let plotLayers = [];
 let cornerSW = null;
 let cornerNE = null;
 let swMarker = null;
 let neMarker = null;
 let cornerGuide = null;
+let activeSection = null;
 
 // ── Agent Assignments ──
 const prjAssignForm = ref({ employee_id: '', role: 'listing_agent' });
@@ -251,7 +250,9 @@ const filteredPlots = computed(() => {
 });
 const selectedPlot = computed(() => props.plots.find(p => p.id === selectedPlotId.value));
 const plotsWithCoords = computed(() => props.plots.filter(p => p.latitude && p.longitude));
-const showMap = computed(() => plotsWithCoords.value.length > 0 || props.project.map_image_path);
+const sections = computed(() => props.project.map_sections || []);
+const positionedSections = computed(() => sections.value.filter(s => s.corners));
+const showMap = computed(() => plotsWithCoords.value.length > 0 || props.project.map_image_path || positionedSections.value.length > 0);
 
 // ── Map Init ──
 onMounted(async () => {
@@ -269,21 +270,29 @@ function initMap() {
         maxZoom: 19,
     }).addTo(map);
 
-    // Image overlay
-    if (props.project.map_image_path && props.project.map_corners) {
-        const corners = props.project.map_corners;
-        imageOverlay = L.imageOverlay('/storage/' + props.project.map_image_path, corners, { opacity: 0.7 }).addTo(map);
-        map.fitBounds(corners, { padding: [20, 20] });
-    } else if (props.project.map_image_path) {
-        // Image exists but no corners yet — just center on project area
-        const approx = plotsWithCoords.value.length ? plotsWithCoords.value[0] : null;
-        if (approx) map.setView([approx.latitude, approx.longitude], 15);
-    }
+    renderOverlays();
 
     renderPlots();
 
     // Click handler for setting corners
     map.on('click', onMapClick);
+}
+
+function renderOverlays() {
+    imageOverlays.forEach(l => map?.removeLayer(l));
+    imageOverlays = [];
+    const bounds = [];
+    positionedSections.value.forEach(s => {
+        const layer = L.imageOverlay('/storage/' + s.image_path, s.corners, { opacity: 0.7 }).addTo(map);
+        imageOverlays.push(layer);
+        s.corners.forEach(c => bounds.push(c));
+    });
+    if (props.project.map_image_path && props.project.map_corners) {
+        const layer = L.imageOverlay('/storage/' + props.project.map_image_path, props.project.map_corners, { opacity: 0.7 }).addTo(map);
+        imageOverlays.push(layer);
+        props.project.map_corners.forEach(c => bounds.push(c));
+    }
+    if (bounds.length) map.fitBounds(bounds, { padding: [20, 20] });
 }
 
 // ── Plots ──
@@ -308,7 +317,7 @@ function renderPlots() {
         plotLayers.push(layer);
     });
 
-    if (bounds.length && !imageOverlay) map.fitBounds(bounds, { padding: [30, 30] });
+    if (bounds.length && !imageOverlays.length) map.fitBounds(bounds, { padding: [30, 30] });
 }
 
 function popupHtml(p) {
@@ -349,25 +358,28 @@ function onSearchInput() {
     if (filteredPlots.value.length === 1) flyToPlot(filteredPlots.value[0]);
 }
 
-// ── Map Image Upload ──
-async function uploadMapImage(e) {
+// ── Survey Section Upload / Remove ──
+async function uploadSection(e) {
     const file = e.target.files[0];
     if (!file) return;
     const formData = new FormData();
     formData.append('map_image', file);
-    router.post(`/branch/projects/${props.project.id}/map-image`, formData, {
+    const label = window.prompt('Label for this survey section (e.g. "Block A — Surveyor drawing"):', 'Section ' + (sections.value.length + 1));
+    if (label) formData.append('label', label);
+    router.post(`/branch/projects/${props.project.id}/map-sections`, formData, {
         preserveScroll: true,
         onSuccess: () => { window.location.reload(); },
     });
 }
 
-function removeMapImage() {
-    if (!confirm('Remove the map image?')) return;
-    router.delete(`/branch/projects/${props.project.id}/map-image`, { preserveScroll: true, onSuccess: () => { window.location.reload(); } });
+function removeSection(s) {
+    if (!confirm(`Remove survey section "${s.label || ('#' + s.id)}"?`)) return;
+    router.delete(`/branch/projects/${props.project.id}/map-sections/${s.id}`, { preserveScroll: true, onSuccess: () => { window.location.reload(); } });
 }
 
 // ── Set Corners (interactive) ──
-function startSetCorners() {
+function startSetCorners(s) {
+    activeSection = s;
     settingCorners.value = true;
     cornerStep.value = 1;
     cornerSW = null;
@@ -377,6 +389,8 @@ function startSetCorners() {
 
 function cancelSetCorners() {
     settingCorners.value = false;
+    adjustingCorners.value = false;
+    activeSection = null;
     map.getContainer().style.cursor = '';
     if (swMarker) { map.removeLayer(swMarker); swMarker = null; }
     if (neMarker) { map.removeLayer(neMarker); neMarker = null; }
@@ -421,23 +435,20 @@ function onMapClick(e) {
 
         // Create/update image overlay
         const bounds = [cornerSW, cornerNE];
-        if (imageOverlay) map.removeLayer(imageOverlay);
-        imageOverlay = L.imageOverlay('/storage/' + props.project.map_image_path, bounds, { opacity: 0.7 }).addTo(map);
-        map.fitBounds(bounds, { padding: [20, 20] });
-
-        // Guide rectangle
         if (cornerGuide) map.removeLayer(cornerGuide);
         cornerGuide = L.rectangle(bounds, { color: '#00225f', weight: 2, fill: false, dashArray: '6, 4' }).addTo(map);
+        map.fitBounds(bounds, { padding: [20, 20] });
 
         // Save
-        saveCornersToServer(bounds);
+        saveSectionCorners(bounds);
     }
 }
 
 // ── Adjust Corners (draggable markers) ──
-function startAdjustCorners() {
+function startAdjustCorners(s) {
+    activeSection = s;
     adjustingCorners.value = true;
-    const c = props.project.map_corners;
+    const c = s.corners;
     cornerSW = L.latLng(c[0]);
     cornerNE = L.latLng(c[1]);
 
@@ -475,8 +486,6 @@ function updateOverlayFromDrag() {
     const sw = swMarker.getLatLng();
     const ne = neMarker.getLatLng();
     const bounds = [sw, ne];
-    if (imageOverlay) map.removeLayer(imageOverlay);
-    imageOverlay = L.imageOverlay('/storage/' + props.project.map_image_path, bounds, { opacity: 0.7 }).addTo(map);
     if (cornerGuide) map.removeLayer(cornerGuide);
     cornerGuide = L.rectangle(bounds, { color: '#00225f', weight: 2, fill: false, dashArray: '6, 4' }).addTo(map);
     cornerSW = sw;
@@ -485,18 +494,19 @@ function updateOverlayFromDrag() {
 
 function saveCorners() {
     const bounds = [cornerSW, cornerNE];
-    saveCornersToServer(bounds);
+    saveSectionCorners(bounds);
 }
 
-function saveCornersToServer(bounds) {
+function saveSectionCorners(bounds) {
     const formData = new FormData();
     formData.append('map_corners', JSON.stringify(bounds));
-    formData.append('_method', 'POST');
-    router.post(`/branch/projects/${props.project.id}/map-image`, formData, {
+    formData.append('_method', 'PUT');
+    router.post(`/branch/projects/${props.project.id}/map-sections/${activeSection.id}`, formData, {
         preserveScroll: true,
         onSuccess: () => {
             settingCorners.value = false;
             adjustingCorners.value = false;
+            activeSection = null;
             map.getContainer().style.cursor = '';
             cornerSW = null;
             cornerNE = null;
@@ -509,19 +519,8 @@ function saveCornersToServer(bounds) {
 }
 
 function cancelAdjustCorners() {
-    adjustingCorners.value = false;
-    map.getContainer().style.cursor = '';
-    if (swMarker) { map.removeLayer(swMarker); swMarker = null; }
-    if (neMarker) { map.removeLayer(neMarker); neMarker = null; }
-    if (cornerGuide) { map.removeLayer(cornerGuide); cornerGuide = null; }
-    // Re-render image from project props
-    if (imageOverlay) map.removeLayer(imageOverlay);
-    imageOverlay = null;
-    if (props.project.map_image_path && props.project.map_corners) {
-        imageOverlay = L.imageOverlay('/storage/' + props.project.map_image_path, props.project.map_corners, { opacity: 0.7 }).addTo(map);
-    }
-    cornerSW = null;
-    cornerNE = null;
+    cancelSetCorners();
+    renderOverlays();
 }
 
 // ── Visual helpers ──

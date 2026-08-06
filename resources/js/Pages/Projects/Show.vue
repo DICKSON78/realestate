@@ -59,6 +59,10 @@
                             <span class="k">Start Date</span>
                             <span class="v">{{ formatDate(project.start_date) }}</span>
                         </div>
+                        <div class="kv-row">
+                            <span class="k">Plots</span>
+                            <span class="v">{{ plots.length }}</span>
+                        </div>
                         <div class="p-3 bg-gray-50 rounded-lg">
                             <span class="text-sm text-gray-600 block mb-1">Description</span>
                             <span class="text-sm font-semibold text-gray-900">{{ project.description || '-' }}</span>
@@ -67,33 +71,78 @@
                 </div>
             </div>
 
-            <div class="lg:col-span-2">
+            <div class="lg:col-span-2 space-y-6">
+                <ProjectSitePlan :project="project" :plots="plots" editable details-base="/properties" upload-base="/projects" />
+
                 <div class="section-card">
                     <div class="flex items-center p-6 border-b border-gray-200">
                         <div class="section-icon bg-gold-100 mr-3">
-                            <i class="fas fa-building text-gold-700"></i>
+                            <i class="fas fa-clipboard-list text-gold-700"></i>
                         </div>
                         <div>
-                            <h3 class="section-title-text">Properties</h3>
-                            <p class="section-subtitle-text">Properties in this project</p>
+                            <h3 class="section-title-text">Plot Register</h3>
+                            <p class="section-subtitle-text">Status-colored register of all plots in this project</p>
                         </div>
-                        <span class="ml-auto text-sm bg-gray-100 px-3 py-1 rounded-full text-gray-600">{{ project.properties?.length || 0 }} properties</span>
+                        <span class="ml-auto text-sm bg-gray-100 px-3 py-1 rounded-full text-gray-600">{{ plots.length }} plots</span>
                     </div>
-                    <div v-if="project.properties?.length" class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-6">
-                        <div v-for="prop in project.properties" :key="prop.id"
-                             class="p-5 bg-gray-50 rounded-xl border border-gray-100">
-                            <Link :href="`/properties/${prop.id}`" class="font-bold text-gray-900 hover:text-maroon-800 transition-colors text-sm">{{ prop.name }}</Link>
-                            <p class="text-sm font-bold text-maroon-800 mt-2">{{ formatMoney(prop.price) }}</p>
-                            <div class="flex items-center gap-2 mt-2">
-                                <span class="badge" :class="statusClass(prop.status)">{{ prop.status }}</span>
-                            </div>
-                        </div>
+                    <div v-if="plots.length" class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="text-left text-xs text-gray-500 uppercase tracking-wider border-b border-gray-200 bg-gray-50">
+                                    <th class="px-6 py-3 font-semibold">Plot #</th>
+                                    <th class="px-6 py-3 font-semibold">Name</th>
+                                    <th class="px-6 py-3 font-semibold">Size</th>
+                                    <th class="px-6 py-3 font-semibold">Price</th>
+                                    <th class="px-6 py-3 font-semibold">Status</th>
+                                    <th class="px-6 py-3 font-semibold text-right">View</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="p in plots" :key="p.id" class="border-b border-gray-100 hover:bg-gray-50/60 transition-colors">
+                                    <td class="px-6 py-3 font-bold text-gray-800">{{ p.plot_number || '-' }}</td>
+                                    <td class="px-6 py-3 text-gray-700">{{ p.name }}</td>
+                                    <td class="px-6 py-3 text-gray-600">{{ p.size ? p.size + ' ' + (p.size_unit || 'sqm') : '-' }}</td>
+                                    <td class="px-6 py-3 font-semibold text-maroon-800">{{ formatMoney(p.price) }}</td>
+                                    <td class="px-6 py-3">
+                                        <span class="badge" :class="statusClass(p.status)">{{ p.status }}</span>
+                                    </td>
+                                    <td class="px-6 py-3 text-right">
+                                        <Link :href="`/properties/${p.id}`" class="btn-outline !px-3 !py-1.5 !text-xs">
+                                            <i class="fas fa-eye"></i>
+                                        </Link>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                     <div v-else class="p-6">
                         <div class="empty-state">
                             <div class="empty-state-icon"><i class="fas fa-building"></i></div>
-                            <h3>No Properties</h3>
-                            <p>No properties in this project.</p>
+                            <h3>No Plots</h3>
+                            <p>No plots in this project.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="galleryItems.length" class="section-card">
+                    <div class="flex items-center p-6 border-b border-gray-200">
+                        <div class="section-icon bg-emerald-100 mr-3">
+                            <i class="fas fa-images text-emerald-700"></i>
+                        </div>
+                        <div>
+                            <h3 class="section-title-text">Property Photos</h3>
+                            <p class="section-subtitle-text">Photos of non-land properties in this project</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 p-6">
+                        <div v-for="item in galleryItems" :key="item.image.id" class="group rounded-xl overflow-hidden border border-gray-200 relative">
+                            <img :src="item.image.path.startsWith('http') ? item.image.path : '/storage/' + item.image.path"
+                                 :alt="item.property.name" class="w-full h-40 object-cover group-hover:scale-105 transition-transform">
+                            <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/70 to-transparent px-3 py-2">
+                                <Link :href="`/properties/${item.property.id}`" class="text-white text-xs font-semibold hover:underline">
+                                    {{ item.property.name }}
+                                </Link>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -114,15 +163,24 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { formatMoney, formatDate, statusClass } from '../../helpers.js';
 import AppModal from '../../Components/AppModal.vue';
+import ProjectSitePlan from '../../Components/ProjectSitePlan.vue';
 
-const props = defineProps({ project: Object });
+const props = defineProps({ project: Object, plots: Array });
 
 const showDeleteModal = ref(false);
 const deleting = ref(false);
+
+const galleryItems = computed(() => {
+    const items = [];
+    (props.project.properties || []).forEach(prop => {
+        (prop.images || []).forEach(img => items.push({ property: prop, image: img }));
+    });
+    return items;
+});
 
 function destroy() {
     deleting.value = true;

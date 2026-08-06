@@ -184,7 +184,7 @@ class BranchController extends Controller
     {
         $branchId = $this->branchId($request);
         $project = Project::where('branch_id', $branchId)
-            ->with('assignments.employee')
+            ->with('assignments.employee', 'mapSections')
             ->withCount('properties')
             ->findOrFail($id);
 

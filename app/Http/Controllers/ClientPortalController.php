@@ -355,7 +355,7 @@ class ClientPortalController extends Controller
 
     public function projectDetail($id)
     {
-        $project = Project::with('branch')->findOrFail($id);
+        $project = Project::with(['branch', 'mapSections'])->findOrFail($id);
         $plots = Property::where('project_id', $id)
             ->orderBy('plot_number')
             ->get()
@@ -369,6 +369,7 @@ class ClientPortalController extends Controller
                 'status' => $p->status,
                 'latitude' => $p->latitude,
                 'longitude' => $p->longitude,
+                'boundary_coordinates' => $p->boundary_coordinates,
                 'category' => $p->category,
                 'featured_image' => $p->featured_image,
             ]);

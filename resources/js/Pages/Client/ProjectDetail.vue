@@ -50,18 +50,8 @@
             </div>
         </div>
 
-        <!-- Map -->
-        <div class="card">
-            <h3 class="text-lg font-semibold text-gray-700 flex items-center gap-2 mb-4">
-                <i class="fas fa-map-marked-alt text-maroon-500"></i> Plot Map
-            </h3>
-            <div v-if="plotsWithCoords.length" ref="mapContainer" class="h-[350px] rounded-lg z-0"></div>
-            <div v-else class="empty-state">
-                <div class="empty-state-icon"><i class="fas fa-map-marked-alt"></i></div>
-                <h3>No Plot Map</h3>
-                <p>No plot coordinates available yet.</p>
-            </div>
-        </div>
+        <!-- Site Plan -->
+        <ProjectSitePlan :project="project" :plots="plots" details-base="/client/properties" />
 
         <!-- Plots Grid -->
         <div class="card">
@@ -129,66 +119,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue';
+import { computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { formatMoney } from '../../helpers.js';
 import PageHeader from '../../Components/PageHeader.vue';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+import ProjectSitePlan from '../../Components/ProjectSitePlan.vue';
 
 const props = defineProps({ project: Object, plots: Array, stats: Object });
 
-const mapContainer = ref(null);
-
-const plotsWithCoords = computed(() => props.plots.filter(p => p.latitude && p.longitude));
 const availablePlots = computed(() => props.plots.filter(p => p.status === 'available'));
-
-onMounted(async () => {
-    await nextTick();
-    if (!plotsWithCoords.value.length || !mapContainer.value) return;
-
-    const map = L.map(mapContainer.value).setView(
-        [plotsWithCoords.value[0].latitude, plotsWithCoords.value[0].longitude], 15
-    );
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://openstreetmap.org/copyright">OSM</a>',
-        maxZoom: 19,
-    }).addTo(map);
-
-    const bounds = [];
-    const goldIcon = L.divIcon({
-        html: '<div style="background:#d4a017;width:14px;height:14px;border-radius:50%;border:2px solid white;box-shadow:0 1px 3px rgba(0,0,0,.3)"></div>',
-        iconSize: [14, 14],
-        iconAnchor: [7, 7],
-        className: '',
-    });
-
-    plotsWithCoords.value.forEach(p => {
-        const icon = p.status === 'available' ? goldIcon :
-            L.divIcon({
-                html: `<div style="background:${p.status === 'sold' ? '#dc2626' : '#f59e0b'};width:14px;height:14px;border-radius:50%;border:2px solid white;box-shadow:0 1px 3px rgba(0,0,0,.3)"></div>`,
-                iconSize: [14, 14],
-                iconAnchor: [7, 7],
-                className: '',
-            });
-        const marker = L.marker([p.latitude, p.longitude], { icon }).addTo(map);
-        marker.bindPopup(`
-            <b>${p.plot_number || p.name}</b><br>
-            ${p.size ? p.size + ' ' + (p.size_unit || 'sqm') + '<br>' : ''}
-            TSh ${Number(p.price).toLocaleString()}<br>
-            <span style="color:${p.status === 'available' ? 'green' : p.status === 'sold' ? 'red' : 'orange'}">${p.status}</span><br>
-            <a href="${navigateUrl(p)}" target="_blank" style="display:inline-block;margin-top:6px;padding:4px 10px;background:#00225f;color:#fff;border-radius:4px;text-decoration:none;font-size:11px;">
-                <i class="fas fa-location-arrow"></i> Directions
-            </a>
-        `);
-        bounds.push([p.latitude, p.longitude]);
-    });
-
-    if (bounds.length > 1) map.fitBounds(bounds, { padding: [30, 30] });
-});
-
-function navigateUrl(p) {
-    return `https://www.google.com/maps/dir/?api=1&destination=${p.latitude},${p.longitude}`;
-}
 </script>

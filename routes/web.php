@@ -732,7 +732,27 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
     })->name('projects.store');
 
     Route::get('/projects/{id}', function ($id) {
-        return Inertia::render('Projects/Show', ['project' => Project::with('branch', 'properties.propertyType')->findOrFail($id)]);
+        $project = Project::with('branch', 'properties.propertyType', 'properties.images', 'mapSections')->findOrFail($id);
+        $plots = $project->properties->map(fn($p) => [
+            'id' => $p->id,
+            'plot_number' => $p->plot_number,
+            'name' => $p->name,
+            'size' => $p->size,
+            'size_unit' => $p->size_unit,
+            'price' => $p->price,
+            'status' => $p->status,
+            'latitude' => $p->latitude,
+            'longitude' => $p->longitude,
+            'boundary_coordinates' => $p->boundary_coordinates,
+            'type' => $p->propertyType?->name,
+            'category' => $p->category,
+            'featured_image' => $p->featured_image,
+            'images' => $p->images->map(fn($i) => $i->path)->values(),
+        ])->values();
+        return Inertia::render('Projects/Show', [
+            'project' => $project,
+            'plots' => $plots,
+        ]);
     })->name('projects.show');
 
     Route::get('/projects/{id}/edit', function ($id) {
@@ -753,6 +773,10 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
         Project::findOrFail($id)->delete();
         return redirect('/projects')->with('flash.success', 'Project deleted successfully.');
     })->name('projects.destroy');
+
+    Route::post('/projects/{id}/map-sections', [\App\Http\Controllers\ProjectMapSectionController::class, 'store'])->name('projects.map-sections.store');
+    Route::put('/projects/{id}/map-sections/{section}', [\App\Http\Controllers\ProjectMapSectionController::class, 'update'])->name('projects.map-sections.update');
+    Route::delete('/projects/{id}/map-sections/{section}', [\App\Http\Controllers\ProjectMapSectionController::class, 'destroy'])->name('projects.map-sections.destroy');
 
     // Branches
     Route::get('/branches', function () {
@@ -1140,6 +1164,9 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
         Route::delete('/projects/{id}', [\App\Http\Controllers\Branch\BranchController::class, 'projectDestroy'])->name('projects.destroy');
         Route::post('/projects/{id}/map-image', [\App\Http\Controllers\Branch\BranchController::class, 'projectMapUpdate'])->name('projects.map-image');
         Route::delete('/projects/{id}/map-image', [\App\Http\Controllers\Branch\BranchController::class, 'projectMapDelete'])->name('projects.map-image.delete');
+        Route::post('/projects/{id}/map-sections', [\App\Http\Controllers\ProjectMapSectionController::class, 'store'])->name('projects.map-sections.store');
+        Route::put('/projects/{id}/map-sections/{section}', [\App\Http\Controllers\ProjectMapSectionController::class, 'update'])->name('projects.map-sections.update');
+        Route::delete('/projects/{id}/map-sections/{section}', [\App\Http\Controllers\ProjectMapSectionController::class, 'destroy'])->name('projects.map-sections.destroy');
         Route::post('/projects/{id}/plots', [\App\Http\Controllers\Branch\BranchController::class, 'projectStorePlot'])->name('projects.plots.store');
 
         // Properties

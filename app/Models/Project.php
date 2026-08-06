@@ -35,6 +35,7 @@ class Project extends Model
     public function properties(): HasMany { return $this->hasMany(Property::class); }
     public function assignments(): HasMany { return $this->hasMany(\App\Models\ProjectAssignment::class); }
     public function agents(): HasMany { return $this->hasMany(\App\Models\ProjectAssignment::class)->with('employee'); }
+    public function mapSections(): HasMany { return $this->hasMany(\App\Models\ProjectMapSection::class); }
 
     public function getTotalPlotsAttribute(): int { return $this->properties()->count(); }
     public function getSoldPlotsAttribute(): int { return $this->properties()->where('status', 'sold')->count(); }
