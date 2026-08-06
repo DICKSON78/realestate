@@ -1,6 +1,12 @@
 <template>
     <div class="space-y-6">
-        <PageHeader title="Payments" subtitle="Track all payment transactions" icon="coins" />
+        <PageHeader title="Payments" subtitle="Track all payment transactions" icon="coins">
+            <template #actions>
+                <Link href="/payments/create" class="btn-primary">
+                    <i class="fas fa-plus"></i> New Payment
+                </Link>
+            </template>
+        </PageHeader>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div class="stat-card">
@@ -77,6 +83,7 @@
                             <td class="py-4 px-5 text-right">
                                 <div class="flex items-center justify-end gap-1" @click.stop>
                                     <Link :href="`/payments/${pmt.id}`" class="btn-icon-blue" title="View"><i class="fas fa-eye text-sm"></i></Link>
+                                    <Link :href="`/payments/${pmt.id}/edit`" class="btn-icon-blue" title="Edit"><i class="fas fa-edit text-sm"></i></Link>
                                     <button @click="confirmDelete(pmt)" class="btn-icon-red" title="Delete"><i class="fas fa-trash text-sm"></i></button>
                                 </div>
                             </td>

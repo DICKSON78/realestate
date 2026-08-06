@@ -20,6 +20,10 @@
                     <i class="fas fa-users"></i>
                     <span>Clients</span>
                 </Link>
+                <Link href="/projects" class="yt-link" :class="{ active: isActive('/projects') }">
+                    <i class="fas fa-layer-group"></i>
+                    <span>Projects</span>
+                </Link>
                 <Link href="/properties" class="yt-link" :class="{ active: isActive('/properties') }">
                     <i class="fas fa-building"></i>
                     <span>Properties</span>

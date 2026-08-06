@@ -436,6 +436,12 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
         return redirect("/payments/{$payment->id}")->with('flash.success', 'Payment recorded successfully.');
     })->name('payments.store');
 
+    Route::get('/payments/create', function () {
+        return Inertia::render('Payments/Create', [
+            'contracts' => App\Models\Contract::with('client', 'property')->orderBy('created_at', 'desc')->get(),
+        ]);
+    })->name('payments.create');
+
     Route::get('/payments/{id}/edit', function ($id) {
         return Inertia::render('Payments/Edit', [
             'payment' => App\Models\ContractPayment::with('contract.client', 'contract.property')->findOrFail($id),
