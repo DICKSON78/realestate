@@ -69,6 +69,38 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="section-card p-6">
+                    <div class="flex items-center mb-5">
+                        <div class="section-icon bg-amber-100 mr-3">
+                            <i class="fas fa-palette text-amber-700"></i>
+                        </div>
+                        <div>
+                            <h3 class="section-title-text">Map Legend</h3>
+                            <p class="section-subtitle-text">Piece colors on the site plan</p>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-md bg-red-600 inline-block shrink-0"></span>
+                            <span class="text-sm font-semibold text-gray-800">Sold</span>
+                            <span class="ml-auto bg-red-100 text-red-800 rounded-full px-2.5 py-0.5 text-xs font-bold">{{ legendStats.sold }}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-md bg-amber-500 inline-block shrink-0"></span>
+                            <span class="text-sm font-semibold text-gray-800">Reserved</span>
+                            <span class="ml-auto bg-amber-100 text-amber-800 rounded-full px-2.5 py-0.5 text-xs font-bold">{{ legendStats.reserved }}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-6 h-6 rounded-md bg-green-600 inline-block shrink-0"></span>
+                            <span class="text-sm font-semibold text-gray-800">Available</span>
+                            <span class="ml-auto bg-green-100 text-green-800 rounded-full px-2.5 py-0.5 text-xs font-bold">{{ legendStats.available }}</span>
+                        </div>
+                        <div class="pt-3 mt-3 border-t border-gray-100">
+                            <p class="text-xs text-gray-500 leading-relaxed">Click any piece on the map to see its number, size, price and a drawing of the piece.</p>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="lg:col-span-2 space-y-6">
@@ -123,6 +155,12 @@ const props = defineProps({ project: Object, plots: Array });
 
 const showDeleteModal = ref(false);
 const deleting = ref(false);
+
+const legendStats = computed(() => ({
+    sold: plots.filter(p => p.status === 'sold').length,
+    reserved: plots.filter(p => p.status === 'reserved').length,
+    available: plots.filter(p => p.status === 'available').length,
+}));
 
 const galleryItems = computed(() => {
     const items = [];

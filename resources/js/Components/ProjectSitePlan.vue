@@ -36,7 +36,7 @@
                     </div>
                     <div>
                         <h3 class="section-title-text">Survey Site Plan</h3>
-                        <p class="section-subtitle-text">Parcels drawn to scale by plot size, colored by status ({{ project.district }}, {{ project.region }}) — click any piece for its details</p>
+                        <p class="section-subtitle-text">Schematic subdivision plan — plots colored by status ({{ project.district }}, {{ project.region }}) — click any piece for its details</p>
                     </div>
                 </div>
             </div>
@@ -47,48 +47,44 @@
                     <rect x="14" y="14" :width="W-28" :height="H-28" fill="none" stroke="#2d2a26" stroke-width="3"/>
                     <rect x="20" y="20" :width="W-40" :height="H-40" fill="none" stroke="#2d2a26" stroke-width="1"/>
 
-                    <text :x="W/2" y="58" text-anchor="middle" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#541A1A" letter-spacing="3">{{ project.name.toUpperCase() }}</text>
-                    <text :x="W/2" y="82" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#3d3a36" letter-spacing="2">SITE PLAN &nbsp;·&nbsp; PARCEL SURVEY &nbsp;·&nbsp; {{ (project.district || '').toUpperCase() }}, {{ (project.region || '').toUpperCase() }}</text>
-                    <line :x1="W/2-180" :x2="W/2+180" y1="90" y2="90" stroke="#541A1A" stroke-width="2"/>
-                    <line :x1="W/2-160" :x2="W/2+160" y1="93" y2="93" stroke="#541A1A" stroke-width="1"/>
+                <g stroke="#2d2a26" stroke-opacity="0.06" stroke-width="1">
+                    <template v-for="gx in gridLinesX" :key="'gx'+gx"><line :x1="gx" :x2="gx" y1="20" :y2="H-20"/></template>
+                    <template v-for="gy in gridLinesY" :key="'gy'+gy"><line x1="20" :y1="gy" x2="W-20" :y2="gy"/></template>
+                </g>
 
-                    <g transform="translate(45,145)">
-                        <polygon points="0,-28 10,10 0,2 -10,10" fill="#541A1A"/>
-                        <text y="-34" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="bold" fill="#541A1A">N</text>
-                    </g>
+                <text :x="W/2" y="58" text-anchor="middle" font-family="Georgia, serif" font-size="30" font-weight="bold" fill="#541A1A" letter-spacing="3">{{ project.name.toUpperCase() }}</text>
+                <text :x="W/2" y="82" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#3d3a36" letter-spacing="2">SITE PLAN &nbsp;·&nbsp; SUBDIVISION SCHEME &nbsp;·&nbsp; {{ (project.district || '').toUpperCase() }}, {{ (project.region || '').toUpperCase() }}</text>
+                <line :x1="W/2-180" :x2="W/2+180" y1="90" y2="90" stroke="#541A1A" stroke-width="2"/>
+                <line :x1="W/2-160" :x2="W/2+160" y1="93" y2="93" stroke="#541A1A" stroke-width="1"/>
 
-                    <!-- Parcel streets -->
-                    <g v-for="(s, si) in streets" :key="'st'+si">
-                        <rect :x="s.x" :y="s.y" :width="s.w" :height="s.h" fill="#ece6d6" stroke="#c9c0ab" stroke-width="1"/>
-                        <text v-if="s.horizontal" :x="s.x + s.w/2" :y="s.y + ROAD/2 + 3" text-anchor="middle" font-size="8" fill="#8a8068" font-family="Georgia, serif" letter-spacing="2">ROAD</text>
-                        <text v-else :x="s.x + ROAD/2" :y="s.y + 10" text-anchor="middle" font-size="8" fill="#8a8068" font-family="Georgia, serif" letter-spacing="1" :transform="`rotate(-90, ${s.x + ROAD/2}, ${s.y + 10})`">RD</text>
-                    </g>
+                <g transform="translate(45,145)">
+                    <polygon points="0,-28 10,10 0,2 -10,10" fill="#541A1A"/>
+                    <text y="-34" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-weight="bold" fill="#541A1A">N</text>
+                </g>
 
-                    <!-- Parcels -->
-                    <g v-for="cell in cells" :key="cell.p.id" @click.stop="openCell(cell, $event)">
-                        <rect :x="cell.x" :y="cell.y" :width="cell.w" :height="cell.h" rx="2"
-                              :fill="fillFor(cell.p.status)" stroke="#ffffff" stroke-width="1.5" class="plot-cell">
-                            <title>{{ titleFor(cell.p) }}</title>
-                        </rect>
-                        <text v-if="cell.w >= 34 && cell.h >= 18" :x="cell.x + cell.w/2" :y="cell.y + cell.h/2"
-                              text-anchor="middle" dominant-baseline="central" pointer-events="none"
-                              :font-size="Math.min(11, cell.h / 3.5)" font-weight="bold"
-                              :fill="textFor(cell.p.status)" font-family="Arial, sans-serif">{{ shortLabel(cell.p) }}</text>
-                    </g>
+                <g v-for="(r, ri) in roadCols" :key="'rc'+ri">
+                    <rect :x="r" y="120" :width="ROAD" :height="H-180" fill="#e8e2d4" stroke="#c9c0ab" stroke-width="1"/>
+                    <text :x="r+ROAD/2" y="118" text-anchor="middle" font-size="9" fill="#8a8068" font-family="Georgia, serif">RD</text>
+                </g>
+                <g v-for="(r, ri) in roadRows" :key="'rr'+ri">
+                    <rect x="80" :y="r" :width="W-160" :height="ROAD" fill="#e8e2d4" stroke="#c9c0ab" stroke-width="1"/>
+                    <text :x="W/2" :y="r+12" text-anchor="middle" font-size="9" fill="#8a8068" font-family="Georgia, serif">ROAD</text>
+                </g>
 
-                    <!-- Legend (drawn on top like a real survey map) -->
-                    <g :transform="`translate(${W-275},160)`" font-family="Arial, sans-serif" font-size="12">
-                        <rect x="0" y="-16" width="235" height="130" fill="#ffffff" stroke="#2d2a26" stroke-width="1.5" rx="4"/>
-                        <text x="117" y="6" text-anchor="middle" font-weight="bold" font-size="12" fill="#2d2a26" letter-spacing="1">LEGEND</text>
-                        <rect x="14" y="20" width="16" height="16" fill="#b91c1c"/>
-                        <text x="38" y="33" fill="#2d2a26">Sold ({{ stats.sold }})</text>
-                        <rect x="14" y="46" width="16" height="16" fill="#eab308"/>
-                        <text x="38" y="59" fill="#2d2a26">Reserved ({{ stats.reserved }})</text>
-                        <rect x="14" y="72" width="16" height="16" fill="#15803d"/>
-                        <text x="38" y="85" fill="#2d2a26">Available ({{ stats.available }})</text>
-                        <line x1="14" y1="100" x2="221" y2="100" stroke="#c9c0ab" stroke-width="1" stroke-dasharray="4,2"/>
-                        <text x="14" y="114" fill="#6b655c" font-size="10">Click a piece for its details & image</text>
+                <!-- Parcels -->
+                <g v-for="cell in cells" :key="cell.p.id">
+                    <rect :x="cell.x" :y="cell.y" :width="CELL_W" :height="CELL_H" rx="3"
+                          :fill="fillFor(cell.p.status)" stroke="#ffffff" stroke-width="2"
+                          class="plot-cell" @click.stop="openCell(cell, $event)">
+                        <title>{{ titleFor(cell.p) }}</title>
+                    </rect>
+                    <g :transform="`translate(${cell.x + CELL_W/2},${cell.y + CELL_H/2})`" pointer-events="none" text-anchor="middle">
+                        <text v-for="(ln, li) in labelFor(cell.p)" :key="li"
+                              :y="(li - (labelFor(cell.p).length - 1) / 2) * 11"
+                              :font-size="labelFor(cell.p).length > 1 ? 9 : 11"
+                              font-weight="bold" :fill="textFor(cell.p.status)" font-family="Arial, sans-serif">{{ ln }}</text>
                     </g>
+                </g>
 
                     <g :transform="`translate(${W-250},${H-70})`" font-family="Arial, sans-serif" font-size="10" fill="#2d2a26">
                         <rect x="0" y="-6" width="180" height="8" fill="none" stroke="#2d2a26" stroke-width="1"/>
@@ -108,16 +104,16 @@
                             <rect :x="1.5" :y="1.5" :width="piece.w-3" :height="piece.h-3" :fill="fillFor(tooltip.p.status)" stroke="#2d2a26" stroke-width="2.5"/>
                             <text :x="piece.w/2" :y="piece.h/2" text-anchor="middle" dominant-baseline="central"
                                   :font-size="Math.min(14, piece.h / 4)" font-weight="bold"
-                                  :fill="textFor(tooltip.p.status)" font-family="Arial, sans-serif">{{ shortLabel(tooltip.p) }}</text>
+                                  :fill="textFor(tooltip.p.status)" font-family="Arial, sans-serif">{{ tooltip.p.plot_number || tooltip.p.name }}</text>
                         </svg>
                         <span class="plot-tooltip-piece-label">{{ tooltip.p.size }} {{ tooltip.p.size_unit || 'sqm' }}</span>
                     </div>
                     <div class="mt-3">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="font-bold text-sm text-gray-900 truncate">{{ tooltip.p.plot_number || tooltip.p.name }}</span>
+                            <span class="font-bold text-sm text-gray-900">{{ tooltip.p.plot_number || tooltip.p.name }}</span>
                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase" :style="badgeStyle(tooltip.p.status)">{{ tooltip.p.status }}</span>
                         </div>
-                        <p class="text-xs text-gray-500 truncate mt-0.5">{{ tooltip.p.name }}</p>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ tooltip.p.name }}</p>
                         <dl class="mt-2 space-y-1 text-xs">
                             <div class="flex justify-between"><dt class="text-gray-400">Size</dt><dd class="font-semibold text-gray-800">{{ tooltip.p.size }} {{ tooltip.p.size_unit || 'sqm' }}</dd></div>
                             <div class="flex justify-between"><dt class="text-gray-400">Price</dt><dd class="font-bold text-maroon-800">{{ formatMoney(tooltip.p.price) }}</dd></div>
@@ -193,8 +189,12 @@ const props = defineProps({
 
 const W = 1200;
 const H = 760;
-const ROAD = 16;
-const plotArea = { x: 70, y: 150, w: W - 140, h: H - 260 };
+const CELL_W = 84;
+const CELL_H = 56;
+const GAP = 4;
+const ROAD = 18;
+const ROAD_EVERY_COL = 6;
+const ROAD_EVERY_ROW = 6;
 
 const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
 
@@ -206,6 +206,17 @@ const stats = computed(() => ({
     available: props.plots.filter(p => p.status === 'available').length,
 }));
 
+const gridLinesX = computed(() => {
+    const lines = [];
+    for (let x = 40; x < W - 40; x += 60) lines.push(x);
+    return lines;
+});
+const gridLinesY = computed(() => {
+    const lines = [];
+    for (let y = 120; y < H - 40; y += 60) lines.push(y);
+    return lines;
+});
+
 const plotsSorted = computed(() => {
     return [...props.plots].sort((a, b) => {
         const na = parseInt(String(a.plot_number || '0').split(/[^0-9]/)[0] || '0', 10);
@@ -214,62 +225,48 @@ const plotsSorted = computed(() => {
     });
 });
 
-// Squarified treemap: parcels sized proportional to real plot area → designed map, not a uniform grid
-function squarifyTreemap(items, area) {
-    const total = items.reduce((a, v) => a + v.value, 0) || 1;
-    const cells = [];
-    const streets = [];
-    let i = 0;
-    let cx = area.x, cy = area.y, cw = area.w, ch = area.h;
+// Uniform grid: equal parcel cells with roads every N rows/columns
+const grid = computed(() => {
+    const n = plotsSorted.value.length || 1;
+    const cols = Math.max(1, Math.ceil(Math.sqrt(n * 1.6)));
+    const rows = Math.ceil(n / cols);
+    return { cols, rows };
+});
 
-    const worst = (row) => {
-        const s = row.reduce((a, v) => a + v.value, 0);
-        if (!row.length || s === 0) return Infinity;
-        const side = Math.min(cw, ch);
-        const rmax = Math.max(...row.map(v => v.value));
-        const rmin = Math.min(...row.map(v => v.value));
-        return Math.max((side * side * rmax) / (s * s), (s * s) / (side * side * rmin));
+const gridWidth = computed(() => grid.value.cols * CELL_W + (grid.value.cols - 1) * GAP + Math.floor((grid.value.cols - 1) / ROAD_EVERY_COL) * ROAD);
+const gridHeight = computed(() => grid.value.rows * CELL_H + (grid.value.rows - 1) * GAP + Math.floor((grid.value.rows - 1) / ROAD_EVERY_ROW) * ROAD);
+const originX = computed(() => Math.round((W - gridWidth.value) / 2));
+const originY = computed(() => Math.round((620 - gridHeight.value) / 2));
+
+const cells = computed(() => plotsSorted.value.map((p, i) => {
+    const col = i % grid.value.cols;
+    const row = Math.floor(i / grid.value.cols);
+    const roadCols = Math.floor(col / ROAD_EVERY_COL);
+    const roadRows = Math.floor(row / ROAD_EVERY_ROW);
+    return {
+        p,
+        x: originX.value + col * (CELL_W + GAP) + roadCols * ROAD,
+        y: originY.value + row * (CELL_H + GAP) + roadRows * ROAD,
     };
+}));
 
-    while (i < items.length) {
-        const row = [];
-        while (i < items.length) {
-            const cand = items[i];
-            if (!row.length || worst([...row, cand]) <= worst(row)) { row.push(cand); i++; }
-            else break;
-        }
-        const rowSum = row.reduce((a, v) => a + v.value, 0);
-        if (cw >= ch) {
-            const rw = (rowSum / total) * cw;
-            let ty = cy;
-            for (const it of row) {
-                const rh = (it.value / rowSum) * ch;
-                cells.push({ x: cx, y: ty, w: rw, h: rh, p: it.p });
-                ty += rh;
-            }
-            if (i < items.length) streets.push({ x: cx + rw, y: cy, w: ROAD, h: ch, horizontal: false });
-            cx += rw + ROAD; cw -= rw + ROAD;
-        } else {
-            const rh = (rowSum / total) * ch;
-            let tx = cx;
-            for (const it of row) {
-                const rw = (it.value / rowSum) * cw;
-                cells.push({ x: tx, y: cy, w: rw, h: rh, p: it.p });
-                tx += rw;
-            }
-            if (i < items.length) streets.push({ x: cx, y: cy + rh, w: cw, h: ROAD, horizontal: true });
-            cy += rh + ROAD; ch -= rh + ROAD;
-        }
+const roadCols = computed(() => {
+    const xs = [];
+    for (let c = ROAD_EVERY_COL - 1; c < grid.value.cols - 1; c += ROAD_EVERY_COL) {
+        const roadColsCount = Math.floor(c / ROAD_EVERY_COL);
+        xs.push(originX.value + (c + 1) * CELL_W + c * GAP + roadColsCount * ROAD);
     }
-    return { cells, streets };
-}
+    return xs;
+});
 
-const layout = computed(() => squarifyTreemap(
-    plotsSorted.value.map(p => ({ value: Math.max(Number(p.size) || 1000, 1000), p })),
-    plotArea,
-));
-const cells = computed(() => layout.value.cells);
-const streets = computed(() => layout.value.streets);
+const roadRows = computed(() => {
+    const ys = [];
+    for (let r = ROAD_EVERY_ROW - 1; r < grid.value.rows - 1; r += ROAD_EVERY_ROW) {
+        const roadRowsCount = Math.floor(r / ROAD_EVERY_ROW);
+        ys.push(originY.value + (r + 1) * CELL_H + r * GAP + roadRowsCount * ROAD);
+    }
+    return ys;
+});
 
 function fillFor(status) {
     return status === 'available' ? '#15803d' : status === 'sold' ? '#b91c1c' : status === 'reserved' ? '#eab308' : '#6b7280';
@@ -281,9 +278,18 @@ function titleFor(p) {
     const size = p.size ? `${p.size} ${p.size_unit || 'sqm'}` : '';
     return `${p.plot_number || p.name} — ${p.status}${size ? ' — ' + size : ''}`;
 }
-function shortLabel(p) {
+function labelFor(p) {
     const t = String(p.plot_number || p.name || '?');
-    return t.length > 12 ? t.slice(0, 12) + '…' : t;
+    if (t.length <= 9) return [t];
+    const words = t.split(/\s+/);
+    const lines = [];
+    let cur = '';
+    for (const w of words) {
+        if ((cur + ' ' + w).trim().length > 9 && cur) { lines.push(cur.trim()); cur = w; }
+        else cur = (cur + ' ' + w).trim();
+    }
+    if (cur) lines.push(cur.trim());
+    return lines.slice(0, 2);
 }
 function badgeStyle(s) {
     return s === 'available'
@@ -299,18 +305,18 @@ const tooltip = ref(null);
 
 const piece = computed(() => {
     if (!tooltip.value) return { w: 150, h: 90 };
-    const c = tooltip.value.cell;
-    const s = Math.min(150 / c.w, 90 / c.h);
+    const s = Math.min(150 / CELL_W, 90 / CELL_H);
     return {
-        w: Math.max(Math.min(c.w * s, 150), 70),
-        h: Math.max(Math.min(c.h * s, 90), 44),
+        w: Math.max(Math.min(CELL_W * s, 150), 70),
+        h: Math.max(Math.min(CELL_H * s, 90), 44),
     };
 });
 
 const tooltipStyle = computed(() => {
     if (!tooltip.value) return {};
     const wrapW = planWrap.value?.clientWidth || 600;
-    const x = Math.min(Math.max(tooltip.value.x, 120), wrapW - 120);
+    const half = 160;
+    const x = Math.min(Math.max(tooltip.value.x, half), wrapW - half);
     const above = tooltip.value.y > 200;
     return {
         left: x + 'px',
@@ -553,7 +559,7 @@ function removeSection(s) {
 .plot-tooltip {
     position: absolute;
     z-index: 30;
-    width: 220px;
+    width: 320px;
     padding: 12px;
     background: #fff;
     border: 1px solid #e5e7eb;
