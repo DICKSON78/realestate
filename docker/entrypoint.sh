@@ -6,6 +6,9 @@ PORT="${PORT:-8080}"
 # Point nginx at the Cloud Run runtime port
 sed -i "s/listen 8080;/listen ${PORT};/" /etc/nginx/conf.d/default.conf
 
+# Never serve Vite dev-server URLs in production (stale hot file from a local dev build)
+rm -f /var/www/html/public/hot
+
 cd /var/www/html
 
 # Ensure storage + cache are writable by the PHP-FPM worker

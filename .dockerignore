@@ -11,6 +11,7 @@ storage/framework/sessions/*
 storage/framework/views/*
 public/build
 public/storage
+public/hot
 tests
 Dockerfile
 .dockerignore
