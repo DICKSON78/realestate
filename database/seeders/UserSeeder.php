@@ -45,10 +45,15 @@ class UserSeeder extends Seeder
             ['name' => 'Peter Kilonzo', 'email' => 'peter@rems.co.tz', 'phone' => '+255712111012', 'role' => 'sales_manager', 'branch_id' => 1],
             ['name' => 'Mariam Hassan', 'email' => 'mariam@rems.co.tz', 'phone' => '+255712111013', 'role' => 'receptionist', 'branch_id' => 1],
             ['name' => 'Baraka Mushi', 'email' => 'baraka@rems.co.tz', 'phone' => '+255712111005', 'role' => 'site_officer', 'branch_id' => 1],
+            // Real owner account, global access via sales_manager, original prod password hash (plaintext: 12345678)
+            ['name' => 'Dickson Steven', 'email' => 'dickson@gmail.com', 'phone' => null, 'role' => 'sales_manager', 'branch_id' => 1,
+                'password' => '$2y$12$DKdj7bRExfkIVsSGIdY41uGu.MDqlS2DtzRIgFRXS3cMGgqSsuXiC'],
         ];
 
         foreach ($users as $data) {
-            $user = User::create([...$data, 'password' => Hash::make('password')]);
+            $password = $data['password'] ?? Hash::make('password');
+            unset($data['password']);
+            $user = User::firstOrCreate(['email' => $data['email']], [...$data, 'password' => $password]);
             if ($spatieRole = $this->roleMap[$data['role']] ?? null) {
                 $user->assignRole($spatieRole);
             }

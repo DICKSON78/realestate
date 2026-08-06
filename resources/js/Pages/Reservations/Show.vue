@@ -18,6 +18,11 @@
                     </p>
                 </div>
             </div>
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <Link :href="`/reservations/${reservation.id}/edit`" class="btn-secondary">
+                    <i class="fas fa-edit"></i> Edit
+                </Link>
+            </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

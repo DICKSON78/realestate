@@ -23,7 +23,7 @@ class PropertyTypeSeeder extends Seeder
         ];
 
         foreach ($types as $t) {
-            PropertyType::create(['name' => $t[0], 'slug' => $t[1], 'description' => $t[2]]);
+            PropertyType::firstOrCreate(['slug' => $t[1]], ['name' => $t[0], 'description' => $t[2]]);
         }
     }
 }

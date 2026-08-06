@@ -3,7 +3,7 @@
         <section class="bg-[#1a0a0a] py-16 lg:py-20 relative overflow-hidden">
             <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-gold-500/10 rounded-full blur-[120px]"></div>
             <div class="max-w-7xl mx-auto px-6 relative z-10">
-                <p class="eyebrow mb-3">AVAILABLE PROPERTIES</p>
+                <p class="eyebrow mb-3">PROPERTIES & PLOTS</p>
                 <h1 class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">Browse <span class="text-gold-500">Properties</span></h1>
                 <p class="text-gray-300 text-sm mt-4 max-w-xl">Find your perfect property across Tanzania.</p>
             </div>

@@ -74,9 +74,70 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
     })->name('clients.store');
 
     Route::get('/clients/{id}', function ($id) {
-        $client = Client::with('contracts.property')->findOrFail($id);
+        $client = Client::with([
+            'user', 'branch',
+            'contracts' => fn ($q) => $q->with(['property', 'plots', 'payments', 'installmentPlan.installments'])->orderByDesc('created_at'),
+            'reservations.property',
+            'siteVisits.property',
+            'tickets.replies.user',
+            'inquiries',
+            'documents',
+            'savedProperties.property',
+            'offers.property',
+            'routeBookings.visitRoute.property',
+        ])->findOrFail($id);
+
         return Inertia::render('Clients/Show', ['client' => $client]);
     })->name('clients.show');
+
+    // Create a portal account for a client that does not have one yet
+    Route::post('/clients/{id}/portal-account', function (Request $r, $id) {
+        $client = Client::findOrFail($id);
+        if ($client->user) {
+            return redirect("/clients/{$id}")->with('flash.error', 'This client already has a portal account.');
+        }
+        $data = $r->validate([
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:8',
+        ]);
+        $user = User::create([
+            'name' => $client->full_name,
+            'email' => $data['email'],
+            'password' => $data['password'],
+            'role' => 'client',
+            'is_active' => true,
+            'branch_id' => $client->branch_id,
+        ]);
+        $user->forceFill(['email_verified_at' => now()])->save();
+        $user->assignRole('client');
+        $client->update(['user_id' => $user->id]);
+
+        return redirect("/clients/{$id}")->with('flash.success', "Portal account created for {$data['email']}.");
+    })->name('clients.portal-account');
+
+    // Reset the password of the client's portal account
+    Route::post('/clients/{id}/reset-password', function (Request $r, $id) {
+        $client = Client::with('user')->findOrFail($id);
+        if (!$client->user) {
+            return redirect("/clients/{$id}")->with('flash.error', 'This client has no portal account yet. Create one first.');
+        }
+        $data = $r->validate(['password' => 'required|string|min:8']);
+        $client->user->update(['password' => $data['password']]);
+
+        return redirect("/clients/{$id}")->with('flash.success', "Password reset for {$client->user->email}. Share the new password with the client.");
+    })->name('clients.reset-password');
+
+    // Activate / deactivate the client's portal account
+    Route::post('/clients/{id}/toggle-active', function ($id) {
+        $client = Client::with('user')->findOrFail($id);
+        if (!$client->user) {
+            return redirect("/clients/{$id}")->with('flash.error', 'This client has no portal account yet.');
+        }
+        $user = $client->user;
+        $user->update(['is_active' => !$user->is_active]);
+
+        return redirect("/clients/{$id}")->with('flash.success', $user->is_active ? 'Portal account activated.' : 'Portal account deactivated.');
+    })->name('clients.toggle-active');
 
     Route::get('/clients/{id}/edit', function ($id) {
         $client = Client::findOrFail($id);
@@ -375,6 +436,30 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
         return redirect("/payments/{$payment->id}")->with('flash.success', 'Payment recorded successfully.');
     })->name('payments.store');
 
+    Route::get('/payments/{id}/edit', function ($id) {
+        return Inertia::render('Payments/Edit', [
+            'payment' => App\Models\ContractPayment::with('contract.client', 'contract.property')->findOrFail($id),
+            'contracts' => App\Models\Contract::with('client', 'property')->orderBy('created_at', 'desc')->get(),
+        ]);
+    })->name('payments.edit');
+
+    Route::put('/payments/{id}', function (Request $r, $id) {
+        $data = $r->validate([
+            'contract_id' => 'required|exists:contracts,id',
+            'amount' => 'required|numeric|min:0.01',
+            'payment_method' => 'required|in:cash,mpesa,bank_transfer,cheque,other',
+            'payment_date' => 'required|date',
+            'reference_number' => 'nullable|string|max:255',
+            'notes' => 'nullable|string|max:1000',
+        ]);
+        $payment = App\Models\ContractPayment::findOrFail($id);
+        $original = $payment->only(array_keys($data));
+        $payment->update($data);
+        app(\App\Services\AuditService::class)->log('payment_updated', $payment, $original, $payment->only(array_keys($data)));
+        app(\App\Services\ActivityService::class)->log("Payment of {$payment->amount} updated for contract {$payment->contract->contract_number}", $payment);
+        return redirect("/payments/{$payment->id}")->with('flash.success', 'Payment updated successfully.');
+    })->name('payments.update');
+
     // Leads
     Route::get('/leads', function () {
         return Inertia::render('Leads/Index', ['leads' => Lead::with('assignedTo')->orderBy('created_at', 'desc')->get()]);
@@ -551,6 +636,28 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
     Route::get('/reservations/{id}', function ($id) {
         return \Inertia\Inertia::render('Reservations/Show', ['reservation' => App\Models\Reservation::with('client', 'property')->findOrFail($id)]);
     })->name('reservations.show');
+
+    Route::get('/reservations/{id}/edit', function ($id) {
+        return \Inertia\Inertia::render('Reservations/Edit', [
+            'reservation' => App\Models\Reservation::with('client', 'property')->findOrFail($id),
+            'clients' => App\Models\Client::where('status', 'active')->get(),
+            'properties' => App\Models\Property::whereIn('status', ['available', 'under_contract', 'reserved', 'sold'])->get(),
+        ]);
+    })->name('reservations.edit');
+
+    Route::put('/reservations/{id}', function (Request $r, $id) {
+        $data = $r->validate([
+            'client_id' => 'required|exists:clients,id',
+            'property_id' => 'required|exists:properties,id',
+            'reservation_fee' => 'required|numeric|min:0',
+            'expires_at' => 'required|date',
+            'notes' => 'nullable|string',
+        ]);
+        $reservation = App\Models\Reservation::findOrFail($id);
+        $reservation->update($data);
+        app(\App\Services\ActivityService::class)->log('Reservation ' . $reservation->reservation_number . ' updated', $reservation);
+        return redirect("/reservations/{$reservation->id}")->with('flash.success', 'Reservation updated successfully.');
+    })->name('reservations.update');
 
     Route::post('/reservations/{id}/confirm', function ($id) {
         $r = App\Models\Reservation::with('client', 'property')->findOrFail($id);

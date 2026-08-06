@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
 
@@ -37,11 +38,12 @@ class Client extends Model
     public function reservations(): HasMany { return $this->hasMany(Reservation::class); }
     public function siteVisits(): HasMany { return $this->hasMany(SiteVisit::class); }
     public function tickets(): HasMany { return $this->hasMany(SupportTicket::class); }
-    public function documents(): HasMany { return $this->morphMany(Document::class, 'documentable'); }
+    public function documents(): MorphMany { return $this->morphMany(Document::class, 'documentable'); }
     public function leads(): HasMany { return $this->hasMany(Lead::class); }
     public function inquiries(): HasMany { return $this->hasMany(Inquiry::class); }
     public function savedProperties(): HasMany { return $this->hasMany(SavedProperty::class); }
     public function routeBookings(): HasMany { return $this->hasMany(RouteBooking::class); }
+    public function offers(): HasMany { return $this->hasMany(Offer::class); }
 
     public function getFullNameAttribute(): string { return "{$this->first_name} {$this->last_name}"; }
     public function scopeActive($q) { return $q->where('status', 'active'); }

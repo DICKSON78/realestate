@@ -18,6 +18,9 @@
                 </div>
             </div>
             <div class="flex items-center gap-2.5 flex-wrap">
+                <Link :href="`/payments/${payment.id}/edit`" class="btn-secondary">
+                    <i class="fas fa-edit"></i> Edit
+                </Link>
                 <button @click="showDeleteModal = true" class="btn-danger-outline">
                     <i class="fas fa-trash"></i> Delete
                 </button>

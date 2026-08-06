@@ -12,6 +12,7 @@ return [
     'home' => '/',
     'redirects' => [
         'register' => '/client/dashboard',
+        'logout' => '/login',
     ],
     'prefix' => '',
     'domain' => null,

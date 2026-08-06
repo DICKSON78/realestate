@@ -105,8 +105,7 @@ class PublicController extends Controller
 
     public function properties(Request $request)
     {
-        $query = Property::with(['images', 'propertyType', 'project.branch'])
-            ->where('status', 'available');
+        $query = Property::with(['images', 'propertyType', 'project.branch']);
 
         if ($search = $request->search) {
             $query->where(function ($q) use ($search) {
@@ -121,7 +120,7 @@ class PublicController extends Controller
 
         return Inertia::render('Public/Properties', [
             'properties' => $query->latest()->paginate(12)->withQueryString(),
-            'regions' => Property::where('status', 'available')->distinct()->pluck('region')->filter()->values(),
+            'regions' => Property::distinct()->pluck('region')->filter()->values(),
         ]);
     }
 
