@@ -1,5 +1,5 @@
 <template>
-    <div class="space-y-6 max-w-3xl mx-auto">
+    <div class="space-y-6">
         <PageHeader title="Edit Expense" subtitle="Update expense details" icon="receipt" :back="`/expenses/${expense.id}`" />
 
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">

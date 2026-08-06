@@ -2,7 +2,7 @@
     <div class="space-y-6">
         <PageHeader title="New Ticket" subtitle="Tell us how we can help" icon="headset" back="/client/tickets" />
 
-        <div class="max-w-2xl mx-auto">
+        <div class="w-full">
             <div class="card">
                 <form @submit.prevent="submitTicket" class="space-y-5">
                     <div>

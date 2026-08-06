@@ -1,5 +1,5 @@
 <template>
-    <div class="space-y-6 max-w-3xl mx-auto">
+    <div class="space-y-6">
         <PageHeader title="New Payment" subtitle="Record a payment against a contract" icon="coins" back="/payments" />
 
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">

@@ -1,5 +1,5 @@
 <template>
-    <div class="space-y-6 max-w-3xl">
+    <div class="space-y-6">
         <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
             <div>
                 <div class="flex items-center gap-3 mb-2">

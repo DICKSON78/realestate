@@ -1,5 +1,5 @@
 <template>
-    <div class="space-y-6 max-w-4xl mx-auto">
+    <div class="space-y-6">
         <PageHeader title="Edit Quotation" subtitle="Update quotation details and line items" icon="file-invoice-dollar" :back="`/quotations/${quotation.id}`" />
 
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">

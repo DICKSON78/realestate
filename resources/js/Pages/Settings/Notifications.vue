@@ -2,7 +2,7 @@
     <div class="space-y-6">
         <PageHeader title="Notification Preferences" subtitle="Manage how and when you receive notifications" icon="bell" />
 
-        <div class="section-card max-w-2xl">
+        <div class="section-card">
             <div class="section-card-header">
                 <div class="section-icon bg-maroon-100 mr-3">
                     <i class="fas fa-broadcast-tower text-maroon-800"></i>
@@ -65,7 +65,7 @@
             </div>
         </div>
 
-        <div class="section-card max-w-2xl">
+        <div class="section-card">
             <div class="section-card-header">
                 <div class="section-icon bg-gold-100 mr-3">
                     <i class="fas fa-bolt text-gold-700"></i>

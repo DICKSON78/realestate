@@ -1,5 +1,5 @@
 <template>
-    <div class="space-y-6 max-w-4xl mx-auto">
+    <div class="space-y-6">
         <PageHeader title="New Reservation" subtitle="Hold a property for a client with a reservation fee" icon="calendar-check" back="/reservations" />
 
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">

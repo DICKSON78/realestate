@@ -1,5 +1,5 @@
 <template>
-    <div class="space-y-6 max-w-4xl mx-auto">
+    <div class="space-y-6">
         <PageHeader title="Installments" subtitle="Payment schedule for this contract" icon="calendar-check" />
 
         <div class="re-table-wrap">

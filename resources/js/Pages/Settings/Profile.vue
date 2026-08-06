@@ -2,7 +2,7 @@
     <div class="space-y-6">
         <PageHeader title="Profile Settings" subtitle="Update your personal information" icon="user-cog" />
 
-        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden max-w-2xl">
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
             <form @submit.prevent="submit" class="p-6 space-y-6">
                 <div>
                     <label class="form-label">Full Name</label>

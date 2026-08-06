@@ -1,5 +1,5 @@
 <template>
-    <div class="space-y-6 max-w-4xl mx-auto">
+    <div class="space-y-6">
         <PageHeader title="Payslip" :subtitle="`Period: ${payroll.period}`" icon="wallet" back="/hr/payroll">
             <template #actions>
                 <a :href="`/hr/payroll/${payroll.id}/pdf`" target="_blank" class="btn-primary">

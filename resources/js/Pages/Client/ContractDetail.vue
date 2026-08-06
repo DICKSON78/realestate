@@ -1,5 +1,5 @@
 <template>
-    <div class="max-w-4xl mx-auto space-y-6">
+    <div class="space-y-6">
         <PageHeader :title="'Contract ' + (contract?.contract_number || '')" subtitle="View contract details and installment schedule" icon="file-signature" back="/client/contracts" />
 
         <div v-if="contract" class="space-y-6">

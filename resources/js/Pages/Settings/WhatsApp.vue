@@ -2,7 +2,7 @@
     <div class="space-y-6">
         <PageHeader title="WhatsApp Settings" subtitle="Configure WhatsApp Cloud API integration" icon="whatsapp" />
 
-        <div class="section-card max-w-2xl">
+        <div class="section-card">
             <div class="section-card-header">
                 <div class="section-icon bg-green-100 mr-3">
                     <i class="fab fa-whatsapp text-green-600"></i>
@@ -29,7 +29,7 @@
             </div>
         </div>
 
-        <div class="section-card max-w-2xl">
+        <div class="section-card">
             <div class="section-card-header">
                 <div class="section-icon bg-blue-100 mr-3">
                     <i class="fas fa-paper-plane text-blue-600"></i>
