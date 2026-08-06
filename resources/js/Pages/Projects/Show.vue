@@ -157,9 +157,9 @@ const showDeleteModal = ref(false);
 const deleting = ref(false);
 
 const legendStats = computed(() => ({
-    sold: plots.filter(p => p.status === 'sold').length,
-    reserved: plots.filter(p => p.status === 'reserved').length,
-    available: plots.filter(p => p.status === 'available').length,
+    sold: props.plots.filter(p => p.status === 'sold').length,
+    reserved: props.plots.filter(p => p.status === 'reserved').length,
+    available: props.plots.filter(p => p.status === 'available').length,
 }));
 
 const galleryItems = computed(() => {
