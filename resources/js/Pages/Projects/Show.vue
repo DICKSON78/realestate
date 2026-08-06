@@ -74,56 +74,6 @@
             <div class="lg:col-span-2 space-y-6">
                 <ProjectSitePlan :project="project" :plots="plots" editable details-base="/properties" upload-base="/projects" />
 
-                <div class="section-card">
-                    <div class="flex items-center p-6 border-b border-gray-200">
-                        <div class="section-icon bg-gold-100 mr-3">
-                            <i class="fas fa-clipboard-list text-gold-700"></i>
-                        </div>
-                        <div>
-                            <h3 class="section-title-text">Plot Register</h3>
-                            <p class="section-subtitle-text">Status-colored register of all plots in this project</p>
-                        </div>
-                        <span class="ml-auto text-sm bg-gray-100 px-3 py-1 rounded-full text-gray-600">{{ plots.length }} plots</span>
-                    </div>
-                    <div v-if="plots.length" class="overflow-x-auto">
-                        <table class="w-full text-sm">
-                            <thead>
-                                <tr class="text-left text-xs text-gray-500 uppercase tracking-wider border-b border-gray-200 bg-gray-50">
-                                    <th class="px-6 py-3 font-semibold">Plot #</th>
-                                    <th class="px-6 py-3 font-semibold">Name</th>
-                                    <th class="px-6 py-3 font-semibold">Size</th>
-                                    <th class="px-6 py-3 font-semibold">Price</th>
-                                    <th class="px-6 py-3 font-semibold">Status</th>
-                                    <th class="px-6 py-3 font-semibold text-right">View</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="p in plots" :key="p.id" class="border-b border-gray-100 hover:bg-gray-50/60 transition-colors">
-                                    <td class="px-6 py-3 font-bold text-gray-800">{{ p.plot_number || '-' }}</td>
-                                    <td class="px-6 py-3 text-gray-700">{{ p.name }}</td>
-                                    <td class="px-6 py-3 text-gray-600">{{ p.size ? p.size + ' ' + (p.size_unit || 'sqm') : '-' }}</td>
-                                    <td class="px-6 py-3 font-semibold text-maroon-800">{{ formatMoney(p.price) }}</td>
-                                    <td class="px-6 py-3">
-                                        <span class="badge" :class="statusClass(p.status)">{{ p.status }}</span>
-                                    </td>
-                                    <td class="px-6 py-3 text-right">
-                                        <Link :href="`/properties/${p.id}`" class="btn-outline !px-3 !py-1.5 !text-xs">
-                                            <i class="fas fa-eye"></i>
-                                        </Link>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div v-else class="p-6">
-                        <div class="empty-state">
-                            <div class="empty-state-icon"><i class="fas fa-building"></i></div>
-                            <h3>No Plots</h3>
-                            <p>No plots in this project.</p>
-                        </div>
-                    </div>
-                </div>
-
                 <div v-if="galleryItems.length" class="section-card">
                     <div class="flex items-center p-6 border-b border-gray-200">
                         <div class="section-icon bg-emerald-100 mr-3">
@@ -165,7 +115,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
-import { formatMoney, formatDate, statusClass } from '../../helpers.js';
+import { formatDate, statusClass } from '../../helpers.js';
 import AppModal from '../../Components/AppModal.vue';
 import ProjectSitePlan from '../../Components/ProjectSitePlan.vue';
 
@@ -177,6 +127,7 @@ const deleting = ref(false);
 const galleryItems = computed(() => {
     const items = [];
     (props.project.properties || []).forEach(prop => {
+        if (String(prop.category || '').toLowerCase() === 'land') return;
         (prop.images || []).forEach(img => items.push({ property: prop, image: img }));
     });
     return items;
