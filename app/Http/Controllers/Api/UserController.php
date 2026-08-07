@@ -22,7 +22,7 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:255', 'email' => 'required|email|unique:users,email',
-            'phone' => 'nullable|string', 'role' => 'required|in:super_admin,ceo,branch_manager,sales_officer,site_officer,legal_officer,accountant,customer_support,client',
+            'phone' => 'nullable|string', 'role' => 'required|in:super_admin,ceo,director,branch_manager,sales_manager,sales_officer,site_officer,legal_officer,accountant,customer_support,marketing_manager,property_manager,agent,receptionist,inspector,valuer,surveyor,client',
             'branch_id' => 'nullable|exists:branches,id', 'nida_number' => 'nullable|string',
             'passport_number' => 'nullable|string', 'password' => 'required|string|min:8',
         ]);
@@ -39,7 +39,7 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'name' => 'sometimes|string|max:255', 'email' => 'sometimes|email|unique:users,email,' . $user->id,
-            'phone' => 'nullable|string', 'role' => 'sometimes|in:super_admin,ceo,branch_manager,sales_officer,site_officer,legal_officer,accountant,customer_support,client',
+            'phone' => 'nullable|string', 'role' => 'sometimes|in:super_admin,ceo,director,branch_manager,sales_manager,sales_officer,site_officer,legal_officer,accountant,customer_support,marketing_manager,property_manager,agent,receptionist,inspector,valuer,surveyor,client',
             'branch_id' => 'nullable|exists:branches,id', 'is_active' => 'nullable|boolean',
         ]);
         $user->update($data);

@@ -12,6 +12,7 @@ class EnsureModuleAccess
         'super_admin', 'ceo', 'director', 'legal_officer', 'accountant',
         'customer_support', 'marketing_manager', 'property_manager',
         'branch_manager', 'sales_officer', 'sales_manager', 'agent',
+        'site_officer', 'receptionist', 'inspector', 'valuer', 'surveyor',
     ];
 
     private array $accessMap = [

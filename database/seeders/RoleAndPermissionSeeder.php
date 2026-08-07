@@ -212,5 +212,12 @@ class RoleAndPermissionSeeder extends Seeder
             'view-payments',
             'view-properties',
         ]);
+
+        // ─── 16. surveyor — site plans, plot boundaries and survey drawings ───
+        $surveyor = Role::firstOrCreate(['name' => 'surveyor', 'guard_name' => 'web']);
+        $surveyor->syncPermissions([
+            'view-projects', 'view-properties', 'view-visits',
+            'upload-documents',
+        ]);
     }
 }

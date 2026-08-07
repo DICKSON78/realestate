@@ -265,7 +265,7 @@ const userRole = computed(() => page.props.auth?.user?.role || '');
 
 const isAdmin = computed(() => ['super_admin', 'ceo', 'director'].includes(userRole.value));
 const isAdminOrManager = computed(() => ['super_admin', 'ceo', 'director', 'branch_manager'].includes(userRole.value));
-const canManageClients = computed(() => !['agent', 'sales_officer', 'site_officer', 'receptionist', 'customer_support'].includes(userRole.value));
+const canManageClients = computed(() => !['agent', 'sales_officer', 'site_officer', 'receptionist', 'customer_support', 'surveyor', 'inspector', 'valuer'].includes(userRole.value));
 const canManageContracts = computed(() => isAdminOrManager.value);
 const canManageLeads = computed(() => !['accountant'].includes(userRole.value));
 const canViewFinance = computed(() => ['super_admin', 'ceo', 'director', 'branch_manager', 'accountant'].includes(userRole.value));

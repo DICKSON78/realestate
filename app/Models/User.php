@@ -44,6 +44,7 @@ class User extends Authenticatable
     public function assignedTickets(): HasMany { return $this->hasMany(SupportTicket::class, 'assigned_to'); }
     public function client(): HasOne { return $this->hasOne(Client::class); }
     public function clients(): HasMany { return $this->hasMany(Client::class); }
+    public function employee(): HasOne { return $this->hasOne(Employee::class); }
     public function activities(): HasMany { return $this->hasMany(Activity::class); }
     public function notificationPreference(): MorphOne { return $this->morphOne(NotificationPreference::class, 'notifiable'); }
     public function auditLogs(): HasMany { return $this->hasMany(AuditLog::class); }

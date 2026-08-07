@@ -27,6 +27,7 @@ class UserSeeder extends Seeder
         'valuer' => 'valuer',
         'customer_support' => 'customer_support',
         'client' => 'client',
+        'surveyor' => 'surveyor',
     ];
 
     public function run(): void
