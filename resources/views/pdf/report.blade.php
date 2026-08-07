@@ -179,6 +179,6 @@
     </table>
 @endif
 
-<div class="footer">REMS — Generated {{ now()->format('d M Y H:i') }}</div>
+<div class="footer">Global Grid Surveyor Limited (GGS) — Generated {{ now()->format('d M Y H:i') }}</div>
 </body>
 </html>

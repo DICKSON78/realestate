@@ -10,7 +10,8 @@ class PaymentService
 {
     public function __construct(
         private AuditService $audit,
-        private ActivityService $activity
+        private ActivityService $activity,
+        private JournalAutoPoster $poster
     ) {}
 
     public function record(array $data): ContractPayment
@@ -51,6 +52,7 @@ class PaymentService
         }
 
         $this->activity->log("Payment {$payment->id} verified", $payment);
+        $this->poster->postPayment($payment);
         return $payment;
     }
 

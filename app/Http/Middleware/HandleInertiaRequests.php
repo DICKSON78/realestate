@@ -23,7 +23,10 @@ class HandleInertiaRequests extends Middleware
                 'error' => $request->session()->get('flash.error'),
             ],
             'notifications' => $request->user()
-                ? Activity::latest()->take(5)->get()
+                ? Activity::when(
+                    $request->user()->branch_id && !in_array($request->user()->role, ['super_admin', 'ceo', 'director']),
+                    fn ($q) => $q->where('branch_id', $request->user()->branch_id)
+                )->latest()->take(3)->get()
                 : [],
         ]);
     }

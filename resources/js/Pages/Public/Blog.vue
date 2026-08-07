@@ -6,7 +6,7 @@
             <div class="max-w-7xl mx-auto px-6 relative z-10">
                 <p class="eyebrow mb-3">NEWS, MEDIA & ADS</p>
                 <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight">
-                    The <span class="text-gold-500">REMS</span> Blog
+                    The <span class="text-gold-500">GGS</span> Blog
                 </h1>
                 <p class="text-gray-300 text-sm mt-4 max-w-xl">
                     Insights, guides and featured listings. A space for property news and advertising from across Tanzania.
@@ -97,7 +97,7 @@
                             </div>
                             <h3 class="text-base font-bold text-black leading-relaxed mb-2">{{ post.title }}</h3>
                             <p class="text-sm text-gray-500 leading-relaxed mb-4 flex-1">{{ post.excerpt || post.body?.substring(0, 140) }}</p>
-                            <p class="text-xs text-gray-400 uppercase tracking-wider font-semibold">{{ post.author_name || 'REMS' }}</p>
+                            <p class="text-xs text-gray-400 uppercase tracking-wider font-semibold">{{ post.author_name || 'GGS' }}</p>
                         </div>
                     </article>
                 </div>

@@ -26,6 +26,7 @@ use Endroid\QrCode\QrCode;
 use Endroid\QrCode\RoundBlockSizeMode;
 use Endroid\QrCode\Writer\PngWriter;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class ClientPortalController extends Controller
@@ -295,20 +296,36 @@ class ClientPortalController extends Controller
         ]);
 
         $contract = Contract::findOrFail($request->contract_id);
-        $mobileMoney = app(MobileMoneyService::class);
-        $result = $mobileMoney->initiatePayment(
-            $request->phone,
-            (float) $request->amount,
-            'Contract Payment - ' . $contract->contract_number,
-            'contract_payment',
-            $contract
-        );
 
-        if ($result['success']) {
-            return redirect()->back()->with('flash.success', 'Payment initiated. Check your phone for M-Pesa prompt.');
+        $payment = ContractPayment::create([
+            'contract_id' => $contract->id,
+            'amount' => (float) $request->amount,
+            'payment_date' => now()->toDateString(),
+            'payment_method' => 'mobile_money',
+            'reference_number' => 'PAY-' . strtoupper(Str::random(8)),
+            'status' => 'pending',
+            'notes' => 'Client initiated via M-Pesa (' . $request->phone . ') - awaiting verification.',
+        ]);
+
+        try {
+            $mobileMoney = app(MobileMoneyService::class);
+            $result = $mobileMoney->initiatePayment(
+                $request->phone,
+                (float) $request->amount,
+                'Contract Payment - ' . $contract->contract_number,
+                'contract_payment',
+                $contract
+            );
+
+            if ($result['success']) {
+                $payment->update(['transaction_id' => $result['transaction_id'] ?? null]);
+                return redirect()->back()->with('flash.success', 'Payment submitted. Check your phone for M-Pesa prompt.');
+            }
+        } catch (\Throwable $e) {
+            // Payments not yet integrated - record is kept as pending for manual verification.
         }
 
-        return redirect()->back()->with('flash.error', 'Payment initiation failed. Please try again.');
+        return redirect()->back()->with('flash.success', 'Payment submitted. It will be verified by our team shortly.');
     }
 
     public function propertyDetail($id)

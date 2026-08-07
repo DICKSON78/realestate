@@ -15,6 +15,9 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             PropertyTypeSeeder::class,
             KikweSeeder::class,
+            ChartOfAccountSeeder::class,
+            PaymentChannelSeeder::class,
+            BankAccountSeeder::class,
         ]);
     }
 }

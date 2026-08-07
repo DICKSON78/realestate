@@ -8,7 +8,7 @@
                     <div class="w-10 h-10 rounded-full bg-maroon-800 border-2 border-gold-500 flex items-center justify-center">
                         <i class="fas fa-house text-gold-500 text-sm"></i>
                     </div>
-                    <span class="text-white font-extrabold text-2xl tracking-tight">REMS</span>
+                    <span class="text-white font-extrabold text-2xl tracking-tight">GGS</span>
                 </div>
             </div>
 

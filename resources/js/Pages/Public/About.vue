@@ -4,8 +4,8 @@
             <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-gold-500/10 rounded-full blur-[120px]"></div>
             <div class="max-w-7xl mx-auto px-6 relative z-10">
                 <p class="eyebrow mb-3">WHO WE ARE</p>
-                <h1 class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">About <span class="text-gold-500">REMS</span></h1>
-                <p class="text-gray-300 text-sm mt-4 max-w-xl">Tanzania's trusted real estate management platform.</p>
+                <h1 class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">About <span class="text-gold-500">GGS</span></h1>
+                <p class="text-gray-300 text-sm mt-4 max-w-xl">Global Grid Surveyor Limited (GGS) — Tanzania's trusted property and land services platform.</p>
             </div>
         </section>
 
@@ -14,7 +14,7 @@
                 <p class="text-maroon-700 text-xs font-bold tracking-[2px] uppercase mb-3">OUR STORY</p>
                 <h2 class="text-3xl lg:text-4xl font-extrabold text-black">Built For Every Tanzanian</h2>
                 <p class="text-gray-500 text-sm mt-4 leading-relaxed">
-                    Real Estate Management System (REMS) is Tanzania's premier property management platform, serving clients across Mainland Tanzania and Zanzibar. With our headquarters in Dar es Salaam and regional branches across the country, we offer comprehensive real estate services including property sales, rentals, and property management.
+                    Global Grid Surveyor Limited (GGS) is Tanzania's premier property and surveying company, serving clients across Mainland Tanzania and Zanzibar. With our headquarters in Dar es Salaam and regional branches across the country, we offer comprehensive services including land surveying, property sales, rentals, and property management.
                 </p>
             </div>
 
@@ -36,7 +36,7 @@
 
             <div>
                 <p class="text-maroon-700 text-xs font-bold tracking-[2px] uppercase mb-6">OUR TEAM</p>
-                <h2 class="text-2xl lg:text-3xl font-extrabold text-black mb-8">The People Behind REMS</h2>
+                <h2 class="text-2xl lg:text-3xl font-extrabold text-black mb-8">The People Behind GGS</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     <div v-for="u in users" :key="u.id" class="bg-white p-6 rounded-2xl border border-gray-100 hover:border-gold-500/40 hover:shadow-lg transition-all text-center">
                         <div class="w-16 h-16 bg-maroon-800 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-gold-500">

@@ -121,11 +121,11 @@
             </div>
         </section>
 
-        <!-- ── WHY CHOOSE REMS ── -->
+        <!-- ── WHY CHOOSE GGS ── -->
         <section class="bg-gray-50 py-20 lg:py-28" id="why">
             <div class="max-w-7xl mx-auto px-6">
                 <div class="text-center mb-14">
-                    <p class="text-maroon-700 text-xs font-bold tracking-[2px] uppercase mb-3">WHY CHOOSE REMS</p>
+                    <p class="text-maroon-700 text-xs font-bold tracking-[2px] uppercase mb-3">WHY CHOOSE GGS</p>
                     <h2 class="text-3xl lg:text-4xl font-extrabold text-black">Built for Tanzania</h2>
                     <p class="text-gray-500 text-sm mt-4 max-w-xl mx-auto">
                         A trustworthy partner that helps you own property across Mainland Tanzania and Zanzibar.
@@ -260,7 +260,7 @@
                             </span>
                             <span class="absolute bottom-3 left-3 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/90 text-maroon-800">{{ post.category || 'News' }}</span>
                         </div>
-                        <p class="text-xs text-gray-400 font-semibold tracking-[1px] uppercase mb-1">{{ post.author_name || 'REMS' }} · {{ formatDate(post.published_at) }}</p>
+                        <p class="text-xs text-gray-400 font-semibold tracking-[1px] uppercase mb-1">{{ post.author_name || 'GGS' }} · {{ formatDate(post.published_at) }}</p>
                         <h3 class="text-sm font-bold text-black leading-relaxed">{{ post.title }}</h3>
                     </article>
                 </div>
@@ -280,7 +280,7 @@
                         Own Your Property <span class="text-gold-500">Today</span>
                     </h2>
                     <p class="text-gray-400 text-sm mt-6 leading-relaxed max-w-xl mx-auto">
-                        Take control of your real estate journey with our all-in-one platform. Join hundreds of clients already building with REMS.
+                        Take control of your real estate journey with our all-in-one platform. Join hundreds of clients already building with GGS.
                     </p>
                     <div class="mt-10 flex flex-wrap gap-4 justify-center">
                         <Link href="/our-properties" class="btn-pill">
@@ -304,7 +304,7 @@
                             Fast & Reliable <span class="text-gold-500">Property Handover</span>.
                         </h2>
                         <p class="text-gray-300 text-base mt-6 leading-relaxed max-w-md">
-                            &ldquo;REMS transformed how I found and financed my plot. From first site visit to signing the contract, everything was seamless and transparent.&rdquo;
+                            &ldquo;GGS transformed how I found and financed my plot. From first site visit to signing the contract, everything was seamless and transparent.&rdquo;
                         </p>
                         <div class="mt-8">
                             <Link href="/our-properties" class="btn-pill">

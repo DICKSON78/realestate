@@ -18,7 +18,7 @@ class BlogPostSeeder extends Seeder
                 'body' => "Tanzania's real estate market continues to grow rapidly, driven by urbanisation, infrastructure projects and a young population. In this guide we walk through due diligence, title verification and payment planning.\n\nAlways confirm that a plot has a clean title (Hati ya Ardhi or CCM number), verify the survey plan, and deal only with registered property firms. With flexible payment plans, buying land has never been more accessible.",
                 'image_path' => 'images/blog/buying-land.jpg',
                 'video_url' => 'https://cdn.pixabay.com/video/2021/01/05/61193-497862950_large.mp4',
-                'author_name' => 'REMS Marketing',
+                'author_name' => 'GGS Marketing',
                 'published_at' => now()->subDays(3),
             ],
             [
@@ -29,7 +29,7 @@ class BlogPostSeeder extends Seeder
                 'body' => "Take a video walk-through of our Kibada development. Located in a fast-growing part of Dar es Salaam, this project features surveyed plots, all-weather access roads and reliable utilities.\n\nUnits are limited and interest has been high. Book a site visit with our team to see the plots in person.",
                 'image_path' => 'images/blog/kibada.jpg',
                 'video_url' => 'https://cdn.pixabay.com/video/2022/05/04/115980-706323936_large.mp4',
-                'author_name' => 'REMS Marketing',
+                'author_name' => 'GGS Marketing',
                 'published_at' => now()->subDays(6),
             ],
             [
@@ -37,10 +37,10 @@ class BlogPostSeeder extends Seeder
                 'slug' => 'how-to-finance-your-first-property',
                 'category' => 'Finance',
                 'excerpt' => 'Flexible payment plans, instalments and smart budgeting — learn how to own your first plot or home without the stress.',
-                'body' => "Owning property is a milestone, but financing it can feel overwhelming. REMS offers flexible instalment plans tailored to your budget. Start with a small reservation fee, then spread the balance over a period that works for you.\n\nRemember to factor in transfer fees, survey costs and legal documentation when budgeting.",
+                'body' => "Owning property is a milestone, but financing it can feel overwhelming. GGS offers flexible instalment plans tailored to your budget. Start with a small reservation fee, then spread the balance over a period that works for you.\n\nRemember to factor in transfer fees, survey costs and legal documentation when budgeting.",
                 'image_path' => 'images/blog/finance.jpg',
                 'video_url' => null,
-                'author_name' => 'REMS Marketing',
+                'author_name' => 'GGS Marketing',
                 'published_at' => now()->subDays(10),
             ],
             [
@@ -51,7 +51,7 @@ class BlogPostSeeder extends Seeder
                 'body' => "Data from across the country shows strong demand in five key regions. Dar es Salaam remains the commercial hub, Dodoma grows with the capital city move, while Mwanza, Arusha and Zanzibar attract tourism and trade investment.\n\nEach region offers a different risk and return profile. Our team can help match you with the right opportunity.",
                 'image_path' => 'images/blog/regions.jpg',
                 'video_url' => null,
-                'author_name' => 'REMS Research',
+                'author_name' => 'GGS Research',
                 'published_at' => now()->subDays(14),
             ],
             [
@@ -62,7 +62,7 @@ class BlogPostSeeder extends Seeder
                 'body' => "A site visit is the most important step before buying. Verify the actual plot size against the survey, check neighbouring developments, confirm access to water and electricity, and inspect road conditions during the rainy season.\n\nBook a visit through our website and a member of our team will guide you through the whole process.",
                 'image_path' => 'images/blog/site-visit.jpg',
                 'video_url' => null,
-                'author_name' => 'REMS Sales',
+                'author_name' => 'GGS Sales',
                 'published_at' => now()->subDays(18),
             ],
             [
@@ -73,7 +73,7 @@ class BlogPostSeeder extends Seeder
                 'body' => "Building a home is a journey. Start with proper planning permission, hire licensed contractors, and source materials carefully. Track your budget closely and inspect progress at every stage.\n\nWatch the video for a full walk-through of the process from plot to keys.",
                 'image_path' => 'images/blog/building-home.jpg',
                 'video_url' => 'https://cdn.pixabay.com/video/2023/10/17/185341-875417497_large.mp4',
-                'author_name' => 'REMS Construction',
+                'author_name' => 'GGS Construction',
                 'published_at' => now()->subDays(22),
             ],
         ];

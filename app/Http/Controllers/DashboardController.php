@@ -65,7 +65,10 @@ class DashboardController extends Controller
 
         $recentLeads = (clone $leadQuery)->with('assignedTo')->latest()->take(5)->get();
         $recentVisits = (clone $visitQuery)->with('client', 'assignedOfficer')->latest()->take(5)->get();
-        $recentActivities = Activity::latest()->take(10)->get();
+        $recentActivities = Activity::when(
+            $user->branch_id && !in_array($user->role, ['super_admin', 'ceo', 'director']),
+            fn ($q) => $q->where('branch_id', $user->branch_id)
+        )->latest()->take(10)->get();
 
         $monthlyRevenue = (clone $contractQuery)
             ->select(DB::raw("DATE_FORMAT(start_date, '%b %Y') as month"), DB::raw('sum(total_amount) as total'))

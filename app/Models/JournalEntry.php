@@ -12,7 +12,7 @@ class JournalEntry extends Model
     protected $branchScopeStrategy = 'direct';
 
     protected $fillable = [
-        'entry_number', 'date', 'description', 'branch_id',
+        'entry_number', 'date', 'description', 'type', 'branch_id',
         'reference_type', 'reference_id', 'created_by', 'status',
     ];
 

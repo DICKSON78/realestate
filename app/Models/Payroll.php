@@ -20,7 +20,7 @@ class Payroll extends Model
         'other_deductions', 'total_deductions',
         'net_pay',
         'allowances', 'deductions', 'net_salary',
-        'status', 'paid_at', 'payment_method', 'payment_reference', 'notes',
+        'status', 'paid_at', 'payment_method', 'payment_channel_id', 'bank_account_id', 'payment_reference', 'notes',
     ];
 
     protected function casts(): array
@@ -48,4 +48,6 @@ class Payroll extends Model
     }
 
     public function employee(): BelongsTo { return $this->belongsTo(Employee::class); }
+    public function channel(): BelongsTo { return $this->belongsTo(PaymentChannel::class, 'payment_channel_id'); }
+    public function bankAccount(): BelongsTo { return $this->belongsTo(BankAccount::class); }
 }

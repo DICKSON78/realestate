@@ -14,6 +14,7 @@ class ContractPayment extends Model
     protected $branchScopeStrategy = 'contract.property.project';
     protected $fillable = [
         'contract_id', 'amount', 'payment_date', 'payment_method',
+        'payment_channel_id', 'bank_account_id',
         'reference_number', 'transaction_id', 'status', 'verified_at',
         'verified_by', 'notes', 'received_by',
     ];
@@ -31,4 +32,6 @@ class ContractPayment extends Model
     public function receivedBy(): BelongsTo { return $this->belongsTo(User::class, 'received_by'); }
     public function verifiedBy(): BelongsTo { return $this->belongsTo(User::class, 'verified_by'); }
     public function installments(): HasMany { return $this->hasMany(Installment::class); }
+    public function channel(): BelongsTo { return $this->belongsTo(PaymentChannel::class, 'payment_channel_id'); }
+    public function bankAccount(): BelongsTo { return $this->belongsTo(BankAccount::class); }
 }

@@ -82,6 +82,9 @@
                             <td class="re-td-muted">{{ formatDate(pmt.payment_date) }}</td>
                             <td class="py-4 px-5 text-right">
                                 <div class="flex items-center justify-end gap-1" @click.stop>
+                                    <button v-if="pmt.status === 'pending'" @click="verify(pmt)" class="btn-icon-green" title="Verify">
+                                        <i class="fas fa-check-circle text-sm"></i>
+                                    </button>
                                     <Link :href="`/payments/${pmt.id}`" class="btn-icon-blue" title="View"><i class="fas fa-eye text-sm"></i></Link>
                                     <Link :href="`/payments/${pmt.id}/edit`" class="btn-icon-blue" title="Edit"><i class="fas fa-edit text-sm"></i></Link>
                                     <button @click="confirmDelete(pmt)" class="btn-icon-red" title="Delete"><i class="fas fa-trash text-sm"></i></button>
@@ -191,6 +194,11 @@ const deleting = ref(false);
 function confirmDelete(payment) {
     deletingPayment.value = payment;
     showDeleteModal.value = true;
+}
+
+function verify(payment) {
+    if (!window.confirm(`Verify payment of ${formatMoney(payment.amount)} for ${payment.contract?.client?.first_name} ${payment.contract?.client?.last_name}?`)) return;
+    router.post(`/payments/${payment.id}/verify`);
 }
 
 function destroy() {

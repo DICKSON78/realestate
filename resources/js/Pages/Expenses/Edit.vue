@@ -51,6 +51,24 @@
                             <label class="form-label">Date <span class="text-red-500">*</span></label>
                             <input v-model="form.incurred_date" type="date" required class="form-input">
                         </div>
+                        <div>
+                            <label class="form-label">Payment Channel</label>
+                            <select v-model="form.payment_channel_id" class="form-input">
+                                <option value="">— Select channel —</option>
+                                <option v-for="c in channels" :key="c.id" :value="c.id">{{ c.name }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Bank Account</label>
+                            <select v-model="form.bank_account_id" class="form-input">
+                                <option value="">— Select bank account —</option>
+                                <option v-for="b in bankAccounts" :key="b.id" :value="b.id">{{ b.bank_name }} · {{ b.account_number }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Reference Number</label>
+                            <input v-model="form.reference_number" type="text" class="form-input" placeholder="e.g. invoice no.">
+                        </div>
                         <div class="md:col-span-2">
                             <label class="form-label">Description <span class="text-red-500">*</span></label>
                             <input v-model="form.description" type="text" required class="form-input" placeholder="What was this expense for?">
@@ -74,13 +92,16 @@
 <script setup>
 import { Link, useForm } from '@inertiajs/vue3';
 import PageHeader from '../../Components/PageHeader.vue';
-const props = defineProps({ expense: Object, branches: Array, categories: Array });
+const props = defineProps({ expense: Object, branches: Array, categories: Array, channels: Array, bankAccounts: Array });
 const form = useForm({
     branch_id: props.expense.branch_id || '',
     category: props.expense.category,
     amount: props.expense.amount,
     incurred_date: props.expense.incurred_date,
     description: props.expense.description,
+    payment_channel_id: props.expense.payment_channel_id || '',
+    bank_account_id: props.expense.bank_account_id || '',
+    reference_number: props.expense.reference_number || '',
 });
 function submit() { form.put(`/expenses/${props.expense.id}`, { preserveScroll: true }); }
 </script>

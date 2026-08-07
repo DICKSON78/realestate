@@ -134,7 +134,7 @@ class AccountingController extends Controller
             ->get()->sum(fn($c) => $c->balance);
         $totalAssets = $propertyAssets + $cashInBank + $receivables;
 
-        $pendingPayments = (float) ContractPayment::where('status', 'unverified')->sum('amount');
+        $pendingPayments = (float) ContractPayment::where('status', 'pending')->sum('amount');
         $unpaidPayroll = (float) Payroll::where('status', 'pending')->sum('net_pay');
         $unpaidCommissions = (float) Commission::whereNotIn('status', ['paid'])->sum('commission_amount');
         $totalLiabilities = $pendingPayments + $unpaidPayroll + $unpaidCommissions;
@@ -187,7 +187,7 @@ class AccountingController extends Controller
             ->get()->sum(fn($c) => $c->balance);
         $accounts->push(['account' => 'Accounts Receivable', 'type' => 'Asset', 'debit' => $receivables, 'credit' => 0]);
 
-        $pendingPayments = (float) ContractPayment::where('status', 'unverified')->sum('amount');
+        $pendingPayments = (float) ContractPayment::where('status', 'pending')->sum('amount');
         $accounts->push(['account' => 'Unverified Payments', 'type' => 'Liability', 'debit' => 0, 'credit' => $pendingPayments]);
 
         $unpaidPayroll = (float) Payroll::where('status', 'pending')->sum('net_pay');
@@ -337,7 +337,7 @@ class AccountingController extends Controller
             ->get()->sum(fn($c) => $c->balance);
         $totalAssets = $propertyAssets + $cashInBank + $receivables;
 
-        $pendingPayments = (float) ContractPayment::where('status', 'unverified')->sum('amount');
+        $pendingPayments = (float) ContractPayment::where('status', 'pending')->sum('amount');
         $unpaidPayroll = (float) Payroll::where('status', 'pending')->sum('net_pay');
         $unpaidCommissions = (float) Commission::whereNotIn('status', ['paid'])->sum('commission_amount');
         $totalLiabilities = $pendingPayments + $unpaidPayroll + $unpaidCommissions;
@@ -384,7 +384,7 @@ class AccountingController extends Controller
             ->get()->sum(fn($c) => $c->balance);
         $accounts->push(['account' => 'Accounts Receivable', 'type' => 'Asset', 'debit' => $receivables, 'credit' => 0]);
 
-        $pendingPayments = (float) ContractPayment::where('status', 'unverified')->sum('amount');
+        $pendingPayments = (float) ContractPayment::where('status', 'pending')->sum('amount');
         $accounts->push(['account' => 'Unverified Payments', 'type' => 'Liability', 'debit' => 0, 'credit' => $pendingPayments]);
 
         $unpaidPayroll = (float) Payroll::where('status', 'pending')->sum('net_pay');

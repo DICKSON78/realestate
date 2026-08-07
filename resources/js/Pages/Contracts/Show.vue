@@ -310,11 +310,25 @@
                     <label class="form-label">Payment Method</label>
                     <select v-model="paymentForm.payment_method" class="form-input" required>
                         <option value="">Select method</option>
-                        <option value="cash">Cash</option>
-                        <option value="mpesa">M-Pesa</option>
+                        <option value="mobile_money">Mobile Money</option>
                         <option value="bank_transfer">Bank Transfer</option>
+                        <option value="card">Card</option>
+                        <option value="cash">Cash</option>
                         <option value="cheque">Cheque</option>
-                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">Channel</label>
+                    <select v-model="paymentForm.payment_channel_id" class="form-input">
+                        <option value="">Select channel (optional)</option>
+                        <option v-for="ch in props.channels" :key="ch.id" :value="ch.id">{{ ch.name }}</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">Bank Account</label>
+                    <select v-model="paymentForm.bank_account_id" class="form-input">
+                        <option value="">Select bank account (optional)</option>
+                        <option v-for="ba in props.bankAccounts" :key="ba.id" :value="ba.id">{{ ba.bank_name }} &middot; {{ ba.account_number }}</option>
                     </select>
                 </div>
                 <div>
@@ -357,7 +371,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import { formatMoney, formatDate, statusClass, formatNumber } from '../../helpers.js';
 import AppModal from '../../Components/AppModal.vue';
 
-const props = defineProps({ contract: Object });
+const props = defineProps({ contract: Object, channels: Array, bankAccounts: Array });
 
 const showDeleteModal = ref(false);
 const deleting = ref(false);
@@ -378,6 +392,8 @@ const paymentForm = useForm({
     contract_id: props.contract.id,
     amount: '',
     payment_method: '',
+    payment_channel_id: '',
+    bank_account_id: '',
     payment_date: new Date().toISOString().split('T')[0],
     reference_number: '',
     notes: '',

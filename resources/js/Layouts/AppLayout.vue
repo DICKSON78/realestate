@@ -82,9 +82,17 @@
                     <i class="fas fa-receipt"></i>
                     <span>Expenses</span>
                 </Link>
-                <Link v-if="canViewFinance" href="/commissions" class="yt-link" :class="{ active: isActive('/commissions') }">
+                <Link v-if="canViewFinance" href="/finance/posho" class="yt-link" :class="{ active: isActive('/finance/posho') }">
                     <i class="fas fa-hand-holding-usd"></i>
+                    <span>Posho</span>
+                </Link>
+                <Link v-if="canViewFinance" href="/commissions" class="yt-link" :class="{ active: isActive('/commissions') }">
+                    <i class="fas fa-percentage"></i>
                     <span>Commissions</span>
+                </Link>
+                <Link v-if="canViewFinance" href="/finance/reconciliation" class="yt-link" :class="{ active: isActive('/finance/reconciliation') }">
+                    <i class="fas fa-balance-scale"></i>
+                    <span>Reconciliation</span>
                 </Link>
                 <Link v-if="canViewFinance" href="/accounting" class="yt-link" :class="{ active: isActive('/accounting') }">
                     <i class="fas fa-book"></i>
@@ -104,6 +112,14 @@
                 <Link v-if="isAdmin" href="/settings/blog" class="yt-link" :class="{ active: isActive('/settings/blog') }">
                     <i class="fas fa-newspaper"></i>
                     <span>Blog</span>
+                </Link>
+                <Link v-if="isAdmin" href="/settings/banks" class="yt-link" :class="{ active: isActive('/settings/banks') }">
+                    <i class="fas fa-university"></i>
+                    <span>Banks</span>
+                </Link>
+                <Link v-if="isAdmin" href="/settings/channels" class="yt-link" :class="{ active: isActive('/settings/channels') }">
+                    <i class="fas fa-wallet"></i>
+                    <span>Channels</span>
                 </Link>
                 <Link v-if="isAdmin" href="/settings/profile" class="yt-link" :class="{ active: isActive('/settings') }">
                     <i class="fas fa-cog"></i>

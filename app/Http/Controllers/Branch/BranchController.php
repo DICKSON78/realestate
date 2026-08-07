@@ -447,7 +447,7 @@ class BranchController extends Controller
     public function activity(Request $request)
     {
         $branchId = $this->branchId($request);
-        $activities = Activity::whereHas('causer', fn($q) => $q->where('branch_id', $branchId))
+        $activities = Activity::where('branch_id', $branchId)
             ->latest()->take(50)->get();
         return Inertia::render('Branch/Activity', ['activities' => $activities]);
     }

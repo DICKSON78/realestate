@@ -35,7 +35,7 @@ return [
     'africastalking' => [
         'username' => env('AFRICASTALKING_USERNAME', 'sandbox'),
         'api_key' => env('AFRICASTALKING_API_KEY'),
-        'from' => env('AFRICASTALKING_FROM', 'REMS'),
+        'from' => env('AFRICASTALKING_FROM', 'GGS'),
     ],
 
     'mailgun' => [

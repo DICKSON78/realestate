@@ -10,7 +10,7 @@
             <!-- Logo and Title -->
             <div class="text-center mb-8">
                 <AuthLogo />
-                <span class="text-2xl font-bold" style="color: #541A1A;">REMS</span>
+                <span class="text-2xl font-bold" style="color: #541A1A;">GGS</span>
                 <h1 class="text-2xl font-bold text-gray-800 mt-1">Create Account</h1>
                 <p class="text-gray-600 mt-2">Join the real estate management platform</p>
             </div>
@@ -176,7 +176,7 @@ onMounted(() => {
     100% { transform: translateX(100%); }
 }
 
-/* Casfeta primary button pattern (REMS maroon) */
+/* Casfeta primary button pattern (GGS maroon) */
 .btn-primary {
     background: #541A1A;
     transition: all 0.2s;

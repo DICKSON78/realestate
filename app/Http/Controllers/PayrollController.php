@@ -130,6 +130,7 @@ class PayrollController extends Controller
     {
         $payroll = Payroll::findOrFail($id);
         $payroll->update(['status' => 'paid', 'paid_at' => now()]);
+        app(\App\Services\JournalAutoPoster::class)->postPayroll($payroll);
         return back()->with('flash.success', 'Payroll marked as paid.');
     }
 

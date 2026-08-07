@@ -26,7 +26,7 @@
                     </div>
                     <div>
                         <label class="form-label">Author Name</label>
-                        <input v-model="form.author_name" type="text" class="form-input" placeholder="e.g. REMS Marketing">
+                        <input v-model="form.author_name" type="text" class="form-input" placeholder="e.g. GGS Marketing">
                     </div>
                 </div>
 

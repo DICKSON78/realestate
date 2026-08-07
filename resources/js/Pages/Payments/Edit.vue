@@ -43,11 +43,25 @@
                         <div>
                             <label class="form-label">Method <span class="text-red-500">*</span></label>
                             <select v-model="form.payment_method" required class="form-input">
-                                <option value="cash">Cash</option>
-                                <option value="mpesa">M-Pesa</option>
+                                <option value="mobile_money">Mobile Money</option>
                                 <option value="bank_transfer">Bank Transfer</option>
+                                <option value="card">Card</option>
+                                <option value="cash">Cash</option>
                                 <option value="cheque">Cheque</option>
-                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Payment Channel</label>
+                            <select v-model="form.payment_channel_id" class="form-input">
+                                <option value="">— Select channel —</option>
+                                <option v-for="c in channels" :key="c.id" :value="c.id">{{ c.name }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label">Bank Account</label>
+                            <select v-model="form.bank_account_id" class="form-input">
+                                <option value="">— Select bank account —</option>
+                                <option v-for="b in bankAccounts" :key="b.id" :value="b.id">{{ b.bank_name }} · {{ b.account_number }}</option>
                             </select>
                         </div>
                         <div>
@@ -82,11 +96,13 @@
 import { Link, useForm } from '@inertiajs/vue3';
 import PageHeader from '../../Components/PageHeader.vue';
 
-const props = defineProps({ payment: Object, contracts: Array });
+const props = defineProps({ payment: Object, contracts: Array, channels: Array, bankAccounts: Array });
 const form = useForm({
     contract_id: props.payment.contract_id || '',
     amount: props.payment.amount,
-    payment_method: props.payment.payment_method,
+    payment_method: props.payment.payment_method || 'mobile_money',
+    payment_channel_id: props.payment.payment_channel_id || '',
+    bank_account_id: props.payment.bank_account_id || '',
     payment_date: props.payment.payment_date,
     reference_number: props.payment.reference_number || '',
     notes: props.payment.notes || '',

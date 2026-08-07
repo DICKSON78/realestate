@@ -51,7 +51,7 @@ class RealEstateNotification extends Notification implements ShouldQueue
             $mail->action($this->actionText, $this->actionUrl);
         }
 
-        return $mail->line('Thank you for using REMS.');
+        return $mail->line('Thank you for using Global Grid Surveyor Limited (GGS).');
     }
 
     public function toSms(object $notifiable): ?array

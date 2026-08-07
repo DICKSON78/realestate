@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountingController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\BankAccountController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\BulkImportController;
 use App\Http\Controllers\ChartOfAccountController;
@@ -12,18 +13,23 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\LeaveController;
 use App\Http\Controllers\NotificationPreferenceController;
+use App\Http\Controllers\PaymentChannelController;
 use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\PoshoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\ReconciliationController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController as SettingsUserController;
 use App\Models\Activity;
+use App\Models\BankAccount;
 use App\Models\Branch;
 use App\Models\Client;
 use App\Models\Contract;
 use App\Models\ContractPayment;
 use App\Models\Lead;
+use App\Models\PaymentChannel;
 use App\Models\Project;
 use App\Models\Property;
 use App\Models\PropertyType;
@@ -235,7 +241,11 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
     Route::get('/contracts/{id}', function ($id) {
         $contract = Contract::with(['client', 'property', 'payments', 'installmentPlan.installments', 'plots'])->findOrFail($id);
         $contract->append('plot_list', 'balance');
-        return Inertia::render('Contracts/Show', ['contract' => $contract]);
+        return Inertia::render('Contracts/Show', [
+            'contract' => $contract,
+            'channels' => PaymentChannel::where('is_active', true)->orderBy('name')->get(),
+            'bankAccounts' => BankAccount::where('is_active', true)->orderBy('bank_name')->get(),
+        ]);
     })->name('contracts.show');
 
     Route::get('/contracts/{id}/pdf', function ($id) {
@@ -263,6 +273,7 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
 
         \App\Models\Activity::create([
             'user_id' => auth()->id(),
+            'branch_id' => auth()->user()?->branch_id,
             'description' => "Contract {$contract->contract_number} moved to {$data['status']}",
             'type' => 'contract_status_change',
             'logable_type' => Contract::class,
@@ -410,7 +421,7 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
     Route::get('/payments', function () {
         $payments = ContractPayment::with('contract.client')->orderBy('created_at', 'desc')->get();
         $total = $payments->where('status', 'verified')->sum('amount');
-        $pending = $payments->where('status', 'unverified')->sum('amount');
+        $pending = $payments->where('status', 'pending')->sum('amount');
         return Inertia::render('Payments/Index', ['payments' => $payments, 'stats' => ['total_collected' => $total, 'pending' => $pending, 'overdue' => 0]]);
     })->name('payments.index');
 
@@ -419,7 +430,9 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
         $data = $r->validate([
             'contract_id' => 'required|exists:contracts,id',
             'amount' => 'required|numeric|min:0.01',
-            'payment_method' => 'required|in:cash,mpesa,bank_transfer,cheque,other',
+            'payment_method' => 'required|in:mobile_money,bank_transfer,card,cash,cheque',
+            'payment_channel_id' => 'nullable|exists:payment_channels,id',
+            'bank_account_id' => 'nullable|exists:bank_accounts,id',
             'payment_date' => 'required|date',
             'reference_number' => 'nullable|string|max:255',
             'notes' => 'nullable|string|max:1000',
@@ -428,6 +441,8 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
             'contract_id' => $data['contract_id'],
             'amount' => $data['amount'],
             'payment_method' => $data['payment_method'],
+            'payment_channel_id' => $data['payment_channel_id'] ?? null,
+            'bank_account_id' => $data['bank_account_id'] ?? null,
             'payment_date' => $data['payment_date'],
             'reference_number' => $data['reference_number'] ?? null,
             'notes' => $data['notes'] ?? null,
@@ -439,6 +454,8 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
     Route::get('/payments/create', function () {
         return Inertia::render('Payments/Create', [
             'contracts' => App\Models\Contract::with('client', 'property')->orderBy('created_at', 'desc')->get(),
+            'channels' => App\Models\PaymentChannel::where('is_active', true)->orderBy('name')->get(),
+            'bankAccounts' => App\Models\BankAccount::where('is_active', true)->orderBy('bank_name')->get(),
         ]);
     })->name('payments.create');
 
@@ -446,6 +463,8 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
         return Inertia::render('Payments/Edit', [
             'payment' => App\Models\ContractPayment::with('contract.client', 'contract.property')->findOrFail($id),
             'contracts' => App\Models\Contract::with('client', 'property')->orderBy('created_at', 'desc')->get(),
+            'channels' => App\Models\PaymentChannel::where('is_active', true)->orderBy('name')->get(),
+            'bankAccounts' => App\Models\BankAccount::where('is_active', true)->orderBy('bank_name')->get(),
         ]);
     })->name('payments.edit');
 
@@ -453,7 +472,9 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
         $data = $r->validate([
             'contract_id' => 'required|exists:contracts,id',
             'amount' => 'required|numeric|min:0.01',
-            'payment_method' => 'required|in:cash,mpesa,bank_transfer,cheque,other',
+            'payment_method' => 'required|in:mobile_money,bank_transfer,card,cash,cheque',
+            'payment_channel_id' => 'nullable|exists:payment_channels,id',
+            'bank_account_id' => 'nullable|exists:bank_accounts,id',
             'payment_date' => 'required|date',
             'reference_number' => 'nullable|string|max:255',
             'notes' => 'nullable|string|max:1000',
@@ -542,6 +563,7 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
         $lead->update(['stage' => $r->stage]);
         \App\Models\Activity::create([
             'user_id' => auth()->id(),
+            'branch_id' => auth()->user()?->branch_id,
             'description' => "Lead {$lead->full_name} moved from {$oldStage} to {$r->stage}",
             'type' => 'lead_stage_change',
             'logable_type' => \App\Models\Lead::class,
@@ -701,9 +723,44 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
 
     // Payments
     Route::get('/payments/{id}', function ($id) {
-        $payment = ContractPayment::with('contract.client', 'contract.property')->findOrFail($id);
-        return Inertia::render('Payments/Show', ['payment' => $payment]);
+        $payment = ContractPayment::with(
+            'contract.client',
+            'contract.property',
+            'contract.installmentPlan.installments',
+            'contract.payments',
+            'receivedBy',
+            'verifiedBy',
+            'channel',
+            'bankAccount'
+        )->findOrFail($id);
+        $contract = $payment->contract;
+        return Inertia::render('Payments/Show', [
+            'payment' => $payment,
+            'contractStats' => [
+                'total_amount' => $contract->total_amount,
+                'total_paid' => $contract->payments->where('status', 'verified')->sum('amount'),
+                'balance' => max(0, $contract->total_amount - $contract->payments->where('status', 'verified')->sum('amount')),
+                'installment_count' => $contract->installmentPlan ? $contract->installmentPlan->installments->count() : 0,
+                'next_installment' => $contract->installmentPlan?->installments->where('status', 'pending')->sortBy('due_date')->first(),
+            ],
+        ]);
     })->name('payments.show');
+
+    Route::post('/payments/{id}/verify', function ($id) {
+        $payment = ContractPayment::findOrFail($id);
+        if ($payment->status !== 'pending') {
+            return redirect()->back()->with('flash.error', 'Only pending payments can be verified.');
+        }
+        app(\App\Services\PaymentService::class)->verify($payment);
+        return redirect("/payments/{$payment->id}")->with('flash.success', 'Payment verified successfully.');
+    })->name('payments.verify');
+
+    Route::post('/payments/{id}/receipt', function ($id) {
+        $payment = ContractPayment::with('contract.client', 'contract.property')->findOrFail($id);
+        app(\App\Services\ActivityService::class)->log('Payment receipt downloaded', $payment);
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('pdf.payment_receipt', compact('payment'));
+        return $pdf->download('receipt-' . ($payment->reference_number ?? 'payment-' . $payment->id) . '.pdf');
+    })->name('payments.receipt');
 
     Route::delete('/payments/{id}', function ($id) {
         ContractPayment::findOrFail($id)->delete();
@@ -1004,6 +1061,22 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
     Route::put('/settings/blog/{id}', [BlogController::class, 'update'])->name('settings.blog.update');
     Route::delete('/settings/blog/{id}', [BlogController::class, 'destroy'])->name('settings.blog.destroy');
 
+    // Settings: Payment Channels
+    Route::get('/settings/channels', [PaymentChannelController::class, 'index'])->name('settings.channels.index');
+    Route::get('/settings/channels/create', [PaymentChannelController::class, 'create'])->name('settings.channels.create');
+    Route::post('/settings/channels', [PaymentChannelController::class, 'store'])->name('settings.channels.store');
+    Route::get('/settings/channels/{channel}/edit', [PaymentChannelController::class, 'edit'])->name('settings.channels.edit');
+    Route::put('/settings/channels/{channel}', [PaymentChannelController::class, 'update'])->name('settings.channels.update');
+    Route::delete('/settings/channels/{channel}', [PaymentChannelController::class, 'destroy'])->name('settings.channels.destroy');
+
+    // Settings: Bank Accounts
+    Route::get('/settings/banks', [BankAccountController::class, 'index'])->name('settings.banks.index');
+    Route::get('/settings/banks/create', [BankAccountController::class, 'create'])->name('settings.banks.create');
+    Route::post('/settings/banks', [BankAccountController::class, 'store'])->name('settings.banks.store');
+    Route::get('/settings/banks/{bankAccount}/edit', [BankAccountController::class, 'edit'])->name('settings.banks.edit');
+    Route::put('/settings/banks/{bankAccount}', [BankAccountController::class, 'update'])->name('settings.banks.update');
+    Route::delete('/settings/banks/{bankAccount}', [BankAccountController::class, 'destroy'])->name('settings.banks.destroy');
+
     // HR: Employees
     Route::get('/hr/employees', [EmployeeController::class, 'index'])->name('hr.employees.index');
     Route::get('/hr/employees/create', [EmployeeController::class, 'create'])->name('hr.employees.create');
@@ -1053,30 +1126,61 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
     })->name('expenses.index');
 
     Route::get('/expenses/create', function () {
-        return \Inertia\Inertia::render('Expenses/Create', ['branches' => \App\Models\Branch::orderBy('name')->get(), 'categories' => ['Marketing', 'Utilities', 'Transport', 'Office Supplies', 'Salaries', 'Maintenance', 'Food & Entertainment', 'Other']]);
+        return \Inertia\Inertia::render('Expenses/Create', [
+            'branches' => \App\Models\Branch::orderBy('name')->get(),
+            'categories' => ['Marketing', 'Utilities', 'Transport', 'Office Supplies', 'Salaries', 'Maintenance', 'Food & Entertainment', 'Other'],
+            'channels' => \App\Models\PaymentChannel::where('is_active', true)->orderBy('name')->get(),
+            'bankAccounts' => \App\Models\BankAccount::where('is_active', true)->orderBy('bank_name')->get(),
+        ]);
     })->name('expenses.create');
 
     Route::post('/expenses', function (Request $r) {
-        $data = $r->validate(['branch_id' => 'nullable|exists:branches,id', 'category' => 'required', 'description' => 'required', 'amount' => 'required|numeric|min:0', 'incurred_date' => 'required|date']);
+        $data = $r->validate([
+            'branch_id' => 'nullable|exists:branches,id',
+            'category' => 'required',
+            'description' => 'required',
+            'amount' => 'required|numeric|min:0',
+            'incurred_date' => 'required|date',
+            'payment_channel_id' => 'nullable|exists:payment_channels,id',
+            'bank_account_id' => 'nullable|exists:bank_accounts,id',
+            'reference_number' => 'nullable|string|max:255',
+        ]);
         $data['created_by'] = auth()->id();
-        \App\Models\Expense::create($data);
+        $expense = \App\Models\Expense::create($data);
+        app(\App\Services\JournalAutoPoster::class)->postExpense($expense);
         return redirect('/expenses')->with('flash.success', 'Expense recorded successfully.');
     })->name('expenses.store');
 
     Route::get('/expenses/{id}', function ($id) {
-        $expense = App\Models\Expense::with('branch', 'createdBy', 'approvedBy')->findOrFail($id);
+        $expense = App\Models\Expense::with('branch', 'createdBy', 'approvedBy', 'channel', 'bankAccount')->findOrFail($id);
         return \Inertia\Inertia::render('Expenses/Show', ['expense' => $expense]);
     })->name('expenses.show');
 
     Route::get('/expenses/{id}/edit', function ($id) {
-        $expense = App\Models\Expense::findOrFail($id);
-        return \Inertia\Inertia::render('Expenses/Edit', ['expense' => $expense, 'branches' => \App\Models\Branch::orderBy('name')->get(), 'categories' => ['Marketing', 'Utilities', 'Transport', 'Office Supplies', 'Salaries', 'Maintenance', 'Food & Entertainment', 'Other']]);
+        $expense = App\Models\Expense::with('channel', 'bankAccount')->findOrFail($id);
+        return \Inertia\Inertia::render('Expenses/Edit', [
+            'expense' => $expense,
+            'branches' => \App\Models\Branch::orderBy('name')->get(),
+            'categories' => ['Marketing', 'Utilities', 'Transport', 'Office Supplies', 'Salaries', 'Maintenance', 'Food & Entertainment', 'Other'],
+            'channels' => \App\Models\PaymentChannel::where('is_active', true)->orderBy('name')->get(),
+            'bankAccounts' => \App\Models\BankAccount::where('is_active', true)->orderBy('bank_name')->get(),
+        ]);
     })->name('expenses.edit');
 
     Route::put('/expenses/{id}', function (Request $r, $id) {
         $expense = App\Models\Expense::findOrFail($id);
-        $data = $r->validate(['branch_id' => 'nullable|exists:branches,id', 'category' => 'required', 'description' => 'required', 'amount' => 'required|numeric|min:0', 'incurred_date' => 'required|date']);
+        $data = $r->validate([
+            'branch_id' => 'nullable|exists:branches,id',
+            'category' => 'required',
+            'description' => 'required',
+            'amount' => 'required|numeric|min:0',
+            'incurred_date' => 'required|date',
+            'payment_channel_id' => 'nullable|exists:payment_channels,id',
+            'bank_account_id' => 'nullable|exists:bank_accounts,id',
+            'reference_number' => 'nullable|string|max:255',
+        ]);
         $expense->update($data);
+        app(\App\Services\JournalAutoPoster::class)->postExpense($expense);
         return redirect("/expenses/{$id}")->with('flash.success', 'Expense updated successfully.');
     })->name('expenses.update');
 
@@ -1148,6 +1252,25 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
         Route::post('/journal-entries', [JournalEntryController::class, 'store']);
         Route::get('/journal-entries/{entry}', [JournalEntryController::class, 'show'])->name('journal-entries.show');
         Route::delete('/journal-entries/{entry}', [JournalEntryController::class, 'destroy']);
+    });
+
+    // Finance: Posho
+    Route::prefix('finance')->name('finance.')->group(function () {
+        Route::get('/posho', [\App\Http\Controllers\PoshoController::class, 'index'])->name('posho.index');
+        Route::get('/posho/create', [\App\Http\Controllers\PoshoController::class, 'create'])->name('posho.create');
+        Route::post('/posho', [\App\Http\Controllers\PoshoController::class, 'store'])->name('posho.store');
+        Route::post('/posho/{posho}/mark-paid', [\App\Http\Controllers\PoshoController::class, 'markPaid'])->name('posho.mark-paid');
+        Route::delete('/posho/{posho}', [\App\Http\Controllers\PoshoController::class, 'destroy'])->name('posho.destroy');
+
+        // Reconciliation
+        Route::get('/reconciliation', [\App\Http\Controllers\ReconciliationController::class, 'index'])->name('reconciliation.index');
+        Route::post('/reconciliation', [\App\Http\Controllers\ReconciliationController::class, 'store'])->name('reconciliation.store');
+        Route::get('/reconciliation/{statement}', [\App\Http\Controllers\ReconciliationController::class, 'show'])->name('reconciliation.show');
+        Route::post('/reconciliation/{statement}/auto-match', [\App\Http\Controllers\ReconciliationController::class, 'autoMatch'])->name('reconciliation.auto-match');
+        Route::post('/reconciliation/lines/{line}/match', [\App\Http\Controllers\ReconciliationController::class, 'match'])->name('reconciliation.match');
+        Route::post('/reconciliation/lines/{line}/unmatch', [\App\Http\Controllers\ReconciliationController::class, 'unmatch'])->name('reconciliation.unmatch');
+        Route::post('/reconciliation/lines/{line}/exclude', [\App\Http\Controllers\ReconciliationController::class, 'exclude'])->name('reconciliation.exclude');
+        Route::delete('/reconciliation/{statement}', [\App\Http\Controllers\ReconciliationController::class, 'destroy'])->name('reconciliation.destroy');
     });
 
     // ─── Branch Portal ───
