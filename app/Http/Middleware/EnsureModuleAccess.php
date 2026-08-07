@@ -27,6 +27,7 @@ class EnsureModuleAccess
         '/settings/banks' => ['super_admin', 'ceo', 'director', 'accountant', 'branch_manager'],
         '/settings/channels' => ['super_admin', 'ceo', 'director', 'accountant', 'branch_manager'],
         '/finance' => ['super_admin', 'ceo', 'director', 'accountant', 'branch_manager'],
+        '/payments' => ['super_admin', 'ceo', 'director', 'accountant', 'branch_manager'],
     ];
 
     public function handle(Request $request, Closure $next): Response

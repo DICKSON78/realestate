@@ -30,6 +30,14 @@ return [
         'shortcode' => env('MPESA_SHORTCODE', '174379'),
         'environment' => env('MPESA_ENVIRONMENT', 'sandbox'),
         'callback_url' => env('MPESA_CALLBACK_URL', 'https://your-domain.com/api/payments/mpesa/callback'),
+        'public_key' => env('MPESA_PUBLIC_KEY'),
+    ],
+
+    'payables' => [
+        \App\Models\Contract::class,
+        \App\Models\Reservation::class,
+        \App\Models\RouteBooking::class,
+        \App\Models\Quotation::class,
     ],
 
     'africastalking' => [

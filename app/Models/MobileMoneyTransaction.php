@@ -9,7 +9,7 @@ class MobileMoneyTransaction extends Model
 {
     protected $fillable = [
         'payable_type', 'payable_id', 'provider', 'transaction_id', 'phone',
-        'amount', 'reference', 'description', 'status', 'response',
+        'amount', 'reference', 'checkout_request_id', 'description', 'status', 'response',
         'result_code', 'result_description', 'completed_at',
     ];
 

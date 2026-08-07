@@ -126,15 +126,18 @@ class MpesaProvider implements PaymentProvider
 
         $transactionId = '';
         $phone = '';
+        $amount = null;
         foreach ($metadata as $item) {
             if ($item['Name'] === 'MpesaReceiptNumber') $transactionId = $item['Value'] ?? '';
             if ($item['Name'] === 'PhoneNumber') $phone = $item['Value'] ?? '';
+            if ($item['Name'] === 'Amount') $amount = $item['Value'] ?? null;
         }
 
         return [
             'success' => $resultCode === 0,
             'transaction_id' => $transactionId,
             'phone' => $phone,
+            'amount' => $amount !== null ? (float) $amount : null,
             'result_code' => $resultCode,
             'result_description' => $stkCallback['ResultDesc'] ?? '',
             'checkout_request_id' => $stkCallback['CheckoutRequestID'] ?? '',

@@ -31,13 +31,21 @@ Route::name('api.')->group(function () {
     // Mobile Money Callback (no auth — M-Pesa servers call this)
     Route::post('payments/mpesa/callback', function (\Illuminate\Http\Request $r) {
         $service = app(\App\Services\MobileMoneyService::class);
+
+        if (!$service->verifyCallbackSignature($r->getContent(), $r->header('Signature'))) {
+            \Illuminate\Support\Facades\Log::warning('Rejected M-Pesa callback with invalid signature');
+
+            return response()->json(['ResultCode' => 1, 'ResultDesc' => 'Invalid signature'], 403);
+        }
+
         $result = $service->handleCallback($r->all());
         \Illuminate\Support\Facades\Log::info('M-Pesa callback', $result);
+
         return response()->json(['ResultCode' => 0, 'ResultDesc' => 'Success']);
     });
 
-    // Authenticated
-    Route::middleware('auth:sanctum')->group(function () {
+    // Authenticated (staff only; client role is served by the web client portal)
+    Route::middleware(['auth:sanctum', 'scope.branch', 'api.access'])->group(function () {
         // Auth
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::get('auth/user', [AuthController::class, 'user']);
@@ -82,7 +90,13 @@ Route::name('api.')->group(function () {
             $service = app(\App\Services\MobileMoneyService::class);
             $payable = null;
             if ($data['payable_type'] && $data['payable_id']) {
-                $payable = app($data['payable_type'])::find($data['payable_id']);
+                if (!in_array($data['payable_type'], config('services.payables', []))) {
+                    return response()->json(['message' => 'Invalid payable type.'], 422);
+                }
+                $payable = $data['payable_type']::find($data['payable_id']);
+                if (!$payable) {
+                    return response()->json(['message' => 'Payable not found.'], 422);
+                }
             }
             $result = $service->initiatePayment($data['phone'], $data['amount'], $data['reference'], $data['description'], $payable);
             return response()->json($result);

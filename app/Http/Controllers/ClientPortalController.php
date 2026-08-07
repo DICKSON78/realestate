@@ -295,7 +295,17 @@ class ClientPortalController extends Controller
             'phone' => 'required|string',
         ]);
 
-        $contract = Contract::findOrFail($request->contract_id);
+        $client = auth()->user()->client;
+
+        if (!$client) {
+            return redirect()->back()->with('flash.error', 'Client profile not found.');
+        }
+
+        $contract = $client->contracts()->find($request->contract_id);
+
+        if (!$contract) {
+            return redirect()->back()->with('flash.error', 'Contract not found.');
+        }
 
         $payment = ContractPayment::create([
             'contract_id' => $contract->id,
