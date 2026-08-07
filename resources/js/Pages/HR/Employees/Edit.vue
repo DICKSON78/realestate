@@ -99,6 +99,70 @@
                     </div>
                 </div>
 
+                <div class="p-6 bg-gray-50">
+                    <div class="flex items-center mb-6">
+                        <div class="h-10 w-10 bg-maroon-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-money-check-alt text-maroon-800"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-900">Payroll &amp; Statutory Details</h3>
+                            <p class="text-sm text-gray-600">Bank account, TIN, NSSF/NHIF and allowances</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="form-label">TIN</label>
+                            <input v-model="form.tin" class="form-input" placeholder="e.g. 123-456-789">
+                        </div>
+                        <div>
+                            <label class="form-label">NSSF Number</label>
+                            <input v-model="form.nssf_number" class="form-input" placeholder="e.g. 20-1234567-8">
+                        </div>
+                        <div>
+                            <label class="form-label">NHIF Number</label>
+                            <input v-model="form.nhif_number" class="form-input" placeholder="e.g. 60-1234567-8">
+                        </div>
+                        <div>
+                            <label class="form-label">Bank Name</label>
+                            <input v-model="form.bank_name" class="form-input" placeholder="e.g. CRDB Bank">
+                        </div>
+                        <div>
+                            <label class="form-label">Account Name</label>
+                            <input v-model="form.bank_account_name" class="form-input" placeholder="e.g. John Doe">
+                        </div>
+                        <div>
+                            <label class="form-label">Account Number</label>
+                            <input v-model="form.bank_account_number" class="form-input" placeholder="e.g. 01500012345678">
+                        </div>
+                        <div>
+                            <label class="form-label">Bank Branch</label>
+                            <input v-model="form.bank_branch" class="form-input" placeholder="e.g. City Centre">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
+                        <div>
+                            <label class="form-label">Housing Allowance</label>
+                            <input v-model="form.housing_allowance" type="number" step="0.01" class="form-input" placeholder="0.00">
+                        </div>
+                        <div>
+                            <label class="form-label">Transport Allowance</label>
+                            <input v-model="form.transport_allowance" type="number" step="0.01" class="form-input" placeholder="0.00">
+                        </div>
+                        <div>
+                            <label class="form-label">Medical Allowance</label>
+                            <input v-model="form.medical_allowance" type="number" step="0.01" class="form-input" placeholder="0.00">
+                        </div>
+                        <div>
+                            <label class="form-label">Meal Allowance</label>
+                            <input v-model="form.meal_allowance" type="number" step="0.01" class="form-input" placeholder="0.00">
+                        </div>
+                        <div>
+                            <label class="form-label">Other Allowances</label>
+                            <input v-model="form.other_allowances" type="number" step="0.01" class="form-input" placeholder="0.00">
+                        </div>
+                    </div>
+                </div>
+
                 <div class="sticky bottom-0 bg-white px-6 py-5 border-t border-gray-200 flex justify-end gap-3">
                     <Link :href="`/hr/employees/${employee.id}`" class="btn-secondary">
                         <i class="fas fa-times"></i> Cancel
@@ -130,6 +194,18 @@ const form = ref({
     hire_date: props.employee.hire_date || '',
     salary: props.employee.salary || '',
     status: props.employee.status || 'active',
+    tin: props.employee.tin || '',
+    nssf_number: props.employee.nssf_number || '',
+    nhif_number: props.employee.nhif_number || '',
+    bank_name: props.employee.bank_name || '',
+    bank_account_name: props.employee.bank_account_name || '',
+    bank_account_number: props.employee.bank_account_number || '',
+    bank_branch: props.employee.bank_branch || '',
+    housing_allowance: props.employee.housing_allowance || '',
+    transport_allowance: props.employee.transport_allowance || '',
+    medical_allowance: props.employee.medical_allowance || '',
+    meal_allowance: props.employee.meal_allowance || '',
+    other_allowances: props.employee.other_allowances || '',
 });
 const processing = ref(false);
 

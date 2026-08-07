@@ -169,6 +169,62 @@
                     </div>
                 </div>
 
+                <!-- Statutory & Bank -->
+                <div class="section-card">
+                    <div class="section-card-header">
+                        <div class="section-icon bg-maroon-100">
+                            <i class="fas fa-money-check-alt text-maroon-800"></i>
+                        </div>
+                        <div>
+                            <h3 class="section-title-text">Payroll &amp; Statutory</h3>
+                            <p class="section-subtitle-text">Bank, TIN and allowances</p>
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-3">
+                        <div class="kv-row">
+                            <span class="k">TIN</span>
+                            <span class="v">{{ employee.tin || '-' }}</span>
+                        </div>
+                        <div class="kv-row">
+                            <span class="k">NSSF No.</span>
+                            <span class="v">{{ employee.nssf_number || '-' }}</span>
+                        </div>
+                        <div class="kv-row">
+                            <span class="k">NHIF No.</span>
+                            <span class="v">{{ employee.nhif_number || '-' }}</span>
+                        </div>
+                        <div class="kv-row">
+                            <span class="k">Bank</span>
+                            <span class="v">{{ employee.bank_name || '-' }}<span v-if="employee.bank_branch"> ({{ employee.bank_branch }})</span></span>
+                        </div>
+                        <div class="kv-row">
+                            <span class="k">Account</span>
+                            <span class="v">{{ employee.bank_account_name || '-' }} · {{ employee.bank_account_number || '-' }}</span>
+                        </div>
+                        <div class="border-t border-gray-100 my-2"></div>
+                        <div class="kv-row">
+                            <span class="k">Housing Allowance</span>
+                            <span class="v">{{ formatMoney(employee.housing_allowance) }}</span>
+                        </div>
+                        <div class="kv-row">
+                            <span class="k">Transport Allowance</span>
+                            <span class="v">{{ formatMoney(employee.transport_allowance) }}</span>
+                        </div>
+                        <div class="kv-row">
+                            <span class="k">Medical Allowance</span>
+                            <span class="v">{{ formatMoney(employee.medical_allowance) }}</span>
+                        </div>
+                        <div class="kv-row">
+                            <span class="k">Meal Allowance</span>
+                            <span class="v">{{ formatMoney(employee.meal_allowance) }}</span>
+                        </div>
+                        <div class="kv-row">
+                            <span class="k">Other Allowances</span>
+                            <span class="v">{{ formatMoney(employee.other_allowances) }}</span>
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
             <div class="lg:col-span-2 space-y-6">

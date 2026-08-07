@@ -8,6 +8,7 @@ use App\Services\PayrollService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PayrollController extends Controller
 {
@@ -15,20 +16,25 @@ class PayrollController extends Controller
     {
         $period = $request->period ?? now()->format('Y-m');
 
-        $payrolls = Payroll::with('employee')
+        $payrolls = Payroll::with('employee.branch')
             ->where('period', $period)
             ->orderBy('created_at', 'desc')
             ->paginate(15);
 
+        $base = Payroll::where('period', $period);
         $stats = [
-            'totalGross' => (float) Payroll::where('period', $period)->sum('gross_pay'),
-            'totalNet' => (float) Payroll::where('period', $period)->sum('net_pay'),
-            'paid' => (float) Payroll::where('period', $period)->where('status', 'paid')->sum('net_pay'),
-            'pending' => (float) Payroll::where('period', $period)->where('status', 'pending')->sum('net_pay'),
-            'totalPaye' => (float) Payroll::where('period', $period)->sum('paye_tax'),
-            'totalNssf' => (float) Payroll::where('period', $period)->sum('nssf_employee'),
-            'totalNhif' => (float) Payroll::where('period', $period)->sum('nhif'),
-            'employeeCount' => Payroll::where('period', $period)->count(),
+            'totalGross' => (float) $base->sum('gross_pay'),
+            'totalNet' => (float) $base->sum('net_pay'),
+            'paid' => (float) (clone $base)->where('status', 'paid')->sum('net_pay'),
+            'pending' => (float) (clone $base)->where('status', 'pending')->sum('net_pay'),
+            'totalPaye' => (float) $base->sum('paye_tax'),
+            'totalNssf' => (float) $base->sum('nssf_employee'),
+            'totalNhif' => (float) $base->sum('nhif'),
+            'totalEmployerCost' => (float) $base->sum('employer_cost'),
+            'totalNssfEmployer' => (float) $base->sum('nssf_employer'),
+            'totalSdl' => (float) $base->sum('sdl'),
+            'totalWcf' => (float) $base->sum('wcf'),
+            'employeeCount' => $base->count(),
         ];
 
         return Inertia::render('HR/Payroll/Index', [
@@ -84,44 +90,37 @@ class PayrollController extends Controller
             'medical_allowance' => 'nullable|numeric|min:0',
             'meal_allowance' => 'nullable|numeric|min:0',
             'other_allowances' => 'nullable|numeric|min:0',
+            'overtime_hours' => 'nullable|numeric|min:0',
+            'overtime_rate' => 'nullable|numeric|min:0',
+            'bonus' => 'nullable|numeric|min:0',
+            'commission' => 'nullable|numeric|min:0',
+            'salary_advance' => 'nullable|numeric|min:0',
+            'loan_deduction' => 'nullable|numeric|min:0',
+            'wht_tax' => 'nullable|numeric|min:0',
             'other_deductions' => 'nullable|numeric|min:0',
         ]);
 
-        $basic = (float) $payroll->basic_salary;
-        $housing = (float) ($data['housing_allowance'] ?? $payroll->housing_allowance);
-        $transport = (float) ($data['transport_allowance'] ?? $payroll->transport_allowance);
-        $medical = (float) ($data['medical_allowance'] ?? $payroll->medical_allowance);
-        $meal = (float) ($data['meal_allowance'] ?? $payroll->meal_allowance);
-        $otherAllow = (float) ($data['other_allowances'] ?? $payroll->other_allowances);
-        $otherDed = (float) ($data['other_deductions'] ?? $payroll->other_deductions);
+        $input = [
+            'basic_salary' => (float) $payroll->basic_salary,
+            'housing_allowance' => (float) ($data['housing_allowance'] ?? $payroll->housing_allowance),
+            'transport_allowance' => (float) ($data['transport_allowance'] ?? $payroll->transport_allowance),
+            'medical_allowance' => (float) ($data['medical_allowance'] ?? $payroll->medical_allowance),
+            'meal_allowance' => (float) ($data['meal_allowance'] ?? $payroll->meal_allowance),
+            'other_allowances' => (float) ($data['other_allowances'] ?? $payroll->other_allowances),
+            'overtime_hours' => (float) ($data['overtime_hours'] ?? $payroll->overtime_hours),
+            'overtime_rate' => (float) ($data['overtime_rate'] ?? $payroll->overtime_rate),
+            'bonus' => (float) ($data['bonus'] ?? $payroll->bonus),
+            'commission' => (float) ($data['commission'] ?? $payroll->commission),
+            'salary_advance' => (float) ($data['salary_advance'] ?? $payroll->salary_advance),
+            'loan_deduction' => (float) ($data['loan_deduction'] ?? $payroll->loan_deduction),
+            'other_deductions' => (float) ($data['other_deductions'] ?? $payroll->other_deductions),
+            'wht_tax' => isset($data['wht_tax']) ? (float) $data['wht_tax'] : $payroll->wht_tax,
+        ];
 
         $service = new PayrollService();
-        $nssf = $service->calculateNssf($basic);
-        $nhif = $service->calculateNhif($basic);
-        $grossPay = $basic + $housing + $transport + $medical + $meal + $otherAllow;
-        $taxableIncome = $grossPay - $nssf['employee'];
-        $paye = $service->calculatePaye(max(0, $taxableIncome));
-        $totalDeductions = $nssf['employee'] + $nhif + $paye + $otherDed;
-        $netPay = round($grossPay - $totalDeductions, 2);
+        $computed = $service->compute($input);
 
-        $payroll->update([
-            'housing_allowance' => $housing,
-            'transport_allowance' => $transport,
-            'medical_allowance' => $medical,
-            'meal_allowance' => $meal,
-            'other_allowances' => $otherAllow,
-            'other_deductions' => $otherDed,
-            'gross_pay' => $grossPay,
-            'nssf_employee' => $nssf['employee'],
-            'nssf_employer' => $nssf['employer'],
-            'nhif' => $nhif,
-            'paye_tax' => $paye,
-            'total_deductions' => $totalDeductions,
-            'net_pay' => $netPay,
-            'allowances' => $housing + $transport + $medical + $meal + $otherAllow,
-            'deductions' => $totalDeductions,
-            'net_salary' => $netPay,
-        ]);
+        $payroll->update($computed);
 
         return back()->with('flash.success', 'Payroll updated successfully.');
     }
@@ -141,6 +140,47 @@ class PayrollController extends Controller
         return $pdf->download("payslip-{$payroll->employee->first_name}-{$payroll->period}.pdf");
     }
 
+    public function bankExport(Request $request): StreamedResponse
+    {
+        $period = $request->period ?? now()->format('Y-m');
+
+        $payrolls = Payroll::with('employee')
+            ->where('period', $period)
+            ->where('status', 'paid')
+            ->orderBy('employee_id')
+            ->get();
+
+        $filename = "bank-export-{$period}.csv";
+
+        return response()->streamDownload(function () use ($payrolls) {
+            $out = fopen('php://output', 'w');
+
+            fputcsv($out, [
+                'Employee No.', 'Employee Name', 'Bank', 'Account Name', 'Account Number', 'Branch',
+                'Gross Pay', 'Total Deductions', 'Net Pay', 'Status', 'Payslip No.',
+            ]);
+
+            foreach ($payrolls as $p) {
+                $e = $p->employee;
+                fputcsv($out, [
+                    $e->employee_number ?? '',
+                    ($e->first_name ?? '') . ' ' . ($e->last_name ?? ''),
+                    $e->bank_name ?? '',
+                    $e->bank_account_name ?? '',
+                    $e->bank_account_number ?? '',
+                    $e->bank_branch ?? '',
+                    $p->gross_pay,
+                    $p->total_deductions,
+                    $p->net_pay,
+                    $p->status,
+                    $p->payslip_number ?? '',
+                ]);
+            }
+
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv']);
+    }
+
     public function summary(Request $request)
     {
         $year = $request->year ?? now()->year;
@@ -151,6 +191,7 @@ class PayrollController extends Controller
             SUM(paye_tax) as total_paye,
             SUM(nssf_employee) as total_nssf,
             SUM(nhif) as total_nhif,
+            SUM(employer_cost) as total_employer_cost,
             COUNT(*) as employee_count
         ")->where('period', 'like', "{$year}-%")
             ->groupBy('period')
@@ -163,6 +204,7 @@ class PayrollController extends Controller
             'paye' => $monthly->sum('total_paye'),
             'nssf' => $monthly->sum('total_nssf'),
             'nhif' => $monthly->sum('total_nhif'),
+            'employerCost' => $monthly->sum('total_employer_cost'),
         ];
 
         if ($request->wantsJson()) {

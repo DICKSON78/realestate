@@ -1108,6 +1108,7 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
     // HR: Payroll
     Route::get('/hr/payroll', [PayrollController::class, 'index'])->name('hr.payroll.index');
     Route::get('/hr/payroll/reports', [PayrollController::class, 'summary'])->name('hr.payroll.reports');
+    Route::get('/hr/payroll/bank-export', [PayrollController::class, 'bankExport'])->name('hr.payroll.bank-export');
     Route::post('/hr/payroll/generate', [PayrollController::class, 'generate'])->name('hr.payroll.generate');
     Route::get('/hr/payroll/{id}', [PayrollController::class, 'show'])->name('hr.payroll.show');
     Route::get('/hr/payroll/{id}/pdf', [PayrollController::class, 'downloadPayslip'])->name('hr.payroll.pdf');

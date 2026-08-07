@@ -40,6 +40,18 @@ class EmployeeController extends Controller
             'salary' => 'required|numeric|min:0',
             'branch_id' => 'nullable|exists:branches,id',
             'user_id' => 'nullable|exists:users,id',
+            'tin' => 'nullable|string|max:50',
+            'nssf_number' => 'nullable|string|max:50',
+            'nhif_number' => 'nullable|string|max:50',
+            'bank_name' => 'nullable|string|max:255',
+            'bank_account_name' => 'nullable|string|max:255',
+            'bank_account_number' => 'nullable|string|max:255',
+            'bank_branch' => 'nullable|string|max:255',
+            'housing_allowance' => 'nullable|numeric|min:0',
+            'transport_allowance' => 'nullable|numeric|min:0',
+            'medical_allowance' => 'nullable|numeric|min:0',
+            'meal_allowance' => 'nullable|numeric|min:0',
+            'other_allowances' => 'nullable|numeric|min:0',
         ]);
 
         $data['employee_number'] = 'EMP-' . now()->format('Ymd') . '-' . str_pad(Employee::max('id') + 1, 4, '0', STR_PAD_LEFT);
@@ -101,6 +113,18 @@ class EmployeeController extends Controller
             'branch_id' => 'nullable|exists:branches,id',
             'user_id' => 'nullable|exists:users,id',
             'status' => 'nullable|string',
+            'tin' => 'nullable|string|max:50',
+            'nssf_number' => 'nullable|string|max:50',
+            'nhif_number' => 'nullable|string|max:50',
+            'bank_name' => 'nullable|string|max:255',
+            'bank_account_name' => 'nullable|string|max:255',
+            'bank_account_number' => 'nullable|string|max:255',
+            'bank_branch' => 'nullable|string|max:255',
+            'housing_allowance' => 'nullable|numeric|min:0',
+            'transport_allowance' => 'nullable|numeric|min:0',
+            'medical_allowance' => 'nullable|numeric|min:0',
+            'meal_allowance' => 'nullable|numeric|min:0',
+            'other_allowances' => 'nullable|numeric|min:0',
         ]);
 
         $employee->update($data);

@@ -3,66 +3,78 @@
 namespace App\Services;
 
 use App\Models\Employee;
+use Illuminate\Support\Str;
 
 class PayrollService
 {
-    const NSSF_EMPLOYEE_RATE = 0.10;
-    const NSSF_EMPLOYER_RATE = 0.10;
-    const NSSF_MAX_CONTRIBUTION = 18000;
-
     public function calculatePaye(float $taxableIncome): float
     {
-        // Tanzania PAYE brackets 2024/2025
-        $brackets = [
-            [270000, 0, 0.00],
-            [520000, 0, 0.09],
-            [760000, 22500, 0.20],
-            [1000000, 70500, 0.25],
-        ];
-
+        $brackets = config('payroll.paye_brackets');
+        $topRate = config('payroll.paye_top_rate');
         $tax = 0;
         $previousUpper = 0;
 
         foreach ($brackets as [$upper, $baseTax, $rate]) {
-            if ($taxableIncome > $previousUpper) {
-                $amountInBracket = min($taxableIncome, $upper) - $previousUpper;
-                if ($amountInBracket > 0) {
-                    $tax = $baseTax + ($amountInBracket * $rate);
-                }
+            if ($taxableIncome <= $previousUpper) {
+                break;
+            }
+            $amountInBracket = min($taxableIncome, $upper) - $previousUpper;
+            if ($amountInBracket > 0) {
+                $tax = $baseTax + ($amountInBracket * $rate);
             }
             $previousUpper = $upper;
         }
 
-        if ($taxableIncome > 1000000) {
-            $tax += ($taxableIncome - 1000000) * 0.30;
+        $topBase = $brackets[count($brackets) - 1][0];
+        if ($taxableIncome > $topBase) {
+            $baseTax = $brackets[count($brackets) - 1][1];
+            $tax = $baseTax + (($topBase - $brackets[count($brackets) - 2][0]) * $brackets[count($brackets) - 1][2]) + (($taxableIncome - $topBase) * $topRate);
         }
 
-        return round($tax, 2);
+        return round(max(0, $tax), 2);
     }
 
-    public function calculateNhif(float $basicSalary): float
+    public function calculateNhif(float $grossPay): float
     {
-        // Tanzania NHIF rates
-        return match (true) {
-            $basicSalary < 100000 => 5000,
-            $basicSalary < 200000 => 8000,
-            $basicSalary < 300000 => 12000,
-            $basicSalary < 400000 => 16000,
-            $basicSalary < 500000 => 20000,
-            $basicSalary < 600000 => 24000,
-            $basicSalary < 700000 => 28000,
-            $basicSalary < 800000 => 32000,
-            $basicSalary < 900000 => 36000,
-            $basicSalary < 1000000 => 40000,
-            default => 50000,
-        };
+        $schedule = config('payroll.nhif_schedule', []);
+        $max = config('payroll.nhif_max', 50000);
+
+        $amount = $max;
+        foreach ($schedule as $limit => $rate) {
+            if ($grossPay < $limit) {
+                $amount = $rate;
+                break;
+            }
+        }
+
+        return round($amount, 2);
     }
 
-    public function calculateNssf(float $basicSalary): array
+    public function calculateNssf(float $grossPay): array
     {
-        $employee = round(min($basicSalary * self::NSSF_EMPLOYEE_RATE, self::NSSF_MAX_CONTRIBUTION), 2);
-        $employer = round(min($basicSalary * self::NSSF_EMPLOYER_RATE, self::NSSF_MAX_CONTRIBUTION), 2);
+        $employeeRate = config('payroll.nssf_employee_rate', 0.10);
+        $employerRate = config('payroll.nssf_employer_rate', 0.10);
+        $ceiling = config('payroll.nssf_ceiling', 0);
+
+        $employee = round($grossPay * $employeeRate, 2);
+        $employer = round($grossPay * $employerRate, 2);
+
+        if ($ceiling > 0) {
+            $employee = min($employee, round($ceiling * $employeeRate, 2));
+            $employer = min($employer, round($ceiling * $employerRate, 2));
+        }
+
         return ['employee' => $employee, 'employer' => $employer];
+    }
+
+    public function calculateSdl(float $grossPay): float
+    {
+        return round($grossPay * config('payroll.sdl_rate', 0), 2);
+    }
+
+    public function calculateWcf(float $grossPay): float
+    {
+        return round($grossPay * config('payroll.wcf_rate', 0), 2);
     }
 
     public function generatePayroll(Employee $employee, string $period): array
@@ -74,37 +86,101 @@ class PayrollService
         $meal = (float) $employee->meal_allowance;
         $other = (float) $employee->other_allowances;
 
-        $grossPay = $basicSalary + $housing + $transport + $medical + $meal + $other;
-
-        $nssf = $this->calculateNssf($basicSalary);
-        $nhif = $this->calculateNhif($basicSalary);
-        $taxableIncome = $grossPay - $nssf['employee'];
-        $paye = $this->calculatePaye(max(0, $taxableIncome));
-
-        $totalDeductions = $nssf['employee'] + $nhif + $paye;
-        $netPay = round($grossPay - $totalDeductions, 2);
-
-        return [
-            'employee_id' => $employee->id,
-            'period' => $period,
+        $payload = $this->compute([
             'basic_salary' => $basicSalary,
             'housing_allowance' => $housing,
             'transport_allowance' => $transport,
             'medical_allowance' => $medical,
             'meal_allowance' => $meal,
             'other_allowances' => $other,
+            'overtime_hours' => 0,
+            'overtime_rate' => 0,
+            'overtime_pay' => 0,
+            'bonus' => 0,
+            'commission' => 0,
+            'salary_advance' => 0,
+            'loan_deduction' => 0,
+            'wht_tax' => null,
+            'other_deductions' => 0,
+        ]);
+
+        $payload['employee_id'] = $employee->id;
+        $payload['period'] = $period;
+        $payload['payslip_number'] = 'PSL-' . preg_replace('/\D/', '', $period) . '-' . Str::padLeft((string) $employee->id, 4, '0');
+        $payload['status'] = 'pending';
+
+        return $payload;
+    }
+
+    /**
+     * Compute a full payroll breakdown from input earnings/deductions.
+     *
+     * @param array $input
+     * @return array
+     */
+    public function compute(array $input): array
+    {
+        $basic = (float) ($input['basic_salary'] ?? 0);
+        $housing = (float) ($input['housing_allowance'] ?? 0);
+        $transport = (float) ($input['transport_allowance'] ?? 0);
+        $medical = (float) ($input['medical_allowance'] ?? 0);
+        $meal = (float) ($input['meal_allowance'] ?? 0);
+        $otherAllow = (float) ($input['other_allowances'] ?? 0);
+        $overtimeHours = (float) ($input['overtime_hours'] ?? 0);
+        $overtimeRate = (float) ($input['overtime_rate'] ?? 0);
+        $overtimePay = (float) ($input['overtime_pay'] ?? ($overtimeHours * $overtimeRate));
+        $bonus = (float) ($input['bonus'] ?? 0);
+        $commission = (float) ($input['commission'] ?? 0);
+        $otherDed = (float) ($input['other_deductions'] ?? 0);
+        $salaryAdvance = (float) ($input['salary_advance'] ?? 0);
+        $loanDeduction = (float) ($input['loan_deduction'] ?? 0);
+
+        $allowances = $housing + $transport + $medical + $meal + $otherAllow;
+        $grossPay = $basic + $allowances + $overtimePay + $bonus + $commission;
+
+        $nssf = $this->calculateNssf($grossPay);
+        $nhif = $this->calculateNhif($grossPay);
+        $sdl = $this->calculateSdl($grossPay);
+        $wcf = $this->calculateWcf($grossPay);
+
+        $taxableIncome = $grossPay - $nssf['employee'];
+        $paye = $this->calculatePaye(max(0, $taxableIncome));
+
+        $allowanceWht = (float) ($input['wht_tax'] ?? round(($allowances + $bonus) * config('payroll.allowance_wht_rate', 0), 2));
+
+        $totalDeductions = $nssf['employee'] + $nhif + $paye + $allowanceWht + $otherDed + $salaryAdvance + $loanDeduction;
+        $netPay = round($grossPay - $totalDeductions, 2);
+        $employerCost = round($grossPay + $nssf['employer'] + $sdl + $wcf, 2);
+
+        return [
+            'basic_salary' => $basic,
+            'housing_allowance' => $housing,
+            'transport_allowance' => $transport,
+            'medical_allowance' => $medical,
+            'meal_allowance' => $meal,
+            'other_allowances' => $otherAllow,
+            'overtime_hours' => $overtimeHours,
+            'overtime_rate' => $overtimeRate,
+            'overtime_pay' => $overtimePay,
+            'bonus' => $bonus,
+            'commission' => $commission,
             'gross_pay' => $grossPay,
             'nssf_employee' => $nssf['employee'],
             'nssf_employer' => $nssf['employer'],
             'nhif' => $nhif,
             'paye_tax' => $paye,
-            'other_deductions' => 0,
+            'sdl' => $sdl,
+            'wcf' => $wcf,
+            'other_deductions' => $otherDed,
+            'salary_advance' => $salaryAdvance,
+            'loan_deduction' => $loanDeduction,
+            'wht_tax' => $allowanceWht,
             'total_deductions' => $totalDeductions,
             'net_pay' => $netPay,
-            'allowances' => $housing + $transport + $medical + $meal + $other,
+            'employer_cost' => $employerCost,
+            'allowances' => $allowances,
             'deductions' => $totalDeductions,
             'net_salary' => $netPay,
-            'status' => 'pending',
         ];
     }
 }

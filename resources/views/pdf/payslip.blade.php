@@ -31,7 +31,7 @@
 <body>
     <div class="header">
         <h1>PAYSLIP</h1>
-        <p>Period: {{ $payroll->period }} | Generated: {{ now()->format('d M Y') }}</p>
+        <p>Period: {{ $payroll->period }} | Payslip No: {{ $payroll->payslip_number ?? '-' }} | Generated: {{ now()->format('d M Y') }}</p>
     </div>
 
     <div class="info-grid">
@@ -73,6 +73,15 @@
             @if($payroll->other_allowances > 0)
             <tr><td>Other Allowances</td><td>{{ number_format($payroll->other_allowances, 2) }}</td></tr>
             @endif
+            @if($payroll->overtime_pay > 0)
+            <tr><td>Overtime ({{ $payroll->overtime_hours }}h @ {{ number_format($payroll->overtime_rate, 2) }})</td><td>{{ number_format($payroll->overtime_pay, 2) }}</td></tr>
+            @endif
+            @if($payroll->bonus > 0)
+            <tr><td>Bonus</td><td>{{ number_format($payroll->bonus, 2) }}</td></tr>
+            @endif
+            @if($payroll->commission > 0)
+            <tr><td>Commission</td><td>{{ number_format($payroll->commission, 2) }}</td></tr>
+            @endif
             <tr class="total-row"><td>Gross Pay</td><td>{{ number_format($payroll->gross_pay, 2) }}</td></tr>
         </tbody>
     </table>
@@ -85,6 +94,15 @@
             <tr><td>NSSF (Employee 10%)</td><td>{{ number_format($payroll->nssf_employee, 2) }}</td></tr>
             <tr><td>NHIF</td><td>{{ number_format($payroll->nhif, 2) }}</td></tr>
             <tr><td>PAYE Tax</td><td>{{ number_format($payroll->paye_tax, 2) }}</td></tr>
+            @if($payroll->wht_tax > 0)
+            <tr><td>WHT (Allowances)</td><td>{{ number_format($payroll->wht_tax, 2) }}</td></tr>
+            @endif
+            @if($payroll->salary_advance > 0)
+            <tr><td>Salary Advance</td><td>{{ number_format($payroll->salary_advance, 2) }}</td></tr>
+            @endif
+            @if($payroll->loan_deduction > 0)
+            <tr><td>Loan Installment</td><td>{{ number_format($payroll->loan_deduction, 2) }}</td></tr>
+            @endif
             @if($payroll->other_deductions > 0)
             <tr><td>Other Deductions</td><td>{{ number_format($payroll->other_deductions, 2) }}</td></tr>
             @endif
@@ -96,6 +114,16 @@
         <div class="label">NET PAY</div>
         <div class="amount">TZS {{ number_format($payroll->net_pay, 2) }}</div>
     </div>
+
+    @if($payroll->sdl > 0 || $payroll->wcf > 0 || $payroll->nssf_employer > 0)
+    <div class="bank-details">
+        <strong>Employer Contributions:</strong>
+        NSSF: {{ number_format($payroll->nssf_employer, 2) }} |
+        SDL: {{ number_format($payroll->sdl, 2) }} |
+        WCF: {{ number_format($payroll->wcf, 2) }} |
+        Total Employer Cost: TZS {{ number_format($payroll->employer_cost, 2) }}
+    </div>
+    @endif
 
     @if($payroll->employee->tin || $payroll->employee->nssf_number || $payroll->employee->nhif_number)
     <table>

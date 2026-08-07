@@ -19,7 +19,23 @@ class Employee extends Model
         'employee_number', 'user_id', 'branch_id', 'first_name', 'last_name',
         'email', 'phone', 'department', 'position', 'hire_date', 'salary', 'status',
         'annual_leave_days', 'sick_leave_days',
+        'tin', 'nssf_number', 'nhif_number',
+        'bank_name', 'bank_account_name', 'bank_account_number', 'bank_branch',
+        'housing_allowance', 'transport_allowance', 'medical_allowance', 'meal_allowance', 'other_allowances',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'salary' => 'decimal:2',
+            'housing_allowance' => 'decimal:2',
+            'transport_allowance' => 'decimal:2',
+            'medical_allowance' => 'decimal:2',
+            'meal_allowance' => 'decimal:2',
+            'other_allowances' => 'decimal:2',
+            'hire_date' => 'date',
+        ];
+    }
 
     public function user(): BelongsTo { return $this->belongsTo(User::class); }
     public function branch(): BelongsTo { return $this->belongsTo(Branch::class); }
