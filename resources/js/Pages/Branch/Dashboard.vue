@@ -1,6 +1,6 @@
 <template>
     <div>
-        <PageHeader :title="`${branchLocation} Dashboard`" :subtitle="currentDate" icon="tachometer-alt" />
+        <PageHeader :title="branchLocation" icon="tachometer-alt" />
 
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
             <div class="stat-card">
@@ -108,7 +108,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import { formatMoney, formatDate, statusClass } from '../../helpers.js';
 import PageHeader from '../../Components/PageHeader.vue';
@@ -121,10 +121,4 @@ const props = defineProps({
 
 const page = usePage();
 const branchLocation = computed(() => page.props.auth?.user?.branch?.region || page.props.auth?.user?.branch?.district || 'Branch');
-const currentDate = ref('');
-
-onMounted(() => {
-    const now = new Date();
-    currentDate.value = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-});
 </script>
