@@ -186,6 +186,22 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 pb-6">
+                                        <div class="text-xs text-gray-500 leading-relaxed">
+                                            <p class="font-semibold text-gray-700 mb-1">Verification</p>
+                                            <p>Payslip No: <span class="font-medium text-gray-900">{{ p.payslip_number || '-' }}</span> · Period: <span class="font-medium text-gray-900">{{ p.period }}</span></p>
+                                            <p>Net Pay: <span class="font-medium text-gray-900">{{ formatMoney(p.net_pay) }}</span> · Employee: <span class="font-medium text-gray-900">{{ p.employee?.first_name }} {{ p.employee?.last_name }}</span></p>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <div v-if="expandedQr" class="bg-white border border-gray-200 rounded-lg p-1.5 shadow-sm">
+                                                <img :src="expandedQr" alt="Payslip QR" class="w-20 h-20">
+                                            </div>
+                                            <div v-else class="w-20 h-20 flex items-center justify-center bg-gray-50 border border-dashed border-gray-200 rounded-lg text-gray-400">
+                                                <i class="fas fa-spinner fa-spin"></i>
+                                            </div>
+                                            <p class="text-[10px] text-gray-400 max-w-[120px] leading-snug">Scan to verify payslip authenticity</p>
+                                        </div>
+                                    </div>
                                 </td>
                             </tr>
                         </template>
@@ -348,6 +364,7 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
+import QRCode from 'qrcode';
 import { formatDate, formatMoney, statusClass } from '../../../helpers.js';
 import AppModal from '../../../Components/AppModal.vue';
 import PageHeader from '../../../Components/PageHeader.vue';
@@ -357,6 +374,41 @@ const props = defineProps({ payrolls: Object, stats: Object, currentPeriod: Stri
 const pageSize = 10;
 const currentPage = ref(1);
 const expandedId = ref(null);
+const expandedQr = ref('');
+
+function qrData(p) {
+    return [
+        'PAYSLIP',
+        p.payslip_number || String(p.id),
+        `${p.employee?.first_name || ''} ${p.employee?.last_name || ''}`,
+        p.period,
+        Number(p.gross_pay || 0).toFixed(2),
+        Number(p.net_pay || 0).toFixed(2),
+    ].join('|');
+}
+
+async function generateQr(p) {
+    expandedQr.value = '';
+    try {
+        expandedQr.value = await QRCode.toDataURL(qrData(p), {
+            margin: 1,
+            width: 160,
+            color: { dark: '#541A1A', light: '#FFFFFF' },
+        });
+    } catch {
+        expandedQr.value = '';
+    }
+}
+
+function toggleExpand(p) {
+    if (expandedId.value === p.id) {
+        expandedId.value = null;
+        expandedQr.value = '';
+    } else {
+        expandedId.value = p.id;
+        generateQr(p);
+    }
+}
 
 const filtered = computed(() => props.payrolls.data || []);
 
@@ -380,10 +432,7 @@ function goPage(pg) {
     if (pg < 1 || pg > totalPages.value) return;
     currentPage.value = pg;
     expandedId.value = null;
-}
-
-function toggleExpand(p) {
-    expandedId.value = expandedId.value === p.id ? null : p.id;
+    expandedQr.value = '';
 }
 
 function goPeriod(offset) {

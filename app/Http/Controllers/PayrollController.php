@@ -6,6 +6,12 @@ use App\Models\Employee;
 use App\Models\Payroll;
 use App\Services\PayrollService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Endroid\QrCode\Color\Color;
+use Endroid\QrCode\Encoding\Encoding;
+use Endroid\QrCode\ErrorCorrectionLevel;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\RoundBlockSizeMode;
+use Endroid\QrCode\Writer\PngWriter;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -136,7 +142,35 @@ class PayrollController extends Controller
     public function downloadPayslip($id)
     {
         $payroll = Payroll::with('employee.branch')->findOrFail($id);
-        $pdf = Pdf::loadView('pdf.payslip', ['payroll' => $payroll]);
+
+        $qrCode = null;
+        try {
+            $data = implode('|', [
+                'PAYSLIP',
+                $payroll->payslip_number ?? (string) $payroll->id,
+                ($payroll->employee->first_name ?? '') . ' ' . ($payroll->employee->last_name ?? ''),
+                $payroll->period,
+                number_format((float) $payroll->gross_pay, 2),
+                number_format((float) $payroll->net_pay, 2),
+            ]);
+            $qr = new QrCode(
+                data: $data,
+                encoding: new Encoding('UTF-8'),
+                errorCorrectionLevel: ErrorCorrectionLevel::Medium,
+                size: 180,
+                margin: 0,
+                roundBlockSizeMode: RoundBlockSizeMode::Margin,
+                foregroundColor: new Color(84, 26, 26),
+                backgroundColor: new Color(255, 255, 255),
+            );
+            $writer = new PngWriter();
+            $result = $writer->write($qr);
+            $qrCode = $result->getDataUri();
+        } catch (\Exception $e) {
+            \Log::warning('Payslip QR generation failed: ' . $e->getMessage());
+        }
+
+        $pdf = Pdf::loadView('pdf.payslip', ['payroll' => $payroll, 'qrCode' => $qrCode]);
         return $pdf->download("payslip-{$payroll->employee->first_name}-{$payroll->period}.pdf");
     }
 
