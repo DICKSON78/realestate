@@ -127,9 +127,6 @@
                     <span class="text-sm text-gray-500">{{ branchLocation }}</span>
                 </div>
                 <div class="yt-header-right">
-                    <a href="/" class="yt-btn" title="View Website">
-                        <i class="fas fa-globe"></i>
-                    </a>
                     <div class="relative" ref="notifRef">
                         <button class="notif-btn" @click.stop="notifOpen = !notifOpen">
                             <i class="fas fa-bell"></i>
