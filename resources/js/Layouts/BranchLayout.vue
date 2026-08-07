@@ -130,6 +130,24 @@
                     <a href="/" class="yt-btn" title="View Website">
                         <i class="fas fa-globe"></i>
                     </a>
+                    <div class="relative" ref="notifRef">
+                        <button class="notif-btn" @click.stop="notifOpen = !notifOpen">
+                            <i class="fas fa-bell"></i>
+                            <span v-if="notifications.length" class="notif-badge">{{ notifications.length }}</span>
+                        </button>
+                        <div v-show="notifOpen" class="notif-dropdown">
+                            <div class="notif-header">Notifications</div>
+                            <div v-if="!notifications.length" class="notif-empty">No new notifications</div>
+                            <div v-for="n in notifications" :key="n.id" class="notif-item">
+                                <div class="notif-dot"></div>
+                                <div class="notif-content">
+                                    <p class="notif-text">{{ n.description }}</p>
+                                    <p class="notif-time">{{ timeAgo(n.created_at) }}</p>
+                                </div>
+                            </div>
+                            <Link href="/activity-log" class="notif-footer">View All Activity</Link>
+                        </div>
+                    </div>
                     <div class="yt-user-icon" :title="userName">
                         <span>{{ userInitial }}</span>
                     </div>
@@ -150,18 +168,21 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import FlashToast from '../Components/FlashToast.vue';
 
 const sidebarCollapsed = ref(false);
 const mobileOpen = ref(false);
 const page = usePage();
+const notifOpen = ref(false);
+const notifRef = ref(null);
 
 const user = computed(() => page.props.auth?.user || {});
 const branchLocation = computed(() => user.value.branch?.region || user.value.branch?.district || 'Branch');
 const userName = computed(() => user.value.name || 'User');
 const userRole = computed(() => user.value.role || '');
+const notifications = computed(() => page.props.notifications || []);
 
 const userInitial = computed(() => userName.value.charAt(0).toUpperCase());
 
@@ -175,7 +196,26 @@ const canViewFinance = computed(() => ['super_admin', 'ceo', 'director', 'branch
 onMounted(() => {
     const saved = localStorage.getItem('branchSidebarCollapsed');
     if (saved === 'true') sidebarCollapsed.value = true;
+    document.addEventListener('click', onClickOutside);
 });
+
+onUnmounted(() => document.removeEventListener('click', onClickOutside));
+
+function timeAgo(date) {
+    const diff = Date.now() - new Date(date).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'just now';
+    if (mins < 60) return mins + 'm ago';
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + 'h ago';
+    const days = Math.floor(hrs / 24);
+    if (days < 7) return days + 'd ago';
+    return new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function onClickOutside(e) {
+    if (notifRef.value && !notifRef.value.contains(e.target)) notifOpen.value = false;
+}
 
 function toggleSidebar() {
     sidebarCollapsed.value = !sidebarCollapsed.value;
@@ -214,6 +254,50 @@ function isActive(path) {
     justify-content: center; transition: background 0.2s; font-size: 1.125rem;
 }
 .yt-btn:hover { background: #FEF2F2; }
+.notif-btn {
+    width: 36px; height: 36px; background: transparent; border: none;
+    cursor: pointer; border-radius: 50%; display: flex;
+    align-items: center; justify-content: center; transition: all 0.2s;
+    color: #6b7280; position: relative; flex-shrink: 0;
+}
+.notif-btn:hover { background: #FEF2F2; color: #541A1A; }
+.notif-badge {
+    position: absolute; top: 4px; right: 4px; width: 16px; height: 16px;
+    background: #ef4444; color: white; font-size: 0.5625rem; font-weight: 700;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 4px rgba(239,68,68,0.3);
+}
+.notif-dropdown {
+    position: absolute; right: 0; top: calc(100% + 8px); width: 320px;
+    background: white; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    border: 1px solid #e5e7eb; z-index: 1000; overflow: hidden;
+}
+.notif-header {
+    padding: 0.875rem 1rem; font-size: 0.8125rem; font-weight: 700;
+    color: #541A1A; border-bottom: 1px solid #f3f4f6;
+    text-transform: uppercase; letter-spacing: 0.05em;
+}
+.notif-empty { padding: 1.5rem; text-align: center; color: #9ca3af; font-size: 0.875rem; }
+.notif-item {
+    display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.75rem 1rem;
+    border-bottom: 1px solid #f3f4f6; transition: background 0.2s; cursor: pointer;
+}
+.notif-item:last-child { border-bottom: none; }
+.notif-item:hover { background: #fffbeb; }
+.notif-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #D4A853;
+    margin-top: 6px; flex-shrink: 0;
+}
+.notif-content { flex: 1; min-width: 0; }
+.notif-text { font-size: 0.8125rem; color: #1f2937; line-height: 1.4; }
+.notif-time { font-size: 0.6875rem; color: #9ca3af; margin-top: 2px; }
+.notif-footer {
+    display: block; padding: 0.75rem 1rem; text-align: center;
+    font-size: 0.8125rem; font-weight: 600; color: #541A1A;
+    border-top: 1px solid #f3f4f6; text-decoration: none;
+    transition: background 0.2s;
+}
+.notif-footer:hover { background: #FEF2F2; }
 .yt-user-icon {
     width: 32px; height: 32px; border-radius: 50%;
     background: linear-gradient(135deg, #D4A853, #b8912e);

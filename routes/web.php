@@ -1045,7 +1045,14 @@ Route::middleware(['auth', 'verified', 'scope.branch', 'module.access'])->group(
 
     // Activity Log
     Route::get('/activity-log', function () {
-        return \Inertia\Inertia::render('ActivityLog', ['activities' => \App\Models\Activity::with('user')->latest()->paginate(20)]);
+        $user = auth()->user();
+        return \Inertia\Inertia::render('ActivityLog', [
+            'activities' => \App\Models\Activity::with('user')
+                ->when(
+                    $user->branch_id && !in_array($user->role, ['super_admin', 'ceo', 'director']),
+                    fn ($q) => $q->where('branch_id', $user->branch_id)
+                )->latest()->paginate(20),
+        ]);
     })->name('activity-log');
 
     // Settings - Roles
