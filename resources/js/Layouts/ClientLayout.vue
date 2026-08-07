@@ -74,6 +74,10 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                         </div>
                     </a>
+                    <div class="header-context">
+                        <span class="header-branch" v-if="branchName">{{ branchName }}</span>
+                        <span class="header-date" v-if="currentDate">{{ currentDate }}</span>
+                    </div>
                 </div>
                 <div class="yt-header-center">
                     <div class="yt-search">
@@ -155,6 +159,8 @@ const page = usePage();
 
 const notifications = computed(() => page.props.notifications || []);
 const unreadCount = computed(() => notifications.value.filter(n => !n.read_at).length);
+const branchName = computed(() => page.props.auth?.user?.branch?.name || page.props.auth?.user?.branch?.region || page.props.auth?.user?.branch?.district || '');
+const currentDate = ref('');
 
 const userInitial = computed(() => {
     const name = page.props.auth?.user?.name || 'C';
@@ -174,6 +180,7 @@ function timeAgo(date) {
 onMounted(() => {
     const saved = localStorage.getItem('clientSidebarCollapsed');
     if (saved === 'true') sidebarCollapsed.value = true;
+    currentDate.value = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
 });
 
 function toggleSidebar() {
@@ -249,6 +256,15 @@ function doSearch() {
 }
 .yt-logo-mobile { display: none; }
 .mobile-menu-btn { display: none; }
+.header-context {
+    display: flex; flex-direction: column; justify-content: center;
+    margin-left: 14px; min-width: 0;
+}
+.header-branch {
+    font-size: 0.875rem; font-weight: 600; color: #374151;
+    white-space: nowrap; line-height: 1.15;
+}
+.header-date { font-size: 0.75rem; color: #9ca3af; white-space: nowrap; }
 
 /* ─── Sidebar ─── */
 .sidebar {

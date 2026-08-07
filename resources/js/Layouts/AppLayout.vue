@@ -142,9 +142,10 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                         </div>
                     </a>
-                </div>
-                <div class="yt-header-center">
-                    <div class="header-date" v-if="currentDate">{{ currentDate }}</div>
+                    <div class="header-context">
+                        <span class="header-branch" v-if="branchName">{{ branchName }}</span>
+                        <span class="header-date" v-if="currentDate">{{ currentDate }}</span>
+                    </div>
                 </div>
                 <div class="yt-header-right">
                     <div class="relative" ref="notifRef">
@@ -224,6 +225,7 @@ const notifications = computed(() => page.props.notifications || []);
 
 const userName = computed(() => page.props.auth?.user?.name || 'User');
 const userEmail = computed(() => page.props.auth?.user?.email || '');
+const branchName = computed(() => page.props.auth?.user?.branch?.name || '');
 
 const userInitial = computed(() => {
     const name = userName.value;
@@ -335,7 +337,15 @@ function isActive(path) {
 .dropdown-item:hover { background: #f9fafb; }
 .yt-logo-mobile { display: none; }
 .mobile-menu-btn { display: none; }
-.header-date { font-size: 0.875rem; color: #6b7280; white-space: nowrap; }
+.header-date { font-size: 0.75rem; color: #9ca3af; white-space: nowrap; }
+.header-context {
+    display: flex; flex-direction: column; justify-content: center;
+    margin-left: 14px; min-width: 0;
+}
+.header-branch {
+    font-size: 0.875rem; font-weight: 600; color: #374151;
+    white-space: nowrap; line-height: 1.15;
+}
 
 .notif-btn {
     width: 36px; height: 36px; background: transparent; border: none;
