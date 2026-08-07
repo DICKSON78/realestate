@@ -5,7 +5,7 @@
 <title>Visit Route Ticket</title>
 <style>
     @page { margin: 8mm; }
-    body { font-family: 'DejaVu Sans', sans-serif; font-size: 7pt; color: #333; line-height: 1.4; margin: 0; padding: 0; }
+    body { font-family: 'Poppins', sans-serif; font-size: 7pt; color: #333; line-height: 1.4; margin: 0; padding: 0; }
 
     .header {
         border-top: 2.5pt solid #00225f;

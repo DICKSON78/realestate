@@ -2,7 +2,7 @@
 <html>
 <head><meta charset="utf-8"><title>Quotation {{ $quotation->quotation_number }}</title>
 <style>
-    body { font-family: 'DejaVu Sans', sans-serif; font-size: 11px; color: #333; }
+    body { font-family: 'Poppins', sans-serif; font-size: 11px; color: #333; }
     .header { border-bottom: 3px solid #541A1A; padding-bottom: 15px; margin-bottom: 20px; }
     .header h1 { color: #541A1A; font-size: 22px; margin: 0; }
     .header p { color: #666; margin: 3px 0; }

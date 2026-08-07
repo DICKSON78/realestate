@@ -28,3 +28,6 @@ Thumbs.db
 
 # Separate embedded project — not part of REMS
 /bodaboda_digital/
+
+/storage/fonts/poppins_*
+/storage/fonts/installed-fonts.json

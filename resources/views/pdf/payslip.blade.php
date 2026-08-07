@@ -5,7 +5,7 @@
     <title>Payslip - {{ $payroll->period }}</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'DejaVu Sans', sans-serif; font-size: 10px; color: #1f2937; padding: 30px; }
+        body { font-family: 'Poppins', sans-serif; font-size: 10px; color: #1f2937; padding: 30px; }
         .header { text-align: center; border-bottom: 2px solid #541A1A; padding-bottom: 15px; margin-bottom: 20px; }
         .header h1 { color: #541A1A; font-size: 20px; margin-bottom: 4px; }
         .header p { color: #6b7280; font-size: 11px; }
