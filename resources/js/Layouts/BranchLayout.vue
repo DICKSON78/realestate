@@ -202,7 +202,12 @@ const userEmail = computed(() => user.value.email || '');
 const userRole = computed(() => user.value.role || '');
 const notifications = computed(() => page.props.notifications || []);
 
-const userInitial = computed(() => userName.value.charAt(0).toUpperCase());
+const userInitial = computed(() => {
+    const name = userName.value;
+    const parts = name.split(' ').filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return name.charAt(0).toUpperCase();
+});
 
 const isAdmin = computed(() => ['super_admin', 'ceo', 'director'].includes(userRole.value));
 const isAdminOrManager = computed(() => ['super_admin', 'ceo', 'director', 'branch_manager'].includes(userRole.value));
