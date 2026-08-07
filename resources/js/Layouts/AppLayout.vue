@@ -150,9 +150,6 @@
                     <a href="/" class="yt-btn" title="View Website">
                         <i class="fas fa-globe"></i>
                     </a>
-                    <button class="lang-btn" @click="toggleLang" :title="currentLang === 'en' ? 'Switch to Swahili' : 'Switch to English'">
-                        <span class="font-bold text-xs">{{ currentLang === 'en' ? 'SW' : 'EN' }}</span>
-                    </button>
 
                     <div class="relative" ref="notifRef">
                         <button class="notif-btn" @click.stop="notifOpen = !notifOpen">
@@ -226,13 +223,6 @@ const notifOpen = ref(false);
 const notifRef = ref(null);
 const userOpen = ref(false);
 const userRef = ref(null);
-const currentLang = ref(localStorage.getItem('locale') || 'en');
-
-function toggleLang() {
-    currentLang.value = currentLang.value === 'en' ? 'sw' : 'en';
-    localStorage.setItem('locale', currentLang.value);
-    window.location.reload();
-}
 
 const notifications = computed(() => page.props.notifications || []);
 
@@ -350,14 +340,6 @@ function isActive(path) {
 .yt-logo-mobile { display: none; }
 .mobile-menu-btn { display: none; }
 .header-date { font-size: 0.875rem; color: #6b7280; white-space: nowrap; }
-
-.lang-btn {
-    width: 36px; height: 36px; background: transparent; border: 1px solid #e5e7eb;
-    cursor: pointer; border-radius: 50%; display: flex;
-    align-items: center; justify-content: center; transition: all 0.2s;
-    color: #541A1A; font-family: inherit; flex-shrink: 0;
-}
-.lang-btn:hover { background: #FEF2F2; border-color: #541A1A; }
 
 .notif-btn {
     width: 36px; height: 36px; background: transparent; border: none;

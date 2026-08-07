@@ -148,14 +148,32 @@
                             <Link href="/activity-log" class="notif-footer">View All Activity</Link>
                         </div>
                     </div>
-                    <div class="yt-user-icon" :title="userName">
-                        <span>{{ userInitial }}</span>
-                    </div>
-                    <form @submit.prevent="logout" class="m-0">
-                        <button type="submit" class="yt-btn" title="Logout">
-                            <i class="fas fa-sign-out-alt"></i>
+
+                    <div class="relative" ref="userRef">
+                        <button class="user-btn" @click.stop="userOpen = !userOpen">
+                            <span class="yt-user-icon">{{ userInitial }}</span>
+                            <span class="hidden md:block text-sm font-semibold text-gray-800 max-w-[140px] truncate">{{ userName }}</span>
+                            <i class="fas fa-chevron-down text-[10px] text-gray-400 transition-transform" :class="{ 'rotate-180': userOpen }"></i>
                         </button>
-                    </form>
+                        <div v-show="userOpen" class="user-dropdown">
+                            <div class="px-4 py-3 border-b border-gray-100">
+                                <p class="text-sm font-semibold text-gray-900">{{ userName }}</p>
+                                <p class="text-xs text-gray-500">{{ userEmail }}</p>
+                            </div>
+                            <div class="py-1">
+                                <Link href="/settings/profile" class="dropdown-item" @click="userOpen = false">
+                                    <i class="fas fa-user text-sm"></i> My Profile
+                                </Link>
+                                <Link href="/activity-log" class="dropdown-item" @click="userOpen = false">
+                                    <i class="fas fa-history text-sm"></i> Activity Log
+                                </Link>
+                            </div>
+                            <div class="h-px bg-gray-100 my-1"></div>
+                            <button @click="logout" class="dropdown-item w-full text-red-600 hover:bg-red-50">
+                                <i class="fas fa-sign-out-alt text-sm"></i> Sign Out
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </header>
 
@@ -177,10 +195,13 @@ const mobileOpen = ref(false);
 const page = usePage();
 const notifOpen = ref(false);
 const notifRef = ref(null);
+const userOpen = ref(false);
+const userRef = ref(null);
 
 const user = computed(() => page.props.auth?.user || {});
 const branchLocation = computed(() => user.value.branch?.region || user.value.branch?.district || 'Branch');
 const userName = computed(() => user.value.name || 'User');
+const userEmail = computed(() => user.value.email || '');
 const userRole = computed(() => user.value.role || '');
 const notifications = computed(() => page.props.notifications || []);
 
@@ -215,6 +236,7 @@ function timeAgo(date) {
 
 function onClickOutside(e) {
     if (notifRef.value && !notifRef.value.contains(e.target)) notifOpen.value = false;
+    if (userRef.value && !userRef.value.contains(e.target)) userOpen.value = false;
 }
 
 function toggleSidebar() {
@@ -254,6 +276,27 @@ function isActive(path) {
     justify-content: center; transition: background 0.2s; font-size: 1.125rem;
 }
 .yt-btn:hover { background: #FEF2F2; }
+.user-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 3px 10px 3px 4px; border-radius: 9999px;
+    background: transparent; border: none; cursor: pointer;
+    transition: background 0.2s;
+}
+.user-btn:hover { background: #f5f5f5; }
+.user-btn span { white-space: nowrap; }
+.user-dropdown {
+    position: absolute; right: 0; top: calc(100% + 8px); width: 240px;
+    background: white; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    border: 1px solid #e5e7eb; z-index: 1000; overflow: hidden;
+    padding: 4px 0;
+}
+.dropdown-item {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 9px 16px; font-size: 0.8125rem; color: #374151;
+    text-decoration: none; transition: background 0.2s; cursor: pointer;
+    background: transparent; border: none; text-align: left;
+}
+.dropdown-item:hover { background: #f9fafb; }
 .notif-btn {
     width: 36px; height: 36px; background: transparent; border: none;
     cursor: pointer; border-radius: 50%; display: flex;
