@@ -98,9 +98,9 @@ class KikweSeeder extends Seeder
             ['name' => 'Kikwe Plots'],
             [
                 'slug' => 'kikwe-plots',
-                'description' => 'Residential plots at Kikwe, Kibaha — Pwani region. Sold under the Kikwe customer chart scheme.',
-                'region' => 'Pwani',
-                'district' => 'Kibaha',
+                'description' => 'Residential plots at Kikwe, Arusha City. Sold under the Kikwe customer chart scheme.',
+                'region' => 'Arusha',
+                'district' => 'Arusha City',
                 'ward' => 'Kikwe',
                 'branch_id' => $branch->id,
                 'status' => 'active',
@@ -127,8 +127,8 @@ class KikweSeeder extends Seeder
                     'property_id' => 'PROP-KIKWE-' . str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT),
                     'name' => 'Kikwe Plot ' . $plotNo,
                     'property_type_id' => $propertyType->id,
-                    'region' => 'Pwani',
-                    'district' => 'Kibaha',
+                    'region' => 'Arusha',
+                    'district' => 'Arusha City',
                     'ward' => 'Kikwe',
                     'category' => 'land',
                     'price' => $isGift ? 0 : $total,
@@ -195,10 +195,10 @@ class KikweSeeder extends Seeder
             ['first_name' => $firstName, 'last_name' => $lastName],
             [
                 'branch_id' => $branchId,
-                'phone' => '07' . str_pad((string) $index, 8, '0', STR_PAD_LEFT),
+                'phone' => null,
                 'status' => 'active',
-                'region' => 'Pwani',
-                'city' => 'Kibaha',
+                'region' => 'Arusha',
+                'city' => 'Arusha City',
             ]
         );
     }

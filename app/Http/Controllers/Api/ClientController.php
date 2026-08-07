@@ -38,7 +38,7 @@ class ClientController extends Controller
         $data = $request->validate([
             'first_name' => 'sometimes|string|max:255', 'last_name' => 'sometimes|string|max:255',
             'email' => 'nullable|email|unique:clients,email,' . $client->id,
-            'phone' => 'sometimes|string|unique:clients,phone,' . $client->id,
+            'phone' => 'nullable|string|unique:clients,phone,' . $client->id,
             'nida_number' => 'nullable|string', 'passport_number' => 'nullable|string',
             'address' => 'nullable|string', 'city' => 'nullable|string', 'region' => 'nullable|string',
             'status' => 'nullable|in:active,inactive,suspended',
