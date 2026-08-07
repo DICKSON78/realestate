@@ -1,6 +1,6 @@
 <template>
     <div class="space-y-6">
-        <PageHeader title="Payroll" :subtitle="`Manage employee payroll — ${currentPeriod}`" icon="wallet">
+        <PageHeader title="Payroll" :subtitle="`Manage employee payroll and statutory deductions`" icon="wallet">
             <template #actions>
                 <input v-model="generatePeriod" type="month" class="form-input w-44" placeholder="YYYY-MM">
                 <button @click="generatePayroll" class="btn-primary" :disabled="generating">
@@ -12,75 +12,192 @@
             </template>
         </PageHeader>
 
-        <div v-if="payrolls.data.length" class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <StatCard label="Gross Pay" :value="stats.totalGross" color="text-gray-900" bg="bg-gray-100" icon="coins" />
-            <StatCard label="Net Pay" :value="stats.totalNet" color="text-green-600" bg="bg-green-100" icon="check-circle" />
-            <StatCard label="PAYE Tax" :value="stats.totalPaye" color="text-red-600" bg="bg-red-100" icon="receipt" />
-            <StatCard label="Employer Cost" :value="stats.totalEmployerCost" color="text-blue-600" bg="bg-blue-100" icon="building" />
+        <!-- Period navigation -->
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-1">
+                    <button @click="goPeriod(-1)" class="h-8 w-8 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-maroon-800 transition-all flex items-center justify-center" title="Previous month">
+                        <i class="fas fa-chevron-left text-xs"></i>
+                    </button>
+                    <span class="px-4 h-8 inline-flex items-center rounded-lg bg-maroon-800 text-white text-sm font-semibold min-w-[110px] justify-center">{{ currentPeriod }}</span>
+                    <button @click="goPeriod(1)" class="h-8 w-8 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 hover:text-maroon-800 transition-all flex items-center justify-center" title="Next month">
+                        <i class="fas fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+                <span v-if="filtered.length" class="text-sm text-gray-500 hidden sm:inline">{{ filtered.length }} record{{ filtered.length !== 1 ? 's' : '' }}</span>
+            </div>
+            <div v-if="stats" class="flex items-center gap-2">
+                <span class="badge bg-green-100 text-green-700"><i class="fas fa-check-circle mr-1 text-[10px]"></i>Paid {{ formatMoney(stats.paid) }}</span>
+                <span class="badge bg-yellow-100 text-yellow-700"><i class="fas fa-clock mr-1 text-[10px]"></i>Pending {{ formatMoney(stats.pending) }}</span>
+            </div>
         </div>
 
+        <!-- Stats -->
+        <div v-if="payrolls.data.length" class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="stat-card">
+                <div class="stat-icon bg-gray-100"><i class="fas fa-users text-gray-600"></i></div>
+                <div><p class="text-sm font-medium text-gray-600">Payroll Entries</p><p class="mt-1 text-2xl font-bold text-gray-900">{{ payrolls.data.length }}</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-gold-100"><i class="fas fa-coins text-gold-700"></i></div>
+                <div><p class="text-sm font-medium text-gray-600">Gross Pay</p><p class="mt-1 text-xl font-bold text-gray-900">{{ formatMoney(stats.totalGross) }}</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-green-100"><i class="fas fa-money-bill-wave text-green-700"></i></div>
+                <div><p class="text-sm font-medium text-gray-600">Net Pay</p><p class="mt-1 text-xl font-bold text-green-700">{{ formatMoney(stats.totalNet) }}</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-red-100"><i class="fas fa-receipt text-red-600"></i></div>
+                <div><p class="text-sm font-medium text-gray-600">PAYE Tax</p><p class="mt-1 text-xl font-bold text-red-600">{{ formatMoney(stats.totalPaye) }}</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon bg-blue-100"><i class="fas fa-building text-blue-700"></i></div>
+                <div><p class="text-sm font-medium text-gray-600">Employer Cost</p><p class="mt-1 text-xl font-bold text-blue-700">{{ formatMoney(stats.totalEmployerCost) }}</p></div>
+            </div>
+        </div>
+
+        <!-- Payroll table -->
         <div class="re-table-wrap">
             <div class="overflow-x-auto">
                 <table class="re-table">
                     <thead>
                         <tr>
+                            <th class="w-10"></th>
                             <th><span class="flex items-center gap-1.5"><i class="fas fa-user w-3.5 text-maroon-500"></i>Employee</span></th>
-                            <th class="re-th-right"><span class="flex items-center gap-1.5 justify-end"><i class="fas fa-money-bill w-3.5 text-maroon-500"></i>Basic</span></th>
-                            <th class="re-th-right"><span class="flex items-center gap-1.5 justify-end"><i class="fas fa-money-bill w-3.5 text-maroon-500"></i>Allowances</span></th>
-                            <th class="re-th-right"><span class="flex items-center gap-1.5 justify-end"><i class="fas fa-clock w-3.5 text-maroon-500"></i>Overtime</span></th>
-                            <th class="re-th-right"><span class="flex items-center gap-1.5 justify-end"><i class="fas fa-money-bill w-3.5 text-maroon-500"></i>Bonus / Comm.</span></th>
-                            <th class="re-th-right"><span class="flex items-center gap-1.5 justify-end"><i class="fas fa-money-bill w-3.5 text-maroon-500"></i>Gross</span></th>
-                            <th class="re-th-right"><span class="flex items-center gap-1.5 justify-end"><i class="fas fa-piggy-bank w-3.5 text-maroon-500"></i>NSSF</span></th>
-                            <th class="re-th-right"><span class="flex items-center gap-1.5 justify-end"><i class="fas fa-heartbeat w-3.5 text-maroon-500"></i>NHIF</span></th>
-                            <th class="re-th-right"><span class="flex items-center gap-1.5 justify-end"><i class="fas fa-receipt w-3.5 text-maroon-500"></i>PAYE</span></th>
-                            <th class="re-th-right"><span class="flex items-center gap-1.5 justify-end"><i class="fas fa-minus-circle w-3.5 text-maroon-500"></i>Deductions</span></th>
-                            <th class="re-th-right"><span class="flex items-center gap-1.5 justify-end"><i class="fas fa-money-bill w-3.5 text-maroon-500"></i>Net Pay</span></th>
+                            <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-coins w-3.5 text-maroon-500"></i>Gross</span></th>
+                            <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-piggy-bank w-3.5 text-maroon-500"></i>NSSF</span></th>
+                            <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-heartbeat w-3.5 text-maroon-500"></i>NHIF</span></th>
+                            <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-receipt w-3.5 text-maroon-500"></i>PAYE</span></th>
+                            <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-minus-circle w-3.5 text-maroon-500"></i>Deductions</span></th>
+                            <th class="re-th-right"><span class="flex items-center justify-end gap-1.5"><i class="fas fa-money-bill-wave w-3.5 text-maroon-500"></i>Net Pay</span></th>
                             <th><span class="flex items-center gap-1.5"><i class="fas fa-circle w-3.5 text-maroon-500"></i>Status</span></th>
                             <th class="re-th-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
-                        <tr v-for="p in pagedItems" :key="p.id">
-                            <td class="py-4 px-5">
-                                <button @click="viewPayslip(p)" class="hover:text-maroon-800 text-left font-semibold">
-                                    {{ p.employee?.first_name }} {{ p.employee?.last_name }}
-                                </button>
-                                <span class="block text-xs text-gray-400 mt-0.5">{{ p.payslip_number }}</span>
-                            </td>
-                            <td class="re-td-price">{{ formatMoney(p.basic_salary) }}</td>
-                            <td class="re-td-price">{{ formatMoney(Number(p.housing_allowance) + Number(p.transport_allowance) + Number(p.medical_allowance) + Number(p.meal_allowance) + Number(p.other_allowances)) }}</td>
-                            <td class="re-td-price">{{ formatMoney(p.overtime_pay) }}</td>
-                            <td class="re-td-price">{{ formatMoney(Number(p.bonus) + Number(p.commission)) }}</td>
-                            <td class="re-td-price font-semibold">{{ formatMoney(p.gross_pay) }}</td>
-                            <td class="re-td-price text-red-600">{{ formatMoney(p.nssf_employee) }}</td>
-                            <td class="re-td-price text-red-600">{{ formatMoney(p.nhif) }}</td>
-                            <td class="re-td-price text-red-600">{{ formatMoney(p.paye_tax) }}</td>
-                            <td class="re-td-price text-red-600">{{ formatMoney(p.total_deductions) }}</td>
-                            <td class="re-td-price font-bold text-green-700">{{ formatMoney(p.net_pay) }}</td>
-                            <td class="py-4 px-5">
-                                <span class="badge" :class="statusClass(p.status)">{{ p.status }}</span>
-                                <span v-if="p.paid_at" class="block text-xs text-gray-400 mt-0.5">{{ formatDate(p.paid_at) }}</span>
-                            </td>
-                            <td class="py-4 px-5">
-                                <div class="flex items-center justify-end gap-1" @click.stop>
-                                    <button @click="viewPayslip(p)" class="btn-icon-primary" title="Payslip">
-                                        <i class="fas fa-file-invoice"></i>
+                        <template v-for="p in pagedItems" :key="p.id">
+                            <tr>
+                                <td class="py-4 pl-5 pr-0">
+                                    <button @click="toggleExpand(p)" class="h-7 w-7 rounded-lg flex items-center justify-center transition-all duration-200"
+                                            :class="expandedId === p.id ? 'bg-maroon-100 text-maroon-800' : 'text-gray-400 hover:bg-gray-100 hover:text-gray-600'"
+                                            :title="expandedId === p.id ? 'Collapse breakdown' : 'View breakdown'">
+                                        <i class="fas fa-chevron-down text-xs transition-transform duration-200" :class="{ 'rotate-180': expandedId === p.id }"></i>
                                     </button>
-                                    <button v-if="p.status === 'pending'" @click="editPayroll(p)" class="btn-icon-blue" title="Edit">
-                                        <i class="fas fa-pen"></i>
-                                    </button>
-                                    <button v-if="p.status === 'pending'" @click="markPaid(p)" class="btn-icon-green" title="Mark Paid" :disabled="p.processing">
-                                        <i class="fas fa-check"></i>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
+                                </td>
+                                <td class="py-4 px-5">
+                                    <div class="flex items-center gap-3">
+                                        <div class="h-10 w-10 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0" :class="avatarColor(p)">
+                                            {{ initials(p) }}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <button @click="viewPayslip(p)" class="font-semibold text-gray-900 hover:text-maroon-800 transition-colors text-left truncate block max-w-[180px]">
+                                                {{ p.employee?.first_name }} {{ p.employee?.last_name }}
+                                            </button>
+                                            <p class="text-xs text-gray-400 flex items-center gap-1.5 mt-0.5">
+                                                <span>{{ p.payslip_number || '-' }}</span>
+                                                <span v-if="p.employee?.department" class="text-gray-300">·</span>
+                                                <span v-if="p.employee?.department" class="truncate">{{ p.employee.department }}</span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="re-td-price">{{ formatMoney(p.gross_pay) }}</td>
+                                <td class="re-td-price text-red-600">{{ formatMoney(p.nssf_employee) }}</td>
+                                <td class="re-td-price text-red-600">{{ formatMoney(p.nhif) }}</td>
+                                <td class="re-td-price text-red-600">{{ formatMoney(p.paye_tax) }}</td>
+                                <td class="re-td-price text-red-600">{{ formatMoney(p.total_deductions) }}</td>
+                                <td class="py-4 px-5">
+                                    <div class="flex flex-col items-end">
+                                        <span class="font-bold text-green-700">{{ formatMoney(p.net_pay) }}</span>
+                                        <div class="w-24 h-1.5 bg-gray-100 rounded-full overflow-hidden mt-1.5" title="Net to gross ratio">
+                                            <div class="h-full bg-green-500 rounded-full transition-all duration-500" :style="{ width: payoutPct(p) + '%' }"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-5">
+                                    <span class="badge" :class="statusClass(p.status)">{{ p.status }}</span>
+                                    <span v-if="p.paid_at" class="block text-xs text-gray-400 mt-1">{{ formatDate(p.paid_at) }}</span>
+                                </td>
+                                <td class="py-4 px-5">
+                                    <div class="flex items-center justify-end gap-1" @click.stop>
+                                        <button @click="viewPayslip(p)" class="btn-icon-primary" title="Payslip">
+                                            <i class="fas fa-file-invoice"></i>
+                                        </button>
+                                        <button v-if="p.status === 'pending'" @click="editPayroll(p)" class="btn-icon-blue" title="Edit">
+                                            <i class="fas fa-pen"></i>
+                                        </button>
+                                        <button v-if="p.status === 'pending'" @click="markPaid(p)" class="btn-icon-green" title="Mark Paid" :disabled="p.processing">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- Expandable breakdown -->
+                            <tr v-if="expandedId === p.id">
+                                <td colspan="10" class="bg-maroon-50/30 !px-0 !py-0">
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 border-t border-maroon-100">
+                                        <div>
+                                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                                                <i class="fas fa-arrow-up text-green-600"></i> Earnings
+                                            </p>
+                                            <div class="space-y-2 text-sm">
+                                                <div v-for="row in earningsRows(p)" :key="row.label" class="flex justify-between">
+                                                    <span class="text-gray-500">{{ row.label }}</span>
+                                                    <span class="font-medium text-gray-800">{{ formatMoney(row.value) }}</span>
+                                                </div>
+                                                <div class="flex justify-between pt-2 border-t border-gray-200">
+                                                    <span class="font-semibold text-gray-900">Gross Pay</span>
+                                                    <span class="font-bold text-maroon-800">{{ formatMoney(p.gross_pay) }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                                                <i class="fas fa-arrow-down text-red-600"></i> Deductions
+                                            </p>
+                                            <div class="space-y-2 text-sm">
+                                                <div v-for="row in deductionRows(p)" :key="row.label" class="flex justify-between">
+                                                    <span class="text-gray-500">{{ row.label }}</span>
+                                                    <span class="font-medium text-red-600">{{ formatMoney(row.value) }}</span>
+                                                </div>
+                                                <div class="flex justify-between pt-2 border-t border-gray-200">
+                                                    <span class="font-semibold text-gray-900">Total Deductions</span>
+                                                    <span class="font-bold text-red-700">{{ formatMoney(p.total_deductions) }}</span>
+                                                </div>
+                                                <div class="flex justify-between pt-1">
+                                                    <span class="font-bold text-gray-900">Net Pay</span>
+                                                    <span class="font-bold text-green-700 text-base">{{ formatMoney(p.net_pay) }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                                                <i class="fas fa-building text-blue-600"></i> Employer Cost
+                                            </p>
+                                            <div class="space-y-2 text-sm">
+                                                <div class="flex justify-between"><span class="text-gray-500">Gross Pay</span><span class="font-medium text-gray-800">{{ formatMoney(p.gross_pay) }}</span></div>
+                                                <div class="flex justify-between"><span class="text-gray-500">NSSF (Employer)</span><span class="font-medium text-gray-800">{{ formatMoney(p.nssf_employer) }}</span></div>
+                                                <div class="flex justify-between"><span class="text-gray-500">SDL</span><span class="font-medium text-gray-800">{{ formatMoney(p.sdl) }}</span></div>
+                                                <div class="flex justify-between"><span class="text-gray-500">WCF</span><span class="font-medium text-gray-800">{{ formatMoney(p.wcf) }}</span></div>
+                                                <div class="flex justify-between pt-2 border-t border-gray-200">
+                                                    <span class="font-semibold text-gray-900">Total Employer Cost</span>
+                                                    <span class="font-bold text-blue-700">{{ formatMoney(p.employer_cost) }}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </template>
                         <tr v-if="!pagedItems.length">
-                            <td colspan="13" class="re-table-empty">
+                            <td colspan="10" class="re-table-empty">
                                 <div class="empty-state">
                                     <div class="empty-state-icon"><i class="fas fa-coins"></i></div>
                                     <h3>No Payroll Records</h3>
-                                    <p>Select a period and click "Generate Payroll".</p>
+                                    <p>Select a period above and click "Generate" to create payroll for your employees.</p>
+                                    <button @click="generatePeriod = currentPeriod" class="btn-secondary mt-4">
+                                        <i class="fas fa-cogs"></i> Generate for {{ currentPeriod }}
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -168,9 +285,12 @@
             <div v-else-if="payrollView" class="space-y-5">
                 <div class="bg-gradient-to-r from-maroon-800 to-maroon-700 -mx-6 -mt-6 px-6 py-4 mb-4">
                     <div class="flex justify-between items-center text-white">
-                        <div>
-                            <h2 class="text-lg font-bold">{{ payrollView.employee?.first_name }} {{ payrollView.employee?.last_name }}</h2>
-                            <p class="text-white/70 text-xs">{{ payrollView.employee?.position }} · {{ payrollView.employee?.department }}</p>
+                        <div class="flex items-center gap-3">
+                            <div class="h-11 w-11 rounded-full bg-white/15 flex items-center justify-center font-bold text-white text-sm">{{ initials(payrollView) }}</div>
+                            <div>
+                                <h2 class="text-lg font-bold">{{ payrollView.employee?.first_name }} {{ payrollView.employee?.last_name }}</h2>
+                                <p class="text-white/70 text-xs">{{ payrollView.employee?.position }} · {{ payrollView.employee?.department }}</p>
+                            </div>
                         </div>
                         <div class="text-right">
                             <p class="text-xs text-white/70">#{{ payrollView.employee?.employee_number }}</p>
@@ -182,30 +302,20 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
                         <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Earnings</h3>
-                            <div class="space-y-2 text-sm">
-                                <div class="flex justify-between"><span class="text-gray-600">Basic Salary</span><span class="font-medium">{{ formatMoney(payrollView.basic_salary) }}</span></div>
-                                <div class="flex justify-between"><span class="text-gray-600">Housing Allowance</span><span class="font-medium">{{ formatMoney(payrollView.housing_allowance) }}</span></div>
-                                <div class="flex justify-between"><span class="text-gray-600">Transport Allowance</span><span class="font-medium">{{ formatMoney(payrollView.transport_allowance) }}</span></div>
-                                <div class="flex justify-between"><span class="text-gray-600">Medical Allowance</span><span class="font-medium">{{ formatMoney(payrollView.medical_allowance) }}</span></div>
-                                <div class="flex justify-between"><span class="text-gray-600">Meal Allowance</span><span class="font-medium">{{ formatMoney(payrollView.meal_allowance) }}</span></div>
-                                <div v-if="payrollView.other_allowances > 0" class="flex justify-between"><span class="text-gray-600">Other Allowances</span><span class="font-medium">{{ formatMoney(payrollView.other_allowances) }}</span></div>
-                                <div v-if="payrollView.overtime_pay > 0" class="flex justify-between"><span class="text-gray-600">Overtime ({{ payrollView.overtime_hours }}h @ {{ formatMoney(payrollView.overtime_rate) }})</span><span class="font-medium">{{ formatMoney(payrollView.overtime_pay) }}</span></div>
-                                <div v-if="payrollView.bonus > 0" class="flex justify-between"><span class="text-gray-600">Bonus</span><span class="font-medium">{{ formatMoney(payrollView.bonus) }}</span></div>
-                                <div v-if="payrollView.commission > 0" class="flex justify-between"><span class="text-gray-600">Commission</span><span class="font-medium">{{ formatMoney(payrollView.commission) }}</span></div>
-                                <hr>
-                                <div class="flex justify-between font-bold"><span>Gross Pay</span><span class="text-green-700">{{ formatMoney(payrollView.gross_pay) }}</span></div>
+                        <div class="space-y-2 text-sm">
+                            <div v-for="row in earningsRows(payrollView)" :key="row.label" class="flex justify-between">
+                                <span class="text-gray-600">{{ row.label }}</span><span class="font-medium">{{ formatMoney(row.value) }}</span>
                             </div>
+                            <hr>
+                            <div class="flex justify-between font-bold"><span>Gross Pay</span><span class="text-green-700">{{ formatMoney(payrollView.gross_pay) }}</span></div>
+                        </div>
                     </div>
                     <div>
                         <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Deductions</h3>
                         <div class="space-y-2 text-sm">
-                            <div class="flex justify-between"><span class="text-gray-600">NSSF (10%)</span><span class="font-medium text-red-600">{{ formatMoney(payrollView.nssf_employee) }}</span></div>
-                            <div class="flex justify-between"><span class="text-gray-600">NHIF</span><span class="font-medium text-red-600">{{ formatMoney(payrollView.nhif) }}</span></div>
-                            <div class="flex justify-between"><span class="text-gray-600">PAYE Tax</span><span class="font-medium text-red-600">{{ formatMoney(payrollView.paye_tax) }}</span></div>
-                            <div v-if="payrollView.wht_tax > 0" class="flex justify-between"><span class="text-gray-600">WHT (Allowances)</span><span class="font-medium text-red-600">{{ formatMoney(payrollView.wht_tax) }}</span></div>
-                            <div v-if="payrollView.salary_advance > 0" class="flex justify-between"><span class="text-gray-600">Salary Advance</span><span class="font-medium text-red-600">{{ formatMoney(payrollView.salary_advance) }}</span></div>
-                            <div v-if="payrollView.loan_deduction > 0" class="flex justify-between"><span class="text-gray-600">Loan Installment</span><span class="font-medium text-red-600">{{ formatMoney(payrollView.loan_deduction) }}</span></div>
-                            <div v-if="payrollView.other_deductions > 0" class="flex justify-between"><span class="text-gray-600">Other Deductions</span><span class="font-medium text-red-600">{{ formatMoney(payrollView.other_deductions) }}</span></div>
+                            <div v-for="row in deductionRows(payrollView)" :key="row.label" class="flex justify-between">
+                                <span class="text-gray-600">{{ row.label }}</span><span class="font-medium text-red-600">{{ formatMoney(row.value) }}</span>
+                            </div>
                             <hr>
                             <div class="flex justify-between font-bold"><span>Total Deductions</span><span class="text-red-700">{{ formatMoney(payrollView.total_deductions) }}</span></div>
                             <hr class="mt-3">
@@ -240,13 +350,13 @@ import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { formatDate, formatMoney, statusClass } from '../../../helpers.js';
 import AppModal from '../../../Components/AppModal.vue';
-import StatCard from '../../../Components/StatCard.vue';
 import PageHeader from '../../../Components/PageHeader.vue';
 
 const props = defineProps({ payrolls: Object, stats: Object, currentPeriod: String });
 
 const pageSize = 10;
 const currentPage = ref(1);
+const expandedId = ref(null);
 
 const filtered = computed(() => props.payrolls.data || []);
 
@@ -269,6 +379,59 @@ const pageNumbers = computed(() => {
 function goPage(pg) {
     if (pg < 1 || pg > totalPages.value) return;
     currentPage.value = pg;
+    expandedId.value = null;
+}
+
+function toggleExpand(p) {
+    expandedId.value = expandedId.value === p.id ? null : p.id;
+}
+
+function goPeriod(offset) {
+    const [y, m] = props.currentPeriod.split('-').map(Number);
+    const d = new Date(y, m - 1 + offset, 1);
+    router.get('/hr/payroll', { period: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` });
+}
+
+const avatarPalette = ['bg-maroon-800', 'bg-gold-600', 'bg-blue-600', 'bg-green-600', 'bg-purple-600', 'bg-teal-600', 'bg-indigo-600', 'bg-rose-600'];
+function avatarColor(p) {
+    return avatarPalette[(p.id || 0) % avatarPalette.length];
+}
+function initials(p) {
+    const first = p.employee?.first_name || '';
+    const last = p.employee?.last_name || '';
+    return ((first.charAt(0) || '') + (last.charAt(0) || '')).toUpperCase() || '?';
+}
+
+function payoutPct(p) {
+    const gross = Number(p.gross_pay) || 0;
+    const net = Number(p.net_pay) || 0;
+    return gross > 0 ? Math.min(100, Math.max(0, (net / gross) * 100)) : 0;
+}
+
+function earningsRows(p) {
+    const rows = [{ label: 'Basic Salary', value: p.basic_salary }];
+    if (Number(p.housing_allowance) > 0) rows.push({ label: 'Housing Allowance', value: p.housing_allowance });
+    if (Number(p.transport_allowance) > 0) rows.push({ label: 'Transport Allowance', value: p.transport_allowance });
+    if (Number(p.medical_allowance) > 0) rows.push({ label: 'Medical Allowance', value: p.medical_allowance });
+    if (Number(p.meal_allowance) > 0) rows.push({ label: 'Meal Allowance', value: p.meal_allowance });
+    if (Number(p.other_allowances) > 0) rows.push({ label: 'Other Allowances', value: p.other_allowances });
+    if (Number(p.overtime_pay) > 0) rows.push({ label: `Overtime (${p.overtime_hours}h @ ${formatMoney(p.overtime_rate)})`, value: p.overtime_pay });
+    if (Number(p.bonus) > 0) rows.push({ label: 'Bonus', value: p.bonus });
+    if (Number(p.commission) > 0) rows.push({ label: 'Commission', value: p.commission });
+    return rows;
+}
+
+function deductionRows(p) {
+    const rows = [
+        { label: 'NSSF (Employee 10%)', value: p.nssf_employee },
+        { label: 'NHIF', value: p.nhif },
+        { label: 'PAYE Tax', value: p.paye_tax },
+    ];
+    if (Number(p.wht_tax) > 0) rows.push({ label: 'WHT (Allowances)', value: p.wht_tax });
+    if (Number(p.salary_advance) > 0) rows.push({ label: 'Salary Advance', value: p.salary_advance });
+    if (Number(p.loan_deduction) > 0) rows.push({ label: 'Loan Installment', value: p.loan_deduction });
+    if (Number(p.other_deductions) > 0) rows.push({ label: 'Other Deductions', value: p.other_deductions });
+    return rows;
 }
 
 const generatePeriod = ref(props.currentPeriod || '');
