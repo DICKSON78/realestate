@@ -180,48 +180,57 @@
                             <p class="section-subtitle-text">Bank, TIN and allowances</p>
                         </div>
                     </div>
-                    <div class="p-6 space-y-3">
-                        <div class="kv-row">
-                            <span class="k">TIN</span>
-                            <span class="v">{{ employee.tin || '-' }}</span>
-                        </div>
-                        <div class="kv-row">
-                            <span class="k">NSSF No.</span>
-                            <span class="v">{{ employee.nssf_number || '-' }}</span>
-                        </div>
-                        <div class="kv-row">
-                            <span class="k">NHIF No.</span>
-                            <span class="v">{{ employee.nhif_number || '-' }}</span>
-                        </div>
-                        <div class="kv-row">
-                            <span class="k">Bank</span>
-                            <span class="v">{{ employee.bank_name || '-' }}<span v-if="employee.bank_branch"> ({{ employee.bank_branch }})</span></span>
-                        </div>
-                        <div class="kv-row">
-                            <span class="k">Account</span>
-                            <span class="v">{{ employee.bank_account_name || '-' }} · {{ employee.bank_account_number || '-' }}</span>
-                        </div>
-                        <div class="border-t border-gray-100 my-2"></div>
-                        <div class="kv-row">
-                            <span class="k">Housing Allowance</span>
-                            <span class="v">{{ formatMoney(employee.housing_allowance) }}</span>
-                        </div>
-                        <div class="kv-row">
-                            <span class="k">Transport Allowance</span>
-                            <span class="v">{{ formatMoney(employee.transport_allowance) }}</span>
-                        </div>
-                        <div class="kv-row">
-                            <span class="k">Medical Allowance</span>
-                            <span class="v">{{ formatMoney(employee.medical_allowance) }}</span>
-                        </div>
-                        <div class="kv-row">
-                            <span class="k">Meal Allowance</span>
-                            <span class="v">{{ formatMoney(employee.meal_allowance) }}</span>
-                        </div>
-                        <div class="kv-row">
-                            <span class="k">Other Allowances</span>
-                            <span class="v">{{ formatMoney(employee.other_allowances) }}</span>
-                        </div>
+                    <div class="overflow-hidden border border-gray-200 rounded-lg">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="py-2.5 px-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Item</th>
+                                    <th class="py-2.5 px-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Value</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100">
+                                <tr>
+                                    <td class="py-2.5 px-4 text-gray-600">TIN</td>
+                                    <td class="py-2.5 px-4 text-right font-medium text-gray-900">{{ employee.tin || '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 text-gray-600">NSSF No.</td>
+                                    <td class="py-2.5 px-4 text-right font-medium text-gray-900">{{ employee.nssf_number || '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 text-gray-600">NHIF No.</td>
+                                    <td class="py-2.5 px-4 text-right font-medium text-gray-900">{{ employee.nhif_number || '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 text-gray-600">Bank</td>
+                                    <td class="py-2.5 px-4 text-right font-medium text-gray-900">{{ employee.bank_name || '-' }}<span v-if="employee.bank_branch"> ({{ employee.bank_branch }})</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 text-gray-600">Account</td>
+                                    <td class="py-2.5 px-4 text-right font-medium text-gray-900">{{ employee.bank_account_name || '-' }} · {{ employee.bank_account_number || '-' }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 text-gray-600">Housing Allowance</td>
+                                    <td class="py-2.5 px-4 text-right font-medium text-gray-900">{{ formatMoney(employee.housing_allowance) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 text-gray-600">Transport Allowance</td>
+                                    <td class="py-2.5 px-4 text-right font-medium text-gray-900">{{ formatMoney(employee.transport_allowance) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 text-gray-600">Medical Allowance</td>
+                                    <td class="py-2.5 px-4 text-right font-medium text-gray-900">{{ formatMoney(employee.medical_allowance) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 text-gray-600">Meal Allowance</td>
+                                    <td class="py-2.5 px-4 text-right font-medium text-gray-900">{{ formatMoney(employee.meal_allowance) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 text-gray-600">Other Allowances</td>
+                                    <td class="py-2.5 px-4 text-right font-medium text-gray-900">{{ formatMoney(employee.other_allowances) }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
 
