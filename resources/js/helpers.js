@@ -8,6 +8,11 @@ export function formatMoney(amount) {
     return 'TSh ' + Number(num).toLocaleString();
 }
 
+export function formatMoneyExact(amount) {
+    const num = Number(amount) || 0;
+    return 'TSh ' + Number(num).toLocaleString();
+}
+
 export function formatNumber(amount) {
     return Number(amount || 0).toLocaleString('en-US');
 }

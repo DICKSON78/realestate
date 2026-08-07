@@ -101,14 +101,14 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td class="font-semibold text-gray-900">{{ formatMoney(p.gross_pay) }}</td>
-                                <td class="font-medium text-gray-700">{{ formatMoney(p.nssf_employee) }}</td>
-                                <td class="font-medium text-gray-700">{{ formatMoney(p.nhif) }}</td>
-                                <td class="font-medium text-gray-700">{{ formatMoney(p.paye_tax) }}</td>
-                                <td class="font-medium text-gray-700">{{ formatMoney(p.total_deductions) }}</td>
+                                <td class="text-right font-semibold text-gray-900">{{ formatMoneyExact(p.gross_pay) }}</td>
+                                <td class="text-right font-medium text-gray-700">{{ formatMoneyExact(p.nssf_employee) }}</td>
+                                <td class="text-right font-medium text-gray-700">{{ formatMoneyExact(p.nhif) }}</td>
+                                <td class="text-right font-medium text-gray-700">{{ formatMoneyExact(p.paye_tax) }}</td>
+                                <td class="text-right font-medium text-gray-700">{{ formatMoneyExact(p.total_deductions) }}</td>
                                 <td class="py-4 px-5">
                                     <div class="flex flex-col items-end">
-                                        <span class="font-bold text-gray-900">{{ formatMoney(p.net_pay) }}</span>
+                                        <span class="font-bold text-gray-900">{{ formatMoneyExact(p.net_pay) }}</span>
                                         <div class="w-24 h-1.5 bg-gray-100 rounded-full overflow-hidden mt-1.5" title="Net to gross ratio">
                                             <div class="h-full bg-gray-400 rounded-full transition-all duration-500" :style="{ width: payoutPct(p) + '%' }"></div>
                                         </div>
@@ -366,7 +366,7 @@
 import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import QRCode from 'qrcode';
-import { formatDate, formatMoney, statusClass } from '../../../helpers.js';
+import { formatDate, formatMoney, formatMoneyExact, statusClass } from '../../../helpers.js';
 import AppModal from '../../../Components/AppModal.vue';
 import PageHeader from '../../../Components/PageHeader.vue';
 
