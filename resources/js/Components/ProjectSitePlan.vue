@@ -416,18 +416,45 @@ function renderPlots() {
     plotLayers = [];
     const bounds = [];
     plotsWithCoords.value.forEach(p => {
+        const lat = parseFloat(p.latitude);
+        const lng = parseFloat(p.longitude);
+        if (isNaN(lat) || isNaN(lng)) return;
         let layer;
         if (p.boundary_coordinates && p.boundary_coordinates.length >= 3) {
             layer = L.polygon(p.boundary_coordinates, { color: statusColor(p.status), weight: 2, fillOpacity: 0.25 });
             p.boundary_coordinates.forEach(c => bounds.push(c));
         } else {
-            layer = L.circleMarker([p.latitude, p.longitude], { radius: 8, color: statusColor(p.status), fillOpacity: 0.8 });
-            bounds.push([p.latitude, p.longitude]);
+            layer = L.polygon(defaultBox(lat, lng, p), { color: statusColor(p.status), weight: 2, fillOpacity: 0.25 });
+            bounds.push([lat, lng]);
         }
         layer.bindPopup(popupHtml(p));
+        layer.bindTooltip(String(p.plot_number || p.name || ''), { permanent: true, direction: 'center', className: 'plot-label' });
         layer.addTo(map);
         plotLayers.push(layer);
     });
+    if (bounds.length) map.fitBounds(bounds, { padding: [20, 20] });
+}
+
+// Dynamic box for plots without drawn boundaries: a square around lat/lng
+// sized from the plot area (or a default) so every registered plot shows as a box.
+function defaultBox(lat, lng, p) {
+    const METERS_PER_DEG_LAT = 111320;
+    const metersPerDegLng = METERS_PER_DEG_LAT * Math.cos((lat * Math.PI) / 180);
+    let side = 12;
+    if (p.size && parseFloat(p.size) > 0) {
+        const size = parseFloat(p.size);
+        const unit = String(p.size_unit || 'sqm').toLowerCase();
+        const sqm = unit.includes('acre') ? size * 4046.86 : unit.includes('hec') ? size * 10000 : size;
+        side = Math.max(6, Math.sqrt(sqm));
+    }
+    const latOff = side / (2 * METERS_PER_DEG_LAT);
+    const lngOff = side / (2 * metersPerDegLng);
+    return [
+        [lat - latOff, lng - lngOff],
+        [lat - latOff, lng + lngOff],
+        [lat + latOff, lng + lngOff],
+        [lat + latOff, lng - lngOff],
+    ];
 }
 
 function popupHtml(p) {
@@ -601,4 +628,15 @@ function removeSection(s) {
     text-shadow: 0 0 4px #fff, 0 0 4px #fff, 0 0 4px #fff;
 }
 .corner-tooltip::before { display: none !important; }
+.plot-label {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #111827;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.plot-label::before { display: none !important; }
 </style>
