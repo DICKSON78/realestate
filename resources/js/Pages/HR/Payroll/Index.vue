@@ -44,15 +44,15 @@
             </div>
             <div class="stat-card">
                 <div class="stat-icon bg-green-100"><i class="fas fa-money-bill-wave text-green-700"></i></div>
-                <div><p class="text-sm font-medium text-gray-600">Net Pay</p><p class="mt-1 text-xl font-bold text-green-700">{{ formatMoney(stats.totalNet) }}</p></div>
+                <div><p class="text-sm font-medium text-gray-600">Net Pay</p><p class="mt-1 text-xl font-bold text-gray-900">{{ formatMoney(stats.totalNet) }}</p></div>
             </div>
             <div class="stat-card">
                 <div class="stat-icon bg-red-100"><i class="fas fa-receipt text-red-600"></i></div>
-                <div><p class="text-sm font-medium text-gray-600">PAYE Tax</p><p class="mt-1 text-xl font-bold text-red-600">{{ formatMoney(stats.totalPaye) }}</p></div>
+                <div><p class="text-sm font-medium text-gray-600">PAYE Tax</p><p class="mt-1 text-xl font-bold text-gray-900">{{ formatMoney(stats.totalPaye) }}</p></div>
             </div>
             <div class="stat-card">
                 <div class="stat-icon bg-blue-100"><i class="fas fa-building text-blue-700"></i></div>
-                <div><p class="text-sm font-medium text-gray-600">Employer Cost</p><p class="mt-1 text-xl font-bold text-blue-700">{{ formatMoney(stats.totalEmployerCost) }}</p></div>
+                <div><p class="text-sm font-medium text-gray-600">Employer Cost</p><p class="mt-1 text-xl font-bold text-gray-900">{{ formatMoney(stats.totalEmployerCost) }}</p></div>
             </div>
         </div>
 
@@ -101,16 +101,16 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td class="re-td-price">{{ formatMoney(p.gross_pay) }}</td>
-                                <td class="re-td-price text-red-600">{{ formatMoney(p.nssf_employee) }}</td>
-                                <td class="re-td-price text-red-600">{{ formatMoney(p.nhif) }}</td>
-                                <td class="re-td-price text-red-600">{{ formatMoney(p.paye_tax) }}</td>
-                                <td class="re-td-price text-red-600">{{ formatMoney(p.total_deductions) }}</td>
+                                <td class="font-semibold text-gray-900">{{ formatMoney(p.gross_pay) }}</td>
+                                <td class="font-medium text-gray-700">{{ formatMoney(p.nssf_employee) }}</td>
+                                <td class="font-medium text-gray-700">{{ formatMoney(p.nhif) }}</td>
+                                <td class="font-medium text-gray-700">{{ formatMoney(p.paye_tax) }}</td>
+                                <td class="font-medium text-gray-700">{{ formatMoney(p.total_deductions) }}</td>
                                 <td class="py-4 px-5">
                                     <div class="flex flex-col items-end">
-                                        <span class="font-bold text-green-700">{{ formatMoney(p.net_pay) }}</span>
+                                        <span class="font-bold text-gray-900">{{ formatMoney(p.net_pay) }}</span>
                                         <div class="w-24 h-1.5 bg-gray-100 rounded-full overflow-hidden mt-1.5" title="Net to gross ratio">
-                                            <div class="h-full bg-green-500 rounded-full transition-all duration-500" :style="{ width: payoutPct(p) + '%' }"></div>
+                                            <div class="h-full bg-gray-400 rounded-full transition-all duration-500" :style="{ width: payoutPct(p) + '%' }"></div>
                                         </div>
                                     </div>
                                 </td>
@@ -147,7 +147,7 @@
                                                 </div>
                                                 <div class="flex justify-between pt-2 border-t border-gray-200">
                                                     <span class="font-semibold text-gray-900">Gross Pay</span>
-                                                    <span class="font-bold text-maroon-800">{{ formatMoney(p.gross_pay) }}</span>
+                                                    <span class="font-bold text-gray-900">{{ formatMoney(p.gross_pay) }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -158,15 +158,17 @@
                                             <div class="space-y-2 text-sm">
                                                 <div v-for="row in deductionRows(p)" :key="row.label" class="flex justify-between">
                                                     <span class="text-gray-500">{{ row.label }}</span>
-                                                    <span class="font-medium text-red-600">{{ formatMoney(row.value) }}</span>
+                                                    <span class="font-medium text-gray-700">{{ formatMoney(row.value) }}</span>
                                                 </div>
-                                                <div class="flex justify-between pt-2 border-t border-gray-200">
+                                                <div class="flex justify-between pt-2 mt-1 border-t border-gray-200">
                                                     <span class="font-semibold text-gray-900">Total Deductions</span>
-                                                    <span class="font-bold text-red-700">{{ formatMoney(p.total_deductions) }}</span>
+                                                    <span class="font-bold text-gray-900">{{ formatMoney(p.total_deductions) }}</span>
                                                 </div>
-                                                <div class="flex justify-between pt-1">
-                                                    <span class="font-bold text-gray-900">Net Pay</span>
-                                                    <span class="font-bold text-green-700 text-base">{{ formatMoney(p.net_pay) }}</span>
+                                            </div>
+                                            <div class="p-4 rounded-xl bg-gray-50 border border-gray-200">
+                                                <div class="flex justify-between items-center mb-1.5">
+                                                    <span class="text-sm font-medium text-gray-600">Net Pay</span>
+                                                    <span class="font-bold text-gray-900 text-base">{{ formatMoney(p.net_pay) }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -181,7 +183,7 @@
                                                 <div class="flex justify-between"><span class="text-gray-500">WCF</span><span class="font-medium text-gray-800">{{ formatMoney(p.wcf) }}</span></div>
                                                 <div class="flex justify-between pt-2 border-t border-gray-200">
                                                     <span class="font-semibold text-gray-900">Total Employer Cost</span>
-                                                    <span class="font-bold text-blue-700">{{ formatMoney(p.employer_cost) }}</span>
+                                                    <span class="font-bold text-gray-900">{{ formatMoney(p.employer_cost) }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -276,13 +278,12 @@
                     </div>
                 </div>
                 <div class="bg-gray-50 rounded-lg p-4 text-sm space-y-1">
-                    <p class="flex justify-between"><span>NSSF (Employee):</span><span class="font-medium text-red-600">{{ formatMoney(editing.nssf_employee) }}</span></p>
-                    <p class="flex justify-between"><span>NHIF:</span><span class="font-medium text-red-600">{{ formatMoney(editing.nhif) }}</span></p>
-                    <p class="flex justify-between"><span>PAYE Tax:</span><span class="font-medium text-red-600">{{ formatMoney(editing.paye_tax) }}</span></p>
-                    <p class="flex justify-between"><span>SDL (Employer):</span><span class="font-medium text-orange-600">{{ formatMoney(editing.sdl) }}</span></p>
-                    <p class="flex justify-between"><span>WCF (Employer):</span><span class="font-medium text-orange-600">{{ formatMoney(editing.wcf) }}</span></p>
-                    <hr class="my-2">
-                    <p class="flex justify-between text-base"><span class="font-semibold">Net Pay:</span><span class="font-bold text-green-700">{{ formatMoney(editing.net_pay) }}</span></p>
+                    <p class="flex justify-between"><span>NSSF (Employee):</span><span class="font-medium text-gray-700">{{ formatMoney(editing.nssf_employee) }}</span></p>
+                    <p class="flex justify-between"><span>NHIF:</span><span class="font-medium text-gray-700">{{ formatMoney(editing.nhif) }}</span></p>
+                    <p class="flex justify-between"><span>PAYE Tax:</span><span class="font-medium text-gray-700">{{ formatMoney(editing.paye_tax) }}</span></p>
+                    <p class="flex justify-between"><span>SDL (Employer):</span><span class="font-medium text-gray-700">{{ formatMoney(editing.sdl) }}</span></p>
+                    <p class="flex justify-between"><span>WCF (Employer):</span><span class="font-medium text-gray-700">{{ formatMoney(editing.wcf) }}</span></p>
+                    <p class="flex justify-between text-base"><span class="font-semibold">Net Pay:</span><span class="font-bold text-gray-900">{{ formatMoney(editing.net_pay) }}</span></p>
                     <p class="flex justify-between text-xs"><span class="text-gray-500">Employer Cost:</span><span class="font-semibold text-gray-700">{{ formatMoney(editing.employer_cost) }}</span></p>
                 </div>
             </div>
@@ -323,19 +324,19 @@
                                 <span class="text-gray-600">{{ row.label }}</span><span class="font-medium">{{ formatMoney(row.value) }}</span>
                             </div>
                             <hr>
-                            <div class="flex justify-between font-bold"><span>Gross Pay</span><span class="text-green-700">{{ formatMoney(payrollView.gross_pay) }}</span></div>
+                            <div class="flex justify-between font-bold"><span>Gross Pay</span><span class="text-gray-900">{{ formatMoney(payrollView.gross_pay) }}</span></div>
                         </div>
                     </div>
                     <div>
                         <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Deductions</h3>
                         <div class="space-y-2 text-sm">
                             <div v-for="row in deductionRows(payrollView)" :key="row.label" class="flex justify-between">
-                                <span class="text-gray-600">{{ row.label }}</span><span class="font-medium text-red-600">{{ formatMoney(row.value) }}</span>
+                                <span class="text-gray-600">{{ row.label }}</span><span class="font-medium text-gray-700">{{ formatMoney(row.value) }}</span>
                             </div>
                             <hr>
-                            <div class="flex justify-between font-bold"><span>Total Deductions</span><span class="text-red-700">{{ formatMoney(payrollView.total_deductions) }}</span></div>
+                            <div class="flex justify-between font-bold"><span>Total Deductions</span><span class="text-gray-900">{{ formatMoney(payrollView.total_deductions) }}</span></div>
                             <hr class="mt-3">
-                            <div class="flex justify-between text-base font-bold"><span>Net Pay</span><span class="text-green-700">{{ formatMoney(payrollView.net_pay) }}</span></div>
+                            <div class="flex justify-between text-base font-bold"><span>Net Pay</span><span class="text-gray-900">{{ formatMoney(payrollView.net_pay) }}</span></div>
                             <div class="flex justify-between text-xs"><span class="text-gray-500">Employer Cost</span><span class="font-semibold text-gray-700">{{ formatMoney(payrollView.employer_cost) }}</span></div>
                         </div>
                     </div>
