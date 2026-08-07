@@ -86,8 +86,8 @@
                                 </td>
                                 <td class="py-4 px-5">
                                     <div class="flex items-center gap-3">
-                                        <div class="h-10 w-10 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0" :class="avatarColor(p)">
-                                            {{ initials(p) }}
+                                        <div class="w-8 h-8 rounded-full bg-maroon-100 flex items-center justify-center text-xs font-bold text-maroon-800 flex-shrink-0">
+                                            {{ (p.employee?.first_name?.[0] || '?') }}{{ p.employee?.last_name?.[0] || '' }}
                                         </div>
                                         <div class="min-w-0">
                                             <button @click="viewPayslip(p)" class="font-semibold text-gray-900 hover:text-maroon-800 transition-colors text-left truncate block max-w-[180px]">
@@ -442,10 +442,6 @@ function goPeriod(offset) {
     router.get('/hr/payroll', { period: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` });
 }
 
-const avatarPalette = ['bg-maroon-800', 'bg-gold-600', 'bg-blue-600', 'bg-green-600', 'bg-purple-600', 'bg-teal-600', 'bg-indigo-600', 'bg-rose-600'];
-function avatarColor(p) {
-    return avatarPalette[(p.id || 0) % avatarPalette.length];
-}
 function initials(p) {
     const first = p.employee?.first_name || '';
     const last = p.employee?.last_name || '';

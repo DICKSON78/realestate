@@ -79,7 +79,10 @@
                                 <p class="text-sm text-gray-600">{{ c.email || '-' }}</p>
                                 <p class="text-xs text-gray-400">{{ c.phone }}</p>
                             </td>
-                            <td class="re-td-muted">{{ c.region || '-' }}{{ c.city ? ', ' + c.city : '' }}</td>
+                            <td class="re-td-muted">
+                                <p class="text-sm text-gray-600">{{ c.city || c.region || '-' }}</p>
+                                <p v-if="c.city && c.region" class="text-xs text-gray-400">{{ c.region }}</p>
+                            </td>
                             <td class="py-4 px-5"><span class="badge" :class="statusClass(c.status)">{{ c.status }}</span></td>
                             <td class="py-4 px-5 text-right">
                                 <div class="flex items-center justify-end gap-1" @click.stop>

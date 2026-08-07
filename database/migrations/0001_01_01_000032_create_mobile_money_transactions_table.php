@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('mobile_money_transactions', function (Blueprint $table) {
             $table->id();
-            $table->morphs('payable');
+            $table->nullableMorphs('payable');
             $table->string('provider')->default('mpesa');
             $table->string('transaction_id')->nullable()->unique();
             $table->string('phone');

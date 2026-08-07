@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('branches', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->enum('type', ['head_office', 'regional', 'district', 'site_office']);
+            $table->enum('type', ['head_office', 'regional', 'district', 'site_office', 'branch']);
             $table->foreignId('parent_id')->nullable()->constrained('branches')->nullOnDelete();
             $table->string('region')->nullable();
             $table->string('district')->nullable();

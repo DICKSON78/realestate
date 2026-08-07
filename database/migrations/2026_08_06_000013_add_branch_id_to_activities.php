@@ -13,11 +13,15 @@ return new class extends Migration
             $table->foreignId('branch_id')->nullable()->after('user_id')->constrained()->nullOnDelete();
         });
 
-        DB::table('activities')
-            ->leftJoin('users', 'users.id', '=', 'activities.user_id')
-            ->whereNull('activities.branch_id')
-            ->whereNotNull('users.branch_id')
-            ->update(['activities.branch_id' => DB::raw('users.branch_id')]);
+        DB::table('users')
+            ->whereNotNull('branch_id')
+            ->get(['id', 'branch_id'])
+            ->each(function ($user) {
+                DB::table('activities')
+                    ->where('user_id', $user->id)
+                    ->whereNull('branch_id')
+                    ->update(['branch_id' => $user->branch_id]);
+            });
     }
 
     public function down(): void
