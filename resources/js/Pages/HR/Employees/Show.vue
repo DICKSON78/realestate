@@ -169,43 +169,6 @@
                     </div>
                 </div>
 
-                <!-- Login Account -->
-                <div class="section-card">
-                    <div class="section-card-header">
-                        <div class="section-icon bg-indigo-100">
-                            <i class="fas fa-key text-indigo-800"></i>
-                        </div>
-                        <div>
-                            <h3 class="section-title-text">Login Account</h3>
-                            <p class="section-subtitle-text">System access details</p>
-                        </div>
-                    </div>
-                    <div class="p-6 space-y-3">
-                        <template v-if="employee.user">
-                            <div class="kv-row">
-                                <span class="k">Login Email</span>
-                                <span class="v">{{ employee.user.email }}</span>
-                            </div>
-                            <div class="kv-row">
-                                <span class="k">Role</span>
-                                <span class="v capitalize">{{ (employee.user.role || '').replace('_', ' ') }}</span>
-                            </div>
-                            <div class="kv-row">
-                                <span class="k">Account</span>
-                                <span class="v"><span class="badge" :class="employee.user.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'">{{ employee.user.is_active ? 'Active' : 'Disabled' }}</span></span>
-                            </div>
-                            <div class="kv-row">
-                                <span class="k">Joined</span>
-                                <span class="v">{{ formatDate(employee.user.created_at) }}</span>
-                            </div>
-                        </template>
-                        <template v-else>
-                            <div class="text-sm text-gray-500 leading-relaxed">
-                                No login account linked to this employee. Link one from the edit page to give them system access.
-                            </div>
-                        </template>
-                    </div>
-                </div>
             </div>
 
             <div class="lg:col-span-2 space-y-6">
