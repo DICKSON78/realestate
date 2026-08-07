@@ -1,249 +1,252 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <meta charset="utf-8">
-    <title>Payslip - {{ $payroll->period }}</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Poppins', sans-serif; font-size: 10px; color: #1f2937; padding: 24px 30px; }
-        .maroon { color: #541A1A; }
+<meta charset="utf-8">
+<title>Payslip - {{ $payroll->period }}</title>
+<style>
+    @page { margin: 10mm 8mm 15mm; }
+    body { font-family: 'Poppins', sans-serif; font-size: 7pt; color: #333; line-height: 1.4; margin: 0; padding: 0; }
 
-        /* ── Letterhead ── */
-        .letterhead { width: 100%; border-bottom: 3px solid #541A1A; padding-bottom: 12px; margin-bottom: 12px; }
-        .lh-table { width: 100%; border-collapse: collapse; }
-        .lh-table td { vertical-align: top; padding: 0; }
-        .lh-left { width: 78%; }
-        .lh-right { width: 22%; text-align: right; }
-        .company-name { font-size: 20px; font-weight: bold; color: #541A1A; line-height: 1.2; }
-        .company-tagline { font-size: 9px; color: #6b7280; margin-top: 2px; }
-        .company-contact { font-size: 8.5px; color: #4b5563; margin-top: 6px; line-height: 1.5; }
-        .company-contact b { color: #374151; }
-        .qr-box { display: inline-block; border: 1px solid #e5e7eb; border-radius: 6px; padding: 4px; background: #fff; }
-        .qr-box img { width: 76px; height: 76px; display: block; }
+    /* ── Letterhead (company details + QR) ── */
+    .letterhead { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+    .letterhead td { vertical-align: top; }
+    .lh-left { width: 82%; }
+    .lh-right { width: 18%; text-align: right; }
+    .company-name { font-size: 14pt; font-weight: 700; color: #00225f; }
+    .company-tagline { font-size: 7pt; color: #666; margin-top: 1px; }
+    .company-contact { font-size: 6.5pt; color: #555; margin-top: 4px; line-height: 1.5; }
+    .qr-box { display: inline-block; border: 1pt solid #00225f; border-radius: 3px; padding: 3px; background: #fff; }
+    .qr-box img { width: 64px; height: 64px; display: block; }
 
-        .doc-title { text-align: center; margin: 10px 0 12px; }
-        .doc-title h1 { font-size: 18px; letter-spacing: 6px; color: #541A1A; }
-        .doc-title p { font-size: 9px; color: #6b7280; margin-top: 3px; }
+    /* ── Title band (matches contract/receipt/ticket) ── */
+    .header {
+        border-top: 2.5pt solid #00225f;
+        border-bottom: 2.5pt solid #d71a20;
+        padding: 6px 0 5px;
+        margin-bottom: 12px;
+    }
+    .header h1 { font-size: 12pt; font-weight: 700; color: #00225f; margin: 0; text-transform: uppercase; text-align: center; letter-spacing: 2px; }
+    .header .subtitle { font-size: 6.5pt; color: #666; text-align: center; margin: 2px 0 0; }
 
-        /* ── Section titles ── */
-        .section-title { background: #541A1A; color: #fff; padding: 5px 10px; font-size: 10px; font-weight: bold; border-radius: 3px; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .section-title span { font-weight: normal; float: right; }
+    /* ── Section headings (matches existing PDFs) ── */
+    h3 { font-size: 8pt; color: #039be5; margin: 10px 0 4px; padding-bottom: 2px; border-bottom: 1pt solid #039be5; }
 
-        /* ── Info blocks ── */
-        .info-grid { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
-        .info-grid td { width: 50%; vertical-align: top; padding: 0; }
-        .info-grid td.left { padding-right: 10px; }
-        .info-grid td.right { padding-left: 10px; }
-        .info-box { border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px 10px; }
-        .info-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dotted #e5e7eb; font-size: 9px; }
-        .info-row:last-child { border-bottom: none; }
-        .info-row .label { color: #6b7280; }
-        .info-row .value { font-weight: bold; color: #1f2937; text-align: right; }
+    .section { margin-bottom: 8px; }
+    .info-table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+    .info-table td { padding: 2px 6px; font-size: 7pt; vertical-align: top; }
+    .info-table td:first-child { font-weight: 700; color: #555; width: 130px; }
 
-        /* ── Bank strip ── */
-        .bank-strip { background: #f9fafb; border: 1px solid #e5e7eb; border-left: 3px solid #541A1A; border-radius: 4px; padding: 7px 10px; margin-bottom: 14px; font-size: 9px; color: #4b5563; }
-        .bank-strip b { color: #374151; }
+    .data-table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+    .data-table th { background: #F5F5F5; color: #333; font-weight: 700; font-size: 6.5pt; padding: 4px 6px; text-align: left; border: 0.5pt solid #666; text-transform: uppercase; }
+    .data-table td { padding: 3px 6px; border: 0.5pt solid #666; font-size: 7pt; }
+    .data-table .text-right { text-align: right; }
+    .data-table tr.total td { font-weight: 700; background: #f2f5fa; border-top: 1.5pt solid #00225f; }
 
-        /* ── Earnings / Deductions side by side ── */
-        .ledger { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
-        .ledger td { width: 50%; vertical-align: top; padding: 0; }
-        .ledger td.left { padding-right: 8px; }
-        .ledger td.right { padding-left: 8px; }
-        table.account { width: 100%; border-collapse: collapse; border: 1px solid #e5e7eb; }
-        table.account th { background: #f3f4f6; padding: 5px 8px; text-align: left; font-size: 9px; font-weight: bold; color: #374151; border-bottom: 1px solid #d1d5db; }
-        table.account th:last-child { text-align: right; }
-        table.account td { padding: 4px 8px; border-bottom: 1px solid #f3f4f6; font-size: 9px; }
-        table.account td:last-child { text-align: right; }
-        table.account tr.total td { font-weight: bold; border-top: 1.5px solid #541A1A; border-bottom: none; background: #faf5f5; padding-top: 6px; }
+    /* ── Side-by-side earnings/deductions ── */
+    .ledger { width: 100%; border-collapse: collapse; }
+    .ledger td { width: 50%; vertical-align: top; }
+    .ledger td.left { padding-right: 6px; }
+    .ledger td.right { padding-left: 6px; }
 
-        /* ── Net pay banner ── */
-        .netpay { width: 100%; border-collapse: collapse; margin: 14px 0; }
-        .netpay td { padding: 0; }
-        .netpay-left { background: #541A1A; color: #fff; border-radius: 6px 0 0 6px; padding: 10px 18px; }
-        .netpay-left .lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.85; }
-        .netpay-left .amt { font-size: 22px; font-weight: bold; margin-top: 2px; }
-        .netpay-right { background: #fef2f2; border: 1px solid #541A1A; border-left: none; border-radius: 0 6px 6px 0; padding: 10px 18px; font-size: 9px; }
-        .netpay-right .row { display: flex; justify-content: space-between; padding: 2px 0; }
-        .netpay-right .row b { color: #541A1A; }
+    /* ── Net pay box (matches receipt-box) ── */
+    .netpay-box { border: 1.5pt solid #00225f; padding: 10px 14px; margin: 12px 0; text-align: center; background: #fafafa; }
+    .netpay-box .net-label { margin: 0; font-size: 6.5pt; color: #999; text-transform: uppercase; }
+    .netpay-box .net-amount { font-size: 16pt; font-weight: 700; color: #00225f; margin: 4px 0; }
+    .netpay-box .net-meta { margin: 0; font-size: 6.5pt; color: #666; }
 
-        /* ── Employer contributions ── */
-        .employer { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
-        .employer td { border: 1px solid #e5e7eb; padding: 6px 10px; font-size: 9px; }
-        .employer td.lbl { background: #f9fafb; color: #374151; font-weight: bold; width: 25%; }
-        .employer td.val { text-align: right; width: 25%; }
-        .employer td.total-lbl { background: #541A1A; color: #fff; font-weight: bold; }
-        .employer td.total-val { background: #541A1A; color: #fff; font-weight: bold; text-align: right; }
+    /* ── Employer contributions ── */
+    .employer { width: 100%; border-collapse: collapse; margin: 4px 0; }
+    .employer th { background: #F5F5F5; color: #333; font-weight: 700; font-size: 6.5pt; padding: 4px 6px; border: 0.5pt solid #666; text-transform: uppercase; }
+    .employer td { padding: 3px 6px; border: 0.5pt solid #666; font-size: 7pt; }
+    .employer .text-right { text-align: right; }
+    .employer tr.total td { font-weight: 700; background: #f2f5fa; border-top: 1.5pt solid #00225f; }
 
-        /* ── Signatures ── */
-        .signatures { width: 100%; border-collapse: collapse; margin-top: 26px; }
-        .signatures td { width: 33%; vertical-align: bottom; padding: 0 10px; text-align: center; }
-        .signatures td:first-child { padding-left: 0; }
-        .signatures td:last-child { padding-right: 0; }
-        .sign-line { border-top: 1px solid #6b7280; margin-top: 26px; padding-top: 4px; font-size: 8.5px; color: #374151; }
+    /* ── Signatures ── */
+    .signature-area { margin-top: 22px; }
+    .signature-area table { width: 100%; }
+    .signature-area td { width: 33%; padding: 6px; text-align: center; font-size: 7pt; }
+    .signature-area .line { border-top: 1pt solid #333; margin-top: 26px; padding-top: 4px; }
 
-        .footer { text-align: center; color: #9ca3af; font-size: 8px; margin-top: 18px; padding-top: 8px; border-top: 1px solid #e5e7eb; }
-        .verify { font-size: 8.5px; color: #6b7280; margin-top: 6px; text-align: center; }
-    </style>
+    .verify { margin-top: 12px; text-align: center; font-size: 6pt; color: #999; }
+    .footer { position: fixed; bottom: 8px; left: 0; right: 0; text-align: center; font-size: 6pt; color: #999; }
+</style>
 </head>
 <body>
-    {{-- Letterhead --}}
-    <div class="letterhead">
-        <table class="lh-table">
-            <tr>
-                <td class="lh-left">
-                    <div class="company-name">{{ config('company.name') }}</div>
-                    <div class="company-tagline">{{ config('company.tagline') }}</div>
-                    <div class="company-contact">
-                        {{ config('company.address') }}, {{ config('company.city') }}<br>
-                        <b>Phone:</b> {{ config('company.phone') }} &nbsp;|&nbsp; <b>Email:</b> {{ config('company.email') }}<br>
-                        <b>TIN:</b> {{ config('company.tin') }} &nbsp;|&nbsp; <b>VRN:</b> {{ config('company.vrn') }}
-                    </div>
-                </td>
-                <td class="lh-right">
-                    @if($qrCode)
-                    <div class="qr-box"><img src="{{ $qrCode }}" alt="QR"></div>
-                    @endif
-                </td>
-            </tr>
-        </table>
-    </div>
 
-    <div class="doc-title">
-        <h1>PAYSLIP</h1>
-        <p>Pay Period: {{ $payroll->period }} &nbsp;|&nbsp; Payslip No: {{ $payroll->payslip_number ?? '-' }} &nbsp;|&nbsp; Issued: {{ now()->format('d M Y') }}</p>
-    </div>
+{{-- Letterhead: company details + QR --}}
+<table class="letterhead">
+    <tr>
+        <td class="lh-left">
+            <div class="company-name">{{ config('company.name') }}</div>
+            <div class="company-tagline">{{ config('company.tagline') }}</div>
+            <div class="company-contact">
+                {{ config('company.address') }}, {{ config('company.city') }} &nbsp;|&nbsp; Phone: {{ config('company.phone') }} &nbsp;|&nbsp; Email: {{ config('company.email') }}<br>
+                TIN: {{ config('company.tin') }} &nbsp;|&nbsp; VRN: {{ config('company.vrn') }}
+            </div>
+        </td>
+        <td class="lh-right">
+            @if($qrCode)
+            <div class="qr-box"><img src="{{ $qrCode }}" alt="QR"></div>
+            @endif
+        </td>
+    </tr>
+</table>
 
-    {{-- Employee & payment details --}}
-    <table class="info-grid">
-        <tr>
-            <td class="left">
-                <div class="section-title">Employee Details</div>
-                <div class="info-box">
-                    <div class="info-row"><span class="label">Name</span><span class="value">{{ $payroll->employee->first_name }} {{ $payroll->employee->last_name }}</span></div>
-                    <div class="info-row"><span class="label">Employee No.</span><span class="value">{{ $payroll->employee->employee_number ?? '-' }}</span></div>
-                    <div class="info-row"><span class="label">Department</span><span class="value">{{ $payroll->employee->department ?? '-' }}</span></div>
-                    <div class="info-row"><span class="label">Position</span><span class="value">{{ $payroll->employee->position ?? '-' }}</span></div>
-                    @if($payroll->employee->nssf_number)
-                    <div class="info-row"><span class="label">NSSF Number</span><span class="value">{{ $payroll->employee->nssf_number }}</span></div>
-                    @endif
-                    @if($payroll->employee->nhif_number)
-                    <div class="info-row"><span class="label">NHIF Number</span><span class="value">{{ $payroll->employee->nhif_number }}</span></div>
-                    @endif
-                    @if($payroll->employee->tin)
-                    <div class="info-row"><span class="label">TIN</span><span class="value">{{ $payroll->employee->tin }}</span></div>
-                    @endif
-                </div>
-            </td>
-            <td class="right">
-                <div class="section-title">Payment Details</div>
-                <div class="info-box">
-                    <div class="info-row"><span class="label">Status</span><span class="value">{{ ucfirst($payroll->status) }}</span></div>
-                    <div class="info-row"><span class="label">Pay Period</span><span class="value">{{ $payroll->period }}</span></div>
-                    <div class="info-row"><span class="label">Paid Date</span><span class="value">{{ $payroll->paid_at ? $payroll->paid_at->format('d M Y') : '-' }}</span></div>
-                    <div class="info-row"><span class="label">Payment Method</span><span class="value">{{ $payroll->payment_method ?? 'Bank Transfer' }}</span></div>
-                    <div class="info-row"><span class="label">Reference</span><span class="value">{{ $payroll->payment_reference ?? '-' }}</span></div>
-                    <div class="info-row"><span class="label">Bank</span><span class="value">{{ $payroll->employee->bank_name ?? '-' }}</span></div>
-                    <div class="info-row"><span class="label">Account</span><span class="value">{{ $payroll->employee->bank_account_number ?? '-' }}</span></div>
-                </div>
-            </td>
-        </tr>
-    </table>
+{{-- Title band --}}
+<div class="header">
+    <h1>Payslip</h1>
+    <p class="subtitle">Pay Period: {{ $payroll->period }} &middot; Payslip No: {{ $payroll->payslip_number ?? '-' }} &middot; Issued: {{ now()->format('d M Y') }}</p>
+</div>
 
-    {{-- Earnings & deductions side by side --}}
-    <table class="ledger">
-        <tr>
-            <td class="left">
-                <div class="section-title">Earnings</div>
-                <table class="account">
-                    <tr><th>Description</th><th>Amount (TZS)</th></tr>
-                    <tr><td>Basic Salary</td><td>{{ number_format($payroll->basic_salary, 2) }}</td></tr>
-                    <tr><td>Housing Allowance</td><td>{{ number_format($payroll->housing_allowance, 2) }}</td></tr>
-                    <tr><td>Transport Allowance</td><td>{{ number_format($payroll->transport_allowance, 2) }}</td></tr>
-                    <tr><td>Medical Allowance</td><td>{{ number_format($payroll->medical_allowance, 2) }}</td></tr>
-                    <tr><td>Meal Allowance</td><td>{{ number_format($payroll->meal_allowance, 2) }}</td></tr>
+{{-- Employee & payment details --}}
+<div class="section">
+    <table style="width:100%"><tr>
+        <td style="width:50%;padding-right:6px;">
+            <h3>Employee Details</h3>
+            <table class="info-table">
+                <tr><td>Name:</td><td>{{ $payroll->employee->first_name }} {{ $payroll->employee->last_name }}</td></tr>
+                <tr><td>Employee No:</td><td>{{ $payroll->employee->employee_number ?? '-' }}</td></tr>
+                <tr><td>Department:</td><td>{{ $payroll->employee->department ?? '-' }}</td></tr>
+                <tr><td>Position:</td><td>{{ $payroll->employee->position ?? '-' }}</td></tr>
+                @if($payroll->employee->nssf_number)
+                <tr><td>NSSF Number:</td><td>{{ $payroll->employee->nssf_number }}</td></tr>
+                @endif
+                @if($payroll->employee->nhif_number)
+                <tr><td>NHIF Number:</td><td>{{ $payroll->employee->nhif_number }}</td></tr>
+                @endif
+                @if($payroll->employee->tin)
+                <tr><td>TIN:</td><td>{{ $payroll->employee->tin }}</td></tr>
+                @endif
+            </table>
+        </td>
+        <td style="width:50%;padding-left:6px;">
+            <h3>Payment Details</h3>
+            <table class="info-table">
+                <tr><td>Status:</td><td>{{ ucfirst($payroll->status) }}</td></tr>
+                <tr><td>Pay Period:</td><td>{{ $payroll->period }}</td></tr>
+                <tr><td>Paid Date:</td><td>{{ $payroll->paid_at ? $payroll->paid_at->format('d M Y') : '-' }}</td></tr>
+                <tr><td>Payment Method:</td><td>{{ $payroll->payment_method ?? 'Bank Transfer' }}</td></tr>
+                <tr><td>Reference:</td><td>{{ $payroll->payment_reference ?? '-' }}</td></tr>
+                <tr><td>Bank:</td><td>{{ $payroll->employee->bank_name ?? '-' }}</td></tr>
+                <tr><td>Account:</td><td>{{ $payroll->employee->bank_account_number ?? '-' }}</td></tr>
+            </table>
+        </td>
+    </tr></table>
+</div>
+
+{{-- Earnings & deductions side by side --}}
+<div class="section">
+    <table class="ledger"><tr>
+        <td class="left">
+            <h3>Earnings</h3>
+            <table class="data-table">
+                <thead><tr><th>Description</th><th class="text-right">Amount (TZS)</th></tr></thead>
+                <tbody>
+                    <tr><td>Basic Salary</td><td class="text-right">{{ number_format($payroll->basic_salary, 2) }}</td></tr>
+                    <tr><td>Housing Allowance</td><td class="text-right">{{ number_format($payroll->housing_allowance, 2) }}</td></tr>
+                    <tr><td>Transport Allowance</td><td class="text-right">{{ number_format($payroll->transport_allowance, 2) }}</td></tr>
+                    <tr><td>Medical Allowance</td><td class="text-right">{{ number_format($payroll->medical_allowance, 2) }}</td></tr>
+                    <tr><td>Meal Allowance</td><td class="text-right">{{ number_format($payroll->meal_allowance, 2) }}</td></tr>
                     @if($payroll->other_allowances > 0)
-                    <tr><td>Other Allowances</td><td>{{ number_format($payroll->other_allowances, 2) }}</td></tr>
+                    <tr><td>Other Allowances</td><td class="text-right">{{ number_format($payroll->other_allowances, 2) }}</td></tr>
                     @endif
                     @if($payroll->overtime_pay > 0)
-                    <tr><td>Overtime ({{ $payroll->overtime_hours }}h @ {{ number_format($payroll->overtime_rate, 2) }})</td><td>{{ number_format($payroll->overtime_pay, 2) }}</td></tr>
+                    <tr><td>Overtime ({{ $payroll->overtime_hours }}h @ {{ number_format($payroll->overtime_rate, 2) }})</td><td class="text-right">{{ number_format($payroll->overtime_pay, 2) }}</td></tr>
                     @endif
                     @if($payroll->bonus > 0)
-                    <tr><td>Bonus</td><td>{{ number_format($payroll->bonus, 2) }}</td></tr>
+                    <tr><td>Bonus</td><td class="text-right">{{ number_format($payroll->bonus, 2) }}</td></tr>
                     @endif
                     @if($payroll->commission > 0)
-                    <tr><td>Commission</td><td>{{ number_format($payroll->commission, 2) }}</td></tr>
+                    <tr><td>Commission</td><td class="text-right">{{ number_format($payroll->commission, 2) }}</td></tr>
                     @endif
-                    <tr class="total"><td>Gross Pay</td><td>{{ number_format($payroll->gross_pay, 2) }}</td></tr>
-                </table>
-            </td>
-            <td class="right">
-                <div class="section-title">Deductions</div>
-                <table class="account">
-                    <tr><th>Description</th><th>Amount (TZS)</th></tr>
-                    <tr><td>NSSF (Employee 10%)</td><td>{{ number_format($payroll->nssf_employee, 2) }}</td></tr>
-                    <tr><td>NHIF</td><td>{{ number_format($payroll->nhif, 2) }}</td></tr>
-                    <tr><td>PAYE Tax</td><td>{{ number_format($payroll->paye_tax, 2) }}</td></tr>
+                    <tr class="total"><td>Gross Pay</td><td class="text-right">{{ number_format($payroll->gross_pay, 2) }}</td></tr>
+                </tbody>
+            </table>
+        </td>
+        <td class="right">
+            <h3>Deductions</h3>
+            <table class="data-table">
+                <thead><tr><th>Description</th><th class="text-right">Amount (TZS)</th></tr></thead>
+                <tbody>
+                    <tr><td>NSSF (Employee 10%)</td><td class="text-right">{{ number_format($payroll->nssf_employee, 2) }}</td></tr>
+                    <tr><td>NHIF</td><td class="text-right">{{ number_format($payroll->nhif, 2) }}</td></tr>
+                    <tr><td>PAYE Tax</td><td class="text-right">{{ number_format($payroll->paye_tax, 2) }}</td></tr>
                     @if($payroll->wht_tax > 0)
-                    <tr><td>WHT (Allowances)</td><td>{{ number_format($payroll->wht_tax, 2) }}</td></tr>
+                    <tr><td>WHT (Allowances)</td><td class="text-right">{{ number_format($payroll->wht_tax, 2) }}</td></tr>
                     @endif
                     @if($payroll->salary_advance > 0)
-                    <tr><td>Salary Advance</td><td>{{ number_format($payroll->salary_advance, 2) }}</td></tr>
+                    <tr><td>Salary Advance</td><td class="text-right">{{ number_format($payroll->salary_advance, 2) }}</td></tr>
                     @endif
                     @if($payroll->loan_deduction > 0)
-                    <tr><td>Loan Installment</td><td>{{ number_format($payroll->loan_deduction, 2) }}</td></tr>
+                    <tr><td>Loan Installment</td><td class="text-right">{{ number_format($payroll->loan_deduction, 2) }}</td></tr>
                     @endif
                     @if($payroll->other_deductions > 0)
-                    <tr><td>Other Deductions</td><td>{{ number_format($payroll->other_deductions, 2) }}</td></tr>
+                    <tr><td>Other Deductions</td><td class="text-right">{{ number_format($payroll->other_deductions, 2) }}</td></tr>
                     @endif
-                    <tr class="total"><td>Total Deductions</td><td>{{ number_format($payroll->total_deductions, 2) }}</td></tr>
-                </table>
-            </td>
-        </tr>
-    </table>
+                    <tr class="total"><td>Total Deductions</td><td class="text-right">{{ number_format($payroll->total_deductions, 2) }}</td></tr>
+                </tbody>
+            </table>
+        </td>
+    </tr></table>
+</div>
 
-    {{-- Net pay banner --}}
-    <table class="netpay">
-        <tr>
-            <td class="netpay-left" style="width:55%">
-                <div class="lbl">Net Pay</div>
-                <div class="amt">TZS {{ number_format($payroll->net_pay, 2) }}</div>
-            </td>
-            <td class="netpay-right">
-                <div class="row"><span>Total Earnings</span><b>{{ number_format($payroll->gross_pay, 2) }}</b></div>
-                <div class="row"><span>Total Deductions</span><b>{{ number_format($payroll->total_deductions, 2) }}</b></div>
-                <div class="row"><span>Take Home %</span><b>{{ $payroll->gross_pay > 0 ? number_format(($payroll->net_pay / $payroll->gross_pay) * 100, 1) : '0.0' }}%</b></div>
-            </td>
-        </tr>
-    </table>
+{{-- Net pay box --}}
+<div class="netpay-box">
+    <p class="net-label">Net Pay</p>
+    <p class="net-amount">TZS {{ number_format($payroll->net_pay, 2) }}</p>
+    <p class="net-meta">Gross: {{ number_format($payroll->gross_pay, 2) }} &middot; Deductions: {{ number_format($payroll->total_deductions, 2) }} &middot; Take Home: {{ $payroll->gross_pay > 0 ? number_format(($payroll->net_pay / $payroll->gross_pay) * 100, 1) : '0.0' }}%</p>
+</div>
 
-    {{-- Employer contributions --}}
-    @if($payroll->sdl > 0 || $payroll->wcf > 0 || $payroll->nssf_employer > 0)
-    <div class="section-title" style="margin-top:4px">Employer Contributions <span>(Paid by Employer)</span></div>
+{{-- Employer contributions --}}
+@if($payroll->sdl > 0 || $payroll->wcf > 0 || $payroll->nssf_employer > 0)
+<div class="section">
+    <h3>Employer Contributions <span style="color:#999;font-weight:400;">(Paid by Employer)</span></h3>
     <table class="employer">
+        <thead>
+            <tr>
+                <th>Contribution</th>
+                <th class="text-right">Amount (TZS)</th>
+                <th>Contribution</th>
+                <th class="text-right">Amount (TZS)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>NSSF (Employer 10%)</td>
+                <td class="text-right">{{ number_format($payroll->nssf_employer, 2) }}</td>
+                <td>SDL (4%)</td>
+                <td class="text-right">{{ number_format($payroll->sdl, 2) }}</td>
+            </tr>
+            <tr>
+                <td>WCF (1%)</td>
+                <td class="text-right">{{ number_format($payroll->wcf, 2) }}</td>
+                <td>&nbsp;</td>
+                <td class="text-right">&nbsp;</td>
+            </tr>
+            <tr class="total">
+                <td colspan="2">Total Employer Cost</td>
+                <td colspan="2" class="text-right">{{ number_format($payroll->employer_cost, 2) }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+@endif
+
+{{-- Signatures --}}
+<div class="signature-area">
+    <table>
         <tr>
-            <td class="lbl">NSSF (Employer 10%)</td><td class="val">{{ number_format($payroll->nssf_employer, 2) }}</td>
-            <td class="lbl">SDL (4%)</td><td class="val">{{ number_format($payroll->sdl, 2) }}</td>
-            <td class="lbl">WCF (1%)</td><td class="val">{{ number_format($payroll->wcf, 2) }}</td>
-            <td class="total-lbl">Total Employer Cost</td><td class="total-val">{{ number_format($payroll->employer_cost, 2) }}</td>
+            <td><div class="line">Prepared By</div></td>
+            <td><div class="line">Approved By</div></td>
+            <td><div class="line">Employee Signature</div></td>
         </tr>
     </table>
-    @endif
+</div>
 
-    {{-- Signatures --}}
-    <table class="signatures">
-        <tr>
-            <td><div class="sign-line">Prepared By</div></td>
-            <td><div class="sign-line">Approved By</div></td>
-            <td><div class="sign-line">Employee Signature</div></td>
-        </tr>
-    </table>
+<div class="verify">
+    Verify this payslip by scanning the QR code. Payslip No: {{ $payroll->payslip_number ?? '-' }} &middot; Period: {{ $payroll->period }} &middot; Net Pay: TZS {{ number_format($payroll->net_pay, 2) }}
+</div>
 
-    <div class="verify">
-        Verify this payslip by scanning the QR code. Payslip No: {{ $payroll->payslip_number ?? '-' }} — Period: {{ $payroll->period }} — Net Pay: TZS {{ number_format($payroll->net_pay, 2) }}
-    </div>
-
-    <div class="footer">
-        This is a computer-generated payslip and does not require a signature. | {{ config('app.name') }} | Generated {{ now()->format('d M Y H:i:s') }}
-    </div>
+<div class="footer">Global Grid Surveyor Limited (GGS) &mdash; Generated {{ now()->format('d M Y H:i') }}</div>
 </body>
 </html>
