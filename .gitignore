@@ -14,7 +14,8 @@
 /.zed
 /auth.json
 /node_modules
-/public/build
+# public/build is committed so shared hosting can deploy without Node.
+# After editing resources/: npm run build && git add public/build
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
